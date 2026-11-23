@@ -40,6 +40,13 @@ colors:
   calm-ok: "#4d7a4d"
   calm-warn: "#b0452f"
   calm-info: "#3d6a8a"
+  night-primary: "#ece8f2"
+  night-secondary: "#a09eb6"
+  night-neutral: "#07080f"
+  night-surface: "#10121e"
+  night-surface-glass: "rgba(16,18,30,.82)"
+  night-line: "#2a2d44"
+  night-line-strong: "#3a3f5c"
   graph-root: "#ff7a1a"
   graph-skill: "#ff9a3c"
   graph-routine: "#ffb347"
@@ -117,6 +124,7 @@ typography:
 rounded:
   none: 0px
   calm: 8px
+  night-soft: 14px
   dot: 9999px
 spacing:
   xs: 3px
@@ -262,6 +270,8 @@ Agent Contract before anything is handed back.
    `<html>`. The top bar, cards, panels, the map canvas, its labels, legend and
    buttons all follow it. A surface that cannot follow the skin does not ship;
    there is no dark panel inside a light page, and no light one inside a dark page.
+   One exception, chosen by the owner: the **Night map look** (see "Map look:
+   Night") dresses the map and the map's own card only, and is dark on any skin.
 2. **Overlays float over the map, never resize it.** The map keeps the whole
    viewport and centres on it. The page card, the controls panel and the lists
    lay over it. Each can be closed (a ✕ button, and Esc), and on a phone the
@@ -411,17 +421,49 @@ scroll at any width.
 Flat. Depth comes from layering: graph at the back, cards and panels in front,
 sheets, tooltips, toasts and the command palette on top. No box-shadow, no blur
 filters, no gradients on cards. The only glow is a 1px accent ring on a selected
-node.
+node. (The Night map look is the one exception: see "Map look: Night".)
 
 ## Shapes
 
 - Chart & Cards: square corners everywhere (`rounded.none`).
 - Calm: 8px corners (`rounded.calm`) on cards, inputs and buttons.
 - Round shapes are only graph nodes, legend dots, toggle knobs and radio buttons.
+  The Night map look adds pill controls and 14px soft panels on the map and its
+  card (`rounded.night-soft`); nowhere else.
 - Node kinds have their own shape, so kind is never shown by colour alone:
   root = ringed circle with a square core, room hub = open circle, note = small
   dot, skill = diamond, routine = ring (dashed when not running),
   app/project/page = hexagon.
+
+## Map look: Night
+
+Night is a fourth look, kept apart from the three skins. It is a dark, soft,
+glowing look for **the map and the map's own card only**. The header, the page
+card, the reading pages and every other chrome keep the skin that is set. The
+owner chose it for the map alone; it is the one documented exception to
+principle 1.
+
+- **Switch.** `data-map-look="night"` on `<html>`, owned by `broman-os/skin.js`
+  (`AIOSkin.look()` and `AIOSkin.setLook()`), saved in `localStorage` as
+  `map-look` (`standard` or `night`), read in try/catch, set before first paint.
+  It is a second choice, not a fourth skin in the top-bar cycle: the dropdown
+  under the name has a "Map look" row, Standard and Night. Standard is the
+  default and changes nothing.
+- **Any skin.** Night is dark on HUD, Matrix and Calm. On Calm the map goes dark
+  and the page around it stays paper.
+- **Tokens.** Set only on the map's shadow root and on its card, never on the
+  page: `night-neutral` #07080f ground, `night-surface` #10121e panels,
+  `night-surface-glass` for the glass, `night-primary` #ece8f2 text,
+  `night-secondary` #a09eb6 for secondary text, `night-line` and
+  `night-line-strong`. The accent stays the HUD orange: Night adds no second
+  accent. Text on every Night surface keeps 4.5:1.
+- **Allowed in Night, nowhere else.** A soft halo around nodes and a deep-blue
+  ground behind the centre; blur on the map's panels and card; pill controls and
+  14px soft panels; spaced small-caps room names with their count; a soft glow on
+  the picked row. Nothing animates more than it does in Standard, and
+  `prefers-reduced-motion` is kept.
+- **Not allowed in Night.** Shadows on cards, gradients on cards, a second
+  accent, emoji, and anything on a page that is not the map or its card.
 
 ## Components
 
@@ -562,7 +604,7 @@ stays).
 - Don't add a colour that is not a token here.
 - Don't round corners, add shadows or add gradients in Chart & Cards.
 - Don't leave any surface, the map and its controls included, in one skin while
-  the page is in another.
+  the page is in another. The Night map look is the one documented exception.
 - Don't let a panel or card take width from the map.
 - Don't spread uppercase spaced labels beyond widget headings.
 - Don't use middle-dot meta strings or arrow suffixes as decoration.
@@ -571,6 +613,10 @@ stays).
 - Don't cover more than half of the graph with cards on a wide screen.
 
 ### Never
+
+The lines below hold on every page, in every skin. The Night map look (only the
+map and its card, and only when it is switched on) is the single exception to
+`gradients`, `soft_shadows`, `blur` and `rounded_corners_in_chart`.
 
 ```ini
 [never]

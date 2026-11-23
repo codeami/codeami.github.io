@@ -1,4 +1,4 @@
-/* The one saved site-wide skin: "hud" (the default), "matrix" or "calm", kept in localStorage as "skin".
+/* The one saved site-wide skin: "hud" (the default), "matrix" or "calm", kept in localStorage as "skin". Also the map look (below).
    Every page loads this in the head, so data-skin is set before the body is drawn and no page flashes white.
    Any header button with id "theme" (or class "theme") cycles the skin; a change in one tab reaches the others. */
 (function () {
@@ -33,8 +33,25 @@
     });
     label();
   }
+  /* The map look is a second, separate choice: "standard" (the skin as it is) or "night" (a dark, soft look for the map and its card only).
+     It never touches the header, the page card or the other pages' chrome. Kept in localStorage as "map-look". */
+  function savedLook() {
+    var s = null;
+    try { s = localStorage.getItem("map-look"); } catch (e) { /* storage blocked: use the default */ }
+    return s === "night" ? "night" : "standard";
+  }
+  function look() { return root.getAttribute("data-map-look") === "night" ? "night" : "standard"; }
+  function setLook(v, keep) {
+    v = v === "night" ? "night" : "standard";
+    if (v === "night") root.setAttribute("data-map-look", "night"); else root.removeAttribute("data-map-look");
+    if (keep !== false) { try { localStorage.setItem("map-look", v); } catch (e) { /* storage blocked: lasts for this page only */ } }
+  }
+  setLook(savedLook(), false);
   root.setAttribute("data-skin", saved());
-  window.AIOSkin = { current: current, set: set, bind: bind };
-  window.addEventListener("storage", function (e) { if (e.key === "skin") set(saved(), false); });
+  window.AIOSkin = { current: current, set: set, bind: bind, look: look, setLook: setLook };
+  window.addEventListener("storage", function (e) {
+    if (e.key === "skin") set(saved(), false);
+    else if (e.key === "map-look") setLook(savedLook(), false);
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
 })();

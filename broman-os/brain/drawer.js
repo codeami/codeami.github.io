@@ -10,6 +10,9 @@
 const CSS=
 "#drawer{position:fixed;z-index:6;top:0;right:0;bottom:0;width:min(520px,100vw);display:flex;flex-direction:column;background:var(--panel,#0c0e11);border-left:1px solid var(--accent,#ff7a1a);color:var(--ink,#e9e6e0)}"+
 "#drawer[hidden]{display:none}#drawer:focus{outline:none}"+
+// the Night map look (DESIGN.md "Map look: Night") also dresses the map's own card; its tokens are set here, so the page around it keeps the skin
+"html[data-map-look=night] #drawer{--bg:#07080f;--panel:#10121e;--glass:rgba(16,18,30,.82);--ink:#ece8f2;--mute:#a09eb6;--line:#2a2d44;--line-2:#3a3f5c;--accent:#ff7a1a;--accent-dim:#3a2a1d;background:rgba(16,18,30,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-left-color:var(--line-2)}"+
+"html[data-map-look=night] #drawer .rel button,html[data-map-look=night] #drawer .lnk a,html[data-map-look=night] #drawer .lnk button,html[data-map-look=night] #drawer .ctag,html[data-map-look=night] #drawer .btn{border-radius:999px}"+
 "#drawer .dh{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line,#23262b)}"+
 "#drawer .dh .pos{flex:1;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute,#7d7a74)}"+
 "#drawer .db{flex:1;overflow:auto;padding:16px 18px 28px;overscroll-behavior:contain}"+

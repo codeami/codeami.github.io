@@ -151,3 +151,14 @@ label.ck{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);f
   #panel input[type=range]{min-height:44px}
   .wd li{min-height:44px;align-items:center}
 }
+/* Night: the map look that is dark, soft and glowing (DESIGN.md "Map look: Night"). It has its own tokens, set only on this
+   shadow root, so the header and the pages keep the skin. The accent is the HUD orange: Night adds no second accent. */
+:host(.night){--bg:#07080f;--panel:#10121e;--glass:rgba(16,18,30,.82);--ink:#ece8f2;--mute:#a09eb6;--line:#2a2d44;--line-2:#3a3f5c;--accent:#ff7a1a;--accent-dim:#3a2a1d;--on-accent:#05060a;
+  --radius-pill:999px;--radius-soft:14px;--halo:0 0 16px rgba(255,122,26,.22)}
+:host(.night) .side-col{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:host(.night) #panel,:host(.night) #card,:host(.night) #legend{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--radius-soft)}
+:host(.night) .btn,:host(.night) #tq,:host(.night) #panel input[type=search]{border-radius:var(--radius-pill)}
+:host(.night) #tq,:host(.night) #panel input[type=search]{padding-left:14px;padding-right:14px}
+:host(.night) .hint{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius-pill);padding:5px 14px}
+:host(.night) #tree .tr{border-radius:8px}
+:host(.night) #tree [aria-current]>.tr{border-left-color:transparent;box-shadow:var(--halo)}
