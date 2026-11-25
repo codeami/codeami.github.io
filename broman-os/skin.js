@@ -36,15 +36,15 @@
   /* The map look is a second, separate choice: "standard" (the skin as it is) or "night" (a dark, soft look for the map and its card only).
      It never touches the header, the page card or the other pages' chrome. Kept in localStorage as "map-look". */
   function savedLook() {
-    var s = null;
-    try { s = localStorage.getItem("map-look"); } catch (e) { /* storage blocked: use the default */ }
+    let s = null;
+    try { s = localStorage.getItem("map-look"); } catch { /* storage blocked: use the default */ }
     return s === "night" ? "night" : "standard";
   }
   function look() { return root.getAttribute("data-map-look") === "night" ? "night" : "standard"; }
   function setLook(v, keep) {
     v = v === "night" ? "night" : "standard";
     if (v === "night") root.setAttribute("data-map-look", "night"); else root.removeAttribute("data-map-look");
-    if (keep !== false) { try { localStorage.setItem("map-look", v); } catch (e) { /* storage blocked: lasts for this page only */ } }
+    if (keep !== false) { try { localStorage.setItem("map-look", v); } catch { /* storage blocked: lasts for this page only */ } }
   }
   setLook(savedLook(), false);
   root.setAttribute("data-skin", saved());

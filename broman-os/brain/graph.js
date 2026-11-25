@@ -1107,7 +1107,7 @@ function draw(t){
     const a=flagMode?(flags[h.i]?1:dimA+.1):1,R=rooms[h.room],hr=h.r*(R.collapsed?1.5:1);
     if(!PAL.light){
       ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a*.9;
-      var hs=PAL.night?4.6:3.2; // Night: a wider soft halo round a room
+      const hs=PAL.night?4.6:3.2; // Night: a wider soft halo round a room
       ctx.drawImage(sprite(h.color),h.x-hr*hs,h.y-hr*hs,hr*hs*2,hr*hs*2);
       ctx.globalCompositeOperation="source-over";
     }
