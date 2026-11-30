@@ -153,7 +153,7 @@ label.ck{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);f
 }
 /* Night: the map look that is dark, soft and glowing (DESIGN.md "Map look: Night"). It has its own tokens, set only on this
    shadow root, so the header and the pages keep the skin. The accent is the HUD orange: Night adds no second accent. */
-:host(.night){--bg:#07080f;--panel:#10121e;--glass:rgba(16,18,30,.82);--ink:#ece8f2;--mute:#a09eb6;--line:#2a2d44;--line-2:#3a3f5c;--accent:#ff7a1a;--accent-dim:#3a2a1d;--on-accent:#05060a;
+:host(.night){--bg:#07080f;--panel:#10121e;--glass:rgba(16,18,30,.82);--ink:#ece8f2;--mute:#a09eb6;--line:#5c6184;--line-2:#6a6f93;--accent:#ff7a1a;--accent-dim:#3a2a1d;--on-accent:#05060a;
   --radius-pill:999px;--radius-soft:14px;--halo:0 0 16px rgba(255,122,26,.22)}
 :host(.night) .side-col{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :host(.night) #panel,:host(.night) #card,:host(.night) #legend{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--radius-soft)}

@@ -45,8 +45,8 @@ colors:
   night-neutral: "#07080f"
   night-surface: "#10121e"
   night-surface-glass: "rgba(16,18,30,.82)"
-  night-line: "#2a2d44"
-  night-line-strong: "#3a3f5c"
+  night-line: "#5c6184"
+  night-line-strong: "#6a6f93"
   graph-root: "#ff7a1a"
   graph-skill: "#ff9a3c"
   graph-routine: "#ffb347"
@@ -456,7 +456,8 @@ principle 1.
   `night-surface-glass` for the glass, `night-primary` #ece8f2 text,
   `night-secondary` #a09eb6 for secondary text, `night-line` and
   `night-line-strong`. The accent stays the HUD orange: Night adds no second
-  accent. Text on every Night surface keeps 4.5:1.
+  accent. Text on every Night surface keeps 4.5:1, and the two line tokens keep at least
+  3:1 against the Night surface (3.1:1 and 3.8:1).
 - **Allowed in Night, nowhere else.** A soft halo around nodes and a deep-blue
   ground behind the centre; blur on the map's panels and card; pill controls and
   14px soft panels; spaced small-caps room names with their count; a soft glow on

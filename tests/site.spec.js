@@ -778,6 +778,11 @@ test('Night map look: its own saved choice for the map and its card only; the he
   expect(await page.evaluate(() => localStorage.getItem('map-look'))).toBe('night');
   // the map takes Night's tokens and the soft shapes; the page does not
   expect(await mapBg()).toBe('#07080f');
+  // the hairlines stay visible: both line tokens keep 3:1 against the Night panel (WCAG 1.4.11)
+  const lum = (hex) => hex.slice(1).match(/../g).map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const mapTok = (n) => map.evaluate((h, k) => getComputedStyle(h).getPropertyValue(k).trim(), n);
+  for (const n of ['--line', '--line-2']) expect(ratio(await mapTok(n), await mapTok('--panel'))).toBeGreaterThanOrEqual(3);
   expect(await map.locator('#tq').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).not.toBe('0px');
   expect(await tok('body', '--bg')).toBe('#05060a');
   expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe('hud');
@@ -789,6 +794,7 @@ test('Night map look: its own saved choice for the map and its card only; the he
   await clickNode(page, 'reels4mphotos');
   await expect(page.locator('#drawer h2.t')).toHaveText('reels4mphotos');
   expect(await tok('#drawer', '--panel')).toBe('#10121e');
+  for (const n of ['--line', '--line-2']) expect(ratio(await tok('#drawer', n), '#10121e')).toBeGreaterThanOrEqual(3);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#drawer')).backgroundColor)).toMatch(/^rgba\(16, 18, 30/);
   // it is saved: a reload keeps it, and Standard puts everything back
   await page.reload();
