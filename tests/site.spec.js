@@ -758,7 +758,57 @@ test('room drawer: every Related chip is one line, at most 28 px tall, with its 
   await expect(drawer).toHaveScreenshot('wiki-notes-related.png');
 });
 
-test('one dropdown under the name holds Look, Map, Layout, View and Help; the floating map buttons are gone; m still toggles motion', async ({ page }) => {
+test('Night map look: its own saved choice for the map and its card only; the header, the skin and the other pages stay as they are', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/broman-os/index.html');
+  const map = page.locator('#brainHost');
+  await expect(map.locator('canvas')).toBeVisible();
+  const tok = (sel, name) => page.evaluate(([s, n]) => getComputedStyle(document.querySelector(s)).getPropertyValue(n).trim(), [sel, name]);
+  const mapBg = () => map.evaluate((h) => getComputedStyle(h).getPropertyValue('--bg').trim());
+  const headBg = await page.evaluate(() => getComputedStyle(document.querySelector('nav')).backgroundColor);
+  await page.locator('#tbDrop').click();
+  const sheet = page.locator('#tbSheet');
+  await expect(sheet.locator('.tb-sec').nth(1).locator('h3')).toHaveText('Map look');
+  await expect(sheet.locator('.tb-sec').nth(1).locator('.tb-item')).toHaveText(['Standard', 'Night']);
+  await expect(sheet.getByRole('button', { name: 'Standard', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Night', exact: true }).click();
+  await expect(sheet).toBeVisible(); // it stays open, like the skin buttons
+  await expect(sheet.getByRole('button', { name: 'Night', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.dataset.mapLook)).toBe('night');
+  expect(await page.evaluate(() => localStorage.getItem('map-look'))).toBe('night');
+  // the map takes Night's tokens and the soft shapes; the page does not
+  expect(await mapBg()).toBe('#07080f');
+  // the hairlines stay visible: both line tokens keep 3:1 against the Night panel (WCAG 1.4.11)
+  const lum = (hex) => hex.slice(1).match(/../g).map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const mapTok = (n) => map.evaluate((h, k) => getComputedStyle(h).getPropertyValue(k).trim(), n);
+  for (const n of ['--line', '--line-2']) expect(ratio(await mapTok(n), await mapTok('--panel'))).toBeGreaterThanOrEqual(3);
+  expect(await map.locator('#tq').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).not.toBe('0px');
+  expect(await tok('body', '--bg')).toBe('#05060a');
+  expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe('hud');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('nav')).backgroundColor)).toBe(headBg);
+  // the map's card follows Night; Night stays dark when the skin is Calm, and the page stays light
+  await page.evaluate(() => window.AIOSkin.set('calm'));
+  expect(await mapBg()).toBe('#07080f');
+  expect(await tok('body', '--bg')).toBe('#faf7f2');
+  await clickNode(page, 'reels4mphotos');
+  await expect(page.locator('#drawer h2.t')).toHaveText('reels4mphotos');
+  expect(await tok('#drawer', '--panel')).toBe('#10121e');
+  for (const n of ['--line', '--line-2']) expect(ratio(await tok('#drawer', n), '#10121e')).toBeGreaterThanOrEqual(3);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#drawer')).backgroundColor)).toMatch(/^rgba\(16, 18, 30/);
+  // it is saved: a reload keeps it, and Standard puts everything back
+  await page.reload();
+  await expect(map.locator('canvas')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.mapLook)).toBe('night');
+  await page.evaluate(() => window.AIOSkin.set('hud'));
+  await page.locator('#tbDrop').click();
+  await page.locator('#tbSheet').getByRole('button', { name: 'Standard', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.dataset.mapLook)).toBeUndefined();
+  expect(await mapBg()).not.toBe('#07080f');
+  expect(await page.evaluate(() => localStorage.getItem('map-look'))).toBe('standard');
+});
+
+test('one dropdown under the name holds Look, Map look, Map, Layout, View and Help; the floating map buttons are gone; m still toggles motion', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('brain-motion', 'on'));
   await page.goto('/broman-os/index.html');
   const map = page.locator('#brainHost');
@@ -770,7 +820,7 @@ test('one dropdown under the name holds Look, Map, Layout, View and Help; the fl
   await expect(drop).toHaveAttribute('aria-expanded', 'false');
   await drop.click();
   const sheet = page.locator('#tbSheet');
-  await expect(sheet.locator('h3')).toHaveText(['Look', 'Map', 'Layout', 'View', 'Help']);
+  await expect(sheet.locator('h3')).toHaveText(['Look', 'Map look', 'Map', 'Layout', 'View', 'Help']);
   await expect(sheet.locator('.tb-sec').first().locator('.tb-item')).toHaveText(['HUD', 'Matrix', 'Calm']);
   // Look: the skin changes and the sheet stays open
   await sheet.getByRole('button', { name: 'Calm', exact: true }).click();

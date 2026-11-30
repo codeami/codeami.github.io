@@ -89,8 +89,11 @@ let PAL={light:false};
 function tok(name,fb){const v=getComputedStyle(host).getPropertyValue(name).trim();return /^#[0-9a-f]{6}$/i.test(v)?v:fb}
 function darken(hex,f){const n=parseInt(hex.slice(1),16);function c(v){return Math.round(v*(1-f))}return"#"+((1<<24)+(c(n>>16)<<16)+(c(n>>8&255)<<8)+c(n&255)).toString(16).slice(1)}
 function readPal(){
-  const light=document.documentElement.getAttribute("data-skin")==="calm";
+  // the Night map look is dark whatever the skin: it stands in for the light Calm map, and for HUD it deepens the ground
+  const night=document.documentElement.getAttribute("data-map-look")==="night",light=document.documentElement.getAttribute("data-skin")==="calm"&&!night;
+  host.classList.toggle("night",night);
   PAL=light?{light:true,bg:tok("--bg","#faf7f2"),ink:tok("--ink","#2b2620"),mute:tok("--mute","#6b5f4a"),fill:tok("--panel","#ffffff"),tint:tok("--accent-dim","#efe3d2"),accent:tok("--accent","#8a5a2b")}
+    :night?{light:false,night:true,bg:"#07080f",ink:"#ece8f2",mute:"#cfcbe0",fill:"#10121e",tint:"#2a1608",accent:"#ff7a1a"}
     :{light:false,bg:"#05060a",ink:"#e9e6e0",mute:"#cfc9bd",fill:"#0c0e11",tint:"#2a1608",accent:"#ff7a1a"};
   PAL.col={};PAL.txt={};
   sprites={};dirty=true;
@@ -107,7 +110,7 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 function start(d,srcLabel){
   readPal();
   // the skin can change at any time (the top bar, another tab): the map repaints in the new one
-  new MutationObserver(function(){readPal();buildLegend();if(g3)g3.backgroundColor(PAL.bg)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin"]});
+  new MutationObserver(function(){readPal();buildLegend();if(g3)g3.backgroundColor(PAL.bg)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-map-look"]});
   $("src").textContent="public data · "+srcLabel;
   window.AIO_READING=d.reading||[];
   // the "#map" entry opens the chart itself, so it is not a reading page in the drawer's "n of m" run
@@ -1038,7 +1041,8 @@ function draw(t){
   ctx.fillStyle=PAL.bg;ctx.fillRect(0,0,W,H);
   if(!PAL.light){
     const g=ctx.createRadialGradient(view.x,view.y,0,view.x,view.y,Math.max(W,H)*.7*Math.max(.5,k*1.2));
-    g.addColorStop(0,"rgba(60,30,90,.28)");g.addColorStop(.5,"rgba(20,14,40,.12)");g.addColorStop(1,"rgba(5,6,10,0)");
+    if(PAL.night){g.addColorStop(0,"rgba(34,40,92,.55)");g.addColorStop(.5,"rgba(18,20,46,.28)");g.addColorStop(1,"rgba(7,8,15,0)")} // a deep blue sky behind the centre
+    else{g.addColorStop(0,"rgba(60,30,90,.28)");g.addColorStop(.5,"rgba(20,14,40,.12)");g.addColorStop(1,"rgba(5,6,10,0)")}
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   }
   ctx.setTransform(DPR*k,0,0,DPR*k,DPR*view.x,DPR*view.y);
@@ -1103,7 +1107,8 @@ function draw(t){
     const a=flagMode?(flags[h.i]?1:dimA+.1):1,R=rooms[h.room],hr=h.r*(R.collapsed?1.5:1);
     if(!PAL.light){
       ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a*.9;
-      ctx.drawImage(sprite(h.color),h.x-hr*3.2,h.y-hr*3.2,hr*6.4,hr*6.4);
+      const hs=PAL.night?4.6:3.2; // Night: a wider soft halo round a room
+      ctx.drawImage(sprite(h.color),h.x-hr*hs,h.y-hr*hs,hr*hs*2,hr*hs*2);
       ctx.globalCompositeOperation="source-over";
     }
     ctx.globalAlpha=a;ctx.fillStyle=PAL.light?PAL.fill:"#05060a";ctx.strokeStyle=C(h.color);ctx.lineWidth=1.6/k;
@@ -1155,9 +1160,10 @@ function draw(t){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign="center";ctx.textBaseline="alphabetic";
   // a label keeps inside the stage, and a soft one (a ring name) gives way to any label already drawn
   const placed=[];
-  function label(txt,wx,wy,color,size,dy,al,soft){
+  function label(txt,wx,wy,color,size,dy,al,soft,track){
     let x=view.x+wx*k,y=view.y+wy*k+dy;if(x<-80||x>W+80||y<-20||y>H+20)return;
     ctx.font=size+"px ui-monospace,monospace";
+    if("letterSpacing" in ctx)ctx.letterSpacing=PAL.night&&track?"1.6px":"0px"; // Night: the room names are spaced small caps
     const w=ctx.measureText(txt).width;
     x=Math.max(w/2+6,Math.min(W-w/2-6,x));
     if(soft){ // it steps up or down a line to find a free place, and is left out when there is none
@@ -1172,7 +1178,7 @@ function draw(t){
   hubs.forEach(function(h){
     const R=rooms[h.room];
     // the name and how many it holds; a long name loses its bracket on the map (the tree and the card keep it whole)
-    label(R.label.split(" (")[0].toUpperCase()+"  "+R.count,h.x,h.y,T(h.color),10,-h.r*k-8,flagMode?(flags[h.i]?1:.3):.95,true);
+    label(R.label.split(" (")[0].toUpperCase()+"  "+R.count,h.x,h.y,T(h.color),10,-h.r*k-8,flagMode?(flags[h.i]?1:.3):.95,true,true);
   });
   // on a narrow stage the ring names show only while a node is hovered or picked
   if(guideA>.05&&(W>=520||S.hover||S.sel))L.guides.forEach(function(gd){label(gd.label,0,gd.ly,T(gd.lc),12,0,guideA*(flagMode?.4:.9),true)});

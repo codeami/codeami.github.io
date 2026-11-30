@@ -178,7 +178,7 @@
       s.onload = function () { load(list.slice(1), done); }; s.onerror = function () { /* the page stays readable without the map */ };
       document.head.appendChild(s);
     }
-    /* The one dropdown, under the name: Look (the skin), Map, View and Help. It replaces the floating buttons
+    /* The one dropdown, under the name: Look (the skin), Map look, Map, View and Help. It replaces the floating buttons
        (Motion, Widgets, Menu, Legend, the ask chips, Show page and the skin button). The map keeps the m key for motion. */
     function dropdown() {
       const brand = nav && nav.querySelector(".tb-brand"); if (!brand || nav.querySelector(".tb-drop")) return;
@@ -197,6 +197,11 @@
         menu.textContent = ""; const m = G ? G.get() : {},skin = window.AIOSkin ? window.AIOSkin.current() : "hud";let r;
         r = section("Look");
         [["hud", "HUD"], ["matrix", "Matrix"], ["calm", "Calm"]].forEach(function (s) { item(r, s[1], function () { if (window.AIOSkin) window.AIOSkin.set(s[0]); }, skin === s[0], true); });
+        if (G && window.AIOSkin && window.AIOSkin.setLook) {
+          const lk = window.AIOSkin.look(); // the map and its card only; the header and the pages keep the skin above
+          r = section("Map look");
+          [["standard", "Standard"], ["night", "Night"]].forEach(function (l) { item(r, l[1], function () { window.AIOSkin.setLook(l[0]); }, lk === l[0], true); });
+        }
         if (G) {
           r = section("Map");
           item(r, "Motion", function () { G.act("motion"); }, m.motion, true);
