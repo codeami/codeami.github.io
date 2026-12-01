@@ -1251,14 +1251,21 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
   await expect(page.locator('#h-waiver .st-badge')).toHaveText('pilot draft');
   await expect(page.locator('.st-waiver')).toContainText('--off');
 
-  // Interactive "I agree" reveals WhatsApp reply + UPI placeholder and posts nowhere
+  // Interactive "I agree" reveals WhatsApp reply + private WhatsApp UPI instructions and posts nowhere
   const after = page.locator('#afterAgree');
   await expect(after).toBeHidden();
   const requestsBefore = outbound.length;
   await page.locator('#agreeCheck').check();
   await expect(after).toBeVisible();
   await expect(page.locator('#waReplyText')).toHaveText('I agree to the Broman pilot terms - <your name>');
-  await expect(page.locator('#upiIdText')).toHaveText('UPI_ID_PLACEHOLDER');
+  await expect(page.locator('#upiIdText')).toHaveText('The UPI ID and amount are sent to you privately on WhatsApp.');
+  await expect(page.locator('[data-copy-target="upiIdText"]')).toHaveCount(0);
+  await expect(after).toContainText('mention your name in the remarks');
+  const revealedText = await after.innerText();
+  expect(revealedText, 'no UPI placeholder left on page').not.toContain('UPI_ID_PLACEHOLDER');
+  expect(revealedText, 'no UPI ID handle on public page').not.toMatch(/\b[\w.-]+@[a-z]{2,}\b/i);
+  expect(revealedText, 'no phone number on public page').not.toMatch(/(?:\+?91[\s-]?)?[6-9]\d{9}\b/);
+  expect(revealedText, 'no Rs or $ amounts in payment panel').not.toMatch(/\bRs\.?\s?\d|₹|\$\s?\d/);
 
   await page.locator('#founderName').fill('Test Founder');
   await expect(page.locator('#waReplyText')).toHaveText('I agree to the Broman pilot terms - Test Founder');
