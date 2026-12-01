@@ -50,12 +50,16 @@
     if (keep !== false) { try { localStorage.setItem("map-look", v); } catch { /* storage blocked: lasts for this page only */ } }
   }
   function mountAnalytics() {
+    const code = GOATCOUNTER_CODE.trim();
+    if (!code) return;
+    function showNotice() {
+      [].forEach.call(document.querySelectorAll("[data-goatcounter-notice]"), function (n) { n.hidden = false; });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showNotice); else showNotice();
     if (window.self !== window.top) return;
     const dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
     if (dnt === "1" || dnt === "yes") return;
-    const raw = typeof window.GOATCOUNTER_CODE === "string" ? window.GOATCOUNTER_CODE : GOATCOUNTER_CODE;
-    const code = raw.trim();
-    if (!code || document.querySelector("script[data-goatcounter]")) return;
+    if (document.querySelector("script[data-goatcounter]")) return;
     const s = document.createElement("script");
     s.async = true;
     s.src = "https://gc.zgo.at/count.js";

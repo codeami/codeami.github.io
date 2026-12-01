@@ -1285,8 +1285,16 @@ test('goatcounter: empty code makes no request and injects no script', async ({ 
   expect(gcRequests).toEqual([]);
 });
 
+async function enableGoatCounter(page) {
+  await page.route('**/broman-os/skin.js', async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace('const GOATCOUNTER_CODE = "";', 'const GOATCOUNTER_CODE = "test-site";');
+    await route.fulfill({ response: res, body });
+  });
+}
+
 test('goatcounter: test code injects the script tag once per public page', async ({ page }) => {
-  await page.addInitScript(() => { window.GOATCOUNTER_CODE = 'test-site'; });
+  await enableGoatCounter(page);
   await page.route('**/*', (route) => {
     const reqUrl = route.request().url();
     if (reqUrl.startsWith('https://gc.zgo.at/count.js')) return route.fulfill({ contentType: 'text/javascript', body: '' });
@@ -1303,8 +1311,8 @@ test('goatcounter: test code injects the script tag once per public page', async
 
 test('goatcounter: Do Not Track prevents loading even with a code', async ({ page }) => {
   const gcRequests = [];
+  await enableGoatCounter(page);
   await page.addInitScript(() => {
-    window.GOATCOUNTER_CODE = 'test-site';
     Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });
   });
   await page.route('**/*', (route) => {
@@ -1317,7 +1325,15 @@ test('goatcounter: Do Not Track prevents loading even with a code', async ({ pag
   expect(gcRequests).toEqual([]);
 });
 
-test('about page: notes anonymous GoatCounter hit counting', async ({ page }) => {
+test('about page: hit-counting notice is hidden while the code is empty', async ({ page }) => {
   await page.goto('/about/index.html', { waitUntil: 'load' });
-  await expect(page.locator('main')).toContainText('Visits are counted anonymously with GoatCounter');
+  await expect(page.locator('[data-goatcounter-notice]')).toBeHidden();
+});
+
+test('about page: hit-counting notice shows once a code is set', async ({ page }) => {
+  await enableGoatCounter(page);
+  await page.route('https://gc.zgo.at/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.goto('/about/index.html', { waitUntil: 'load' });
+  await expect(page.locator('[data-goatcounter-notice]')).toBeVisible();
+  await expect(page.locator('[data-goatcounter-notice]')).toContainText('Visits are counted anonymously with GoatCounter');
 });
