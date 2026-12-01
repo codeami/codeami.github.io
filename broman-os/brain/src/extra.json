@@ -25,12 +25,7 @@
    "text": [
     "The people, firms, blogs and newsletters this project stands on: builders, startup founders and funds, marketing authors, the blogs we read, and the older thinkers whose ideas still hold. Each one links to the idea it gave and to where we use it. Links go to public pages only."
    ],
-   "links": [
-    [
-     "Course: shoulders of giants",
-     "../course/index.html"
-    ]
-   ],
+   "links": [],
    "edges": []
   },
   {"id":"giant-kun-chen","group":"giants","folder":"Builders","label":"Kun Chen","text":["One dispatcher, disposable worktrees, a check before every push, and instructions treated as the product."],"idea":["no-mistakes: the pre-push check","https://github.com/kunchenguid/no-mistakes"],"use":["Our crew ships through a gate, so a change is checked before it leaves the machine.","notes/validate-dont-review.md"],"links":[["GitHub","https://github.com/kunchenguid"],["gnhf","https://github.com/kunchenguid/gnhf"]]},

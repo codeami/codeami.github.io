@@ -148,7 +148,7 @@ const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/')).map((r)
 
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
-  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/app/index.html', 'broman-os/app/install.html']);
+  const bornAfterMove = new Set(['broman-os/try/index.html']);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -557,7 +557,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
 }));
 
 test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
-  expect(barPages().length, 'pages checked').toBe(pages.length - 6 - movedPages.length); // the two redirect stubs, the link-only Course and pipeline clip, the link-only app and its install page, and the old-address stubs
+  expect(barPages().length, 'pages checked').toBe(pages.length - 3 - movedPages.length); // the two redirect stubs, the link-only pipeline clip, and the old-address stubs
   for (const file of barPages()) {
     await page.goto(`/${file}`);
     const bar = page.locator('header.tb');
@@ -600,7 +600,7 @@ test('top bar: clicking each item on every public page lands on a page with the 
 });
 
 test('skin: one saved choice. Switch once and every page follows, before first paint; the default is HUD', async ({ page }) => {
-  const all = ['index.html', 'broman-os/index.html', 'case-studies/index.html', 'broman-os/blog/index.html', 'broman-os/blog/everything-is-a-file.html', 'about/index.html', 'cv.html', 'work-with-me/index.html', 'broman-os/arena.html', 'broman-os/course/index.html'];
+  const all = ['index.html', 'broman-os/index.html', 'case-studies/index.html', 'broman-os/blog/index.html', 'broman-os/blog/everything-is-a-file.html', 'about/index.html', 'cv.html', 'work-with-me/index.html', 'broman-os/arena.html'];
   const skinOf = () => page.evaluate(() => document.documentElement.dataset.skin);
   await page.goto('/cv.html');
   expect(await skinOf()).toBe('hud');
@@ -626,11 +626,9 @@ test('top bar: the current page is marked in each part of the bar', async ({ pag
     await page.goto(`/${file}`);
     await expect(page.locator('header.tb .tb-links > a[aria-current]'), file).toHaveText(label);
   }
-  // the Home page and the Course are not in the bar, so neither marks an item
-  for (const file of ['index.html', 'broman-os/course/index.html']) {
-    await page.goto(`/${file}`);
-    await expect(page.locator('header.tb .tb-links > a[aria-current]'), file).toHaveCount(0);
-  }
+  // the Home page is not in the bar, so it marks no item
+  await page.goto('/index.html');
+  await expect(page.locator('header.tb .tb-links > a[aria-current]'), 'index.html').toHaveCount(0);
 });
 
 test('hand-off: the last line of each bar page leads to the next page in the bar order', async ({ page }) => {
@@ -707,14 +705,6 @@ test('cv.html: the plain web CV is the v5 text without a phone number, an email,
   // the way on: the CV sits under Me, so its next stop is the Blog and its way back is Me
   await expect(page.getByRole('link', { name: 'Next: what I write' }).first()).toHaveAttribute('href', 'broman-os/blog/index.html');
   await expect(page.getByRole('link', { name: 'Back to Me' })).toHaveAttribute('href', 'index.html#me');
-});
-
-test('the demo chat holds the story and tour branches', () => {
-  const t = JSON.parse(readFileSync(join(root, 'broman-os/tour/tour.json'), 'utf8')).chat;
-  const folders = new Set(t.nodes.map((n) => n.folder));
-  expect(folders.has('story') && folders.has('tour')).toBe(true);
-  const ids = new Set(t.nodes.map((n) => n.id));
-  for (const n of t.nodes) for (const x of n.next) expect(ids.has(x), `${n.id} -> ${x}`).toBe(true);
 });
 
 test('wiki notes card: a summary, a cloud of interest tags sized by note count, empty tags dashed, each tag lists its notes', async ({ page }) => {
@@ -848,16 +838,8 @@ test('one dropdown under the name holds Look, Map look, Map, Layout, View and He
   await expect(page.locator('#tbSheet').getByRole('button', { name: 'Motion', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('the factory page tour and the map cards show the idea, not the internal tool names', async ({ request }) => {
+test('the map cards show the idea, not the internal tool names', async ({ request }) => {
   const terms = /backpass|no-mistakes|herdr|treehouse|lavish|worktree|launchd|\bnix\b/i;
-  const tour = JSON.parse(await (await request.get('/broman-os/tour/tour.json')).text());
-  const bad = [];
-  (function walk(o, key) {
-    if (typeof o === 'string') { if (!['id', 'next'].includes(key) && terms.test(o)) bad.push(o.slice(0, 60)); }
-    else if (Array.isArray(o)) o.forEach((x) => walk(x, key));
-    else if (o) Object.entries(o).forEach(([k, v]) => walk(v, k));
-  })(tour, '');
-  expect(bad, 'tour strings').toEqual([]);
   const data = await (await request.get('/broman-os/brain/brain-data.json')).text();
   // the room parts are our own words; the wiki notes quote their sources and keep a tool name where the source does
   const fm = JSON.parse(data).rooms.find((r) => r.id === 'fm');
@@ -1180,4 +1162,49 @@ test('a malformed #hash on the map page does not break the page or the map', asy
   await expect(page.locator('.pov-line')).toHaveCount(1);
   await expect(page.locator('svg').first()).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('flows: surviving flows carry data-flow tags in the page and removed demos are absent', async ({ page }) => {
+  for (const gone of [
+    'broman-os/tour/tour.json',
+    'broman-os/course/index.html',
+    'broman-os/course/course.json',
+    'ai-life-os/course/index.html',
+    'broman-os/app/index.html',
+    'broman-os/app/install.html',
+    'broman-os/try/broman-os-trial-0.1.0.zip',
+    'broman-os/try/broman-os-trial-0.1.0.zip.sha256',
+  ]) {
+    expect(existsSync(join(root, gone)), `${gone} removed`).toBe(false);
+  }
+
+  for (const [url, sel, flow, kind] of [
+    ['/index.html', 'figure.clip', 'site/pipeline-chart-demo', 'chart-demo'],
+    ['/broman-os/pipeline/index.html', '#app', 'site/pipeline-chart-demo', 'chart-demo'],
+    ['/broman-os/try/index.html', '#join', 'site/try-waitlist', 'waitlist'],
+  ]) {
+    await page.goto(url);
+    await expect(page.locator(sel)).toHaveAttribute('data-flow', flow);
+    await expect(page.locator(sel)).toHaveAttribute('data-flow-kind', kind);
+  }
+
+  // Runtime check on F05 brain-map-tour: Help section tagged, stale strings fixed
+  await page.goto('/broman-os/index.html');
+  await expect(page.locator('#askBar')).toHaveAttribute('data-flow', 'site/brain-map-tour');
+  await expect(page.locator('#askBar')).toHaveAttribute('data-flow-kind', 'guided-tour');
+  await page.locator('#tbDrop').click();
+  const helpSec = page.locator('#tbSheet .tb-sec[data-flow="site/brain-map-tour"]');
+  await expect(helpSec).toHaveAttribute('data-flow-kind', 'guided-tour');
+  await helpSec.getByRole('button', { name: 'Explain this screen' }).click();
+  const cap = page.locator('#tourCap');
+  await expect(cap).toHaveAttribute('data-flow', 'site/brain-map-tour');
+  await expect(cap).toHaveAttribute('data-flow-kind', 'guided-tour');
+  await expect(cap).toContainText('the harness parts');
+  await expect(cap).not.toContainText("FirstMate's parts");
+  while (await cap.getByRole('button', { name: 'Next' }).count()) {
+    await cap.getByRole('button', { name: 'Next' }).click();
+  }
+  await expect(cap).toContainText('Help menu');
+  await expect(cap).not.toContainText('This ask bar');
+  await cap.getByRole('button', { name: 'Done' }).click();
 });

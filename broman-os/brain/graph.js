@@ -48,10 +48,6 @@ function savedMotion(){try{const v=localStorage.getItem(MKEY);return v==="on"?tr
 function setMotion(on,remember){S.motion=on;$("motion").checked=on;const b=$("motionBtn");b.textContent=on?"Motion on":"Motion off";b.setAttribute("aria-pressed",String(on));
   if(remember)try{localStorage.setItem(MKEY,on?"on":"off")}catch{}dirty=true}
 const INS={bottom:0}; // screen space a bottom sheet covers; the map centres above it
-/* Course lessons: course/index.html keeps progress under CKEY; a lesson's dot stays grey until it is done */
-const CKEY="ai-course:v1";let lit={};
-function readLit(){lit={};try{const s=JSON.parse(localStorage.getItem(CKEY)||"null");if(s&&s.done)for(const k in s.done)lit[k]=1}catch{}dirty=true}
-window.addEventListener("storage",function(e){if(e.key===CKEY)readLit()});
 
 /* ---------- data ---------- */
 function validData(d){return d&&Array.isArray(d.rooms)&&d.rooms.length&&d.root&&Array.isArray(d.skills)}
@@ -116,7 +112,7 @@ function start(d,srcLabel){
   // the "#map" entry opens the chart itself, so it is not a reading page in the drawer's "n of m" run
   drawer=AIODrawer({reading:window.AIO_READING.filter(function(r){return r.url.indexOf("#map")<0}),onClose:function(){S.sel=null;S.fol=null;S.read=-1;applyFocus();dirty=true},
     onNote:function(id){if(byId[id])openNode(byId[id])}}); // "Show on the map" in the note reader
-  readLit();build(d);buildLegend();wire();renderSides();
+  build(d);buildLegend();wire();renderSides();
   resize();setLayout(S.layout,true);mountTour();
   requestAnimationFrame(frame);
   if(FRAMED&&pending)API.select(pending);
@@ -148,7 +144,6 @@ const API={
   screenOf:function(label){const n=nodes.filter(function(m){return m.label===label&&m.type==="app"})[0];return n?w2s(n.x,n.y):null},
   setInsets:function(bottom){INS.bottom=bottom||0;if(!view.user)fitView();dirty=true},
   overlay:function(on){host.classList.toggle("ov",!!on);setTimeout(resize,0)},
-  lit:readLit, // the course page calls this after a lesson is done
   // a link to a note or text file of this site opens in the drawer's reader, rendered; true when it did
   note:function(url){if(!drawer||!drawer.isText(url))return false;drawer.note({href:url,label:decodeURIComponent(url.split("/").pop().replace(/\.\w+$/,"").replace(/-/g," "))});return true},
   // the site's one dropdown reads and drives the map's controls through these two
@@ -716,7 +711,6 @@ function nodeCard(n){
     const Rd=rooms[n.room],f=Rd.folders[n.folder];c.kind=Rd.label;
     c.title=n.name;c.line=inf.line||Rd.label+" / "+f.name;c.body=paras(inf.body);
     c.status=Rd.label+" / "+f.name;c.statusCls="a";c.links=inf.links||[];
-    if(inf.lesson){c.status=lit[inf.lesson]?"done in this browser":"not done yet";c.statusCls=lit[inf.lesson]?"ok":"warn"}
     c.related=(inf.rel||[]).map(function(id){return byId[id]}).filter(Boolean).map(go).concat([go(n.hub)]);
   }else if(n.type==="skill"){
     c.kind="Skill";c.line="skill"+(inf.when?" · when "+inf.when:"");c.body=inf.desc;
@@ -757,6 +751,7 @@ function setPanel(on,user){
   dirty=true;
 }
 function setLegend(on){S.legend=on;$("legend").hidden=!on;$("legendBtn").setAttribute("aria-expanded",on)}
+// @flow site/brain-map-tour (guided-tour)
 function mountTour(){
   if(!window.AIOTour)return;
   let keep=null;
@@ -770,7 +765,7 @@ function mountTour(){
   function sh(id){return function(){return $(id)}} // steps point at parts inside the shadow root
   function doc(sel){return function(){return document.querySelector(sel)}}
   const steps=[
-      {sel:FRAMED?sh("cv"):sh("src"),before:mapView,title:"The second brain",text:"A map of how the owner works with a crew of AI agents, always running behind every page of this site. It shows only public things: approved wiki notes, FirstMate's parts, the posts and this site's pages."},
+      {sel:FRAMED?sh("cv"):sh("src"),before:mapView,title:"The second brain",text:"A map of how the owner works with a crew of AI agents, always running behind every page of this site. It shows only public things: approved wiki notes, the harness parts, the posts and this site's pages."},
       {rect:ring(function(){return 30}),before:mapView,title:"The centre: "+root.label,text:"Every agent reads this rules file first. Everything else on the map hangs off it."},
       {rect:ring(guide(1)),before:mapView,title:"Memory: rooms of notes",text:"Each coloured arc is a room, like Second-brain notes or Blog. One dot is one note, part or post. Click a dot for its card; double-click a room to fold it."},
       {rect:ring(guide(2)),before:mapView,title:"Outer ring: pages and projects",text:"Hexagons are this site's pages and public projects. A page or post opens on top of the map, and its node lights up."}];
@@ -782,7 +777,7 @@ function mountTour(){
       {sel:sh("panel"),before:function(){if(window.innerWidth<900)setSides(false);setLegend(false);fold(false);setPanel(true)},title:"Menu",text:"Search the map (press / or ⌘K), switch layouts (Force, Circle, Hex, Rings), and tune motion and sizes."},
       {sel:sh("legend"),before:function(){mapView();setLegend(true)},title:"Legend",text:"Room colours with their counts, and what each shape means."},
       {sel:sh("wl"),before:function(){setLegend(false);fold(false);setSides(true)},title:"Left tree",text:"The same map as a tree: the reading order, each room with its folders and files, and the site's pages. It follows what you pick on the map, and a pick here shows on the map. A page or post opens "+(FRAMED?"in the page overlay.":"on the right, with Prev and Next.")},
-      {sel:doc("#askBar"),before:mapView,title:"This ask bar",text:"Each question runs a short scripted tour like this one. Nothing is sent to a model."});
+      FRAMED?{sel:doc("#tbDrop"),before:mapView,title:"Help menu",text:"Open this menu and pick Help to run a short scripted tour like this one. Nothing is sent to a model."}:{sel:doc("#askBar"),before:mapView,title:"This ask bar",text:"Each question runs a short scripted tour like this one. Nothing is sent to a model."});
   function at(t){for(let i=0;i<steps.length;i++)if(steps[i].title===t)return i;return 0}
   AIOTour({
     steps:steps,
@@ -931,7 +926,7 @@ function buildLegend(){
     d.appendChild(i);d.appendChild(el("span",null,r.label+" · "+r.count));L.appendChild(d);
   });
   L.appendChild(el("h3",null,"Shapes"));
-  [["","#ff7a1a","Centre rules file"],["dia","#ff9a3c","Skill (links to the skill map)"],["","#b57bff","Dot: a note, part, setup or post"],["","#5a6270","Course lesson: grey until you finish it"],["hex","#2ee6c5","Public project (click for its link)"],["hex","#ffd93d","Page of this site (click to read it)"]].forEach(function(s){
+  [["","#ff7a1a","Centre rules file"],["dia","#ff9a3c","Skill (links to the skill map)"],["","#b57bff","Dot: a note, part, setup or post"],["hex","#2ee6c5","Public project (click for its link)"],["hex","#ffd93d","Page of this site (click to read it)"]].forEach(function(s){
     const d=el("div"),i=el("i",s[0]);i.style.background=C(s[1]);i.style.borderColor=C(s[1]);d.appendChild(i);d.appendChild(el("span",null,s[2]));L.appendChild(d);
   });
 }
@@ -1091,11 +1086,10 @@ function draw(t){
   const drift=S.motion&&S.layout==="force"?1:0;
   for(let i=0;i<nodes.length;i++){
     const n=nodes[i];if(n.type!=="dot"||n.vis<.02)continue;
-    let a=(flagMode?(flags[i]?1:dimA):1)*n.vis*.9;
+    const a=(flagMode?(flags[i]?1:dimA):1)*n.vis*.9;
     let x=n.x,y=n.y;
     if(drift){x+=Math.cos(tm*.6+n.jit)*2.2;y+=Math.sin(tm*.5+n.jit*1.3)*2.2}
-    let sz=n.r*(flagMode&&flags[i]?3.4:3),col=dotColor(n);
-    if(n.info.lesson){if(lit[n.info.lesson])sz*=1.4;else{col=C("#5a6270");a*=.6}}
+    const sz=n.r*(flagMode&&flags[i]?3.4:3),col=dotColor(n);
     ctx.globalAlpha=a;
     if(PAL.light){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,sz/3,0,TAU);ctx.fill()}
     else ctx.drawImage(sprite(col),x-sz,y-sz,sz*2,sz*2);

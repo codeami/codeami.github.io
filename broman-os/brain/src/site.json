@@ -6,7 +6,6 @@
  "pages": [
   {"n": "whoami", "state": "home", "url": "../../about/index.html", "also": "../../index.html"},
   {"n": "The Software Meta-Factory", "state": "start here", "url": "../index.html"},
-  {"n": "AI introductory course", "state": "13 lessons", "url": "../course/index.html"},
   {"n": "Case studies", "state": "1 case", "url": "../../case-studies/index.html"},
   {"n": "Blog", "state": "5 posts", "url": "../blog/index.html"},
   {"n": "Harness arena", "state": "11 setups scored", "url": "../arena.html"},

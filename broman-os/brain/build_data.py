@@ -8,7 +8,6 @@ Reads only public files of this site:
   brain/src/maps.json       the "Maps and wikis" links on the Second-brain notes card (other people's maps, link-only)
   brain/src/site.json       the centre file, this site's pages, public projects, the reading order
   blog/index.html           the Blog posts
-  course/course.json        the AI introductory course's lessons
   ../../share.json          pages that are not public stay out of the chart; also writes ../../robots.txt from it
 Every url in the output is relative to brain/ or a public https link. Stdlib only."""
 import html, json, posixpath, re
@@ -119,22 +118,11 @@ posts_room = {"id": "posts", "label": "Blog", "color": "#5cd3ff", "note": "Publi
               "links": links([["All posts", "../blog/index.html"]]),
               "folders": [{"name": k, "count": len(v), "files": v} for k, v in posts.items()]}
 
-# Room 6: the AI introductory course, one dot per lesson; graph.js greys a lesson until it is done in this browser
-course = json.loads(rd("course/course.json"))
-lessons = course["lessons"]
-course_room = {"id": "course", "label": "Course", "color": "#7dff8a",
-               "note": course["title"] + ": %d short lessons in a fixed order, read in a guided chat. A lesson's dot lights up once you finish it in this browser." % len(lessons),
-               "links": links([["Open the course", "../course/index.html"]]),
-               "folders": [{"name": "lessons", "count": len(lessons), "files": [
-                   {"id": "course-" + l["id"], "n": "%d. %s" % (i, l["title"]), "line": "course · part %d · lesson %d of %d" % (l.get("part", 1), i, len(lessons)),
-                    "body": [l["summary"]], "links": links([["Open this lesson", "../course/index.html#" + l["id"]]]), "rel": [], "lesson": l["id"]}
-                   for i, l in enumerate(lessons, 1)]}]}
-
 skills = []
 
 out = {"meta": {"name": "Public second brain of the Software Meta-Factory", "invented": False,
                 "note": "Public data only: the approved wiki notes, this site's pages and posts, the harness tier list. No private files, paths, routines or links."},
-       "root": site["root"], "rooms": [notes_room, areas_room, fm_room, tier_room, giants_room, posts_room] + ([course_room] if live("../course/index.html") else []), "skills": skills, "routines": [],
+       "root": site["root"], "rooms": [notes_room, areas_room, fm_room, tier_room, giants_room, posts_room], "skills": skills, "routines": [],
        "apps": [], "projects": [dict(p, kind="project") for p in site["projects"]], "pages": [dict(p, kind="page") for p in site["pages"] if live(p["url"])],
        "reading": [r for r in site["reading"] if live(r["url"])]}
 (HERE / "brain-data.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
