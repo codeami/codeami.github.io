@@ -1270,3 +1270,54 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
   const shOut = execFileSync('bash', [join(root, 'tests/setup-script.test.sh')], { encoding: 'utf8' });
   expect(shOut).toContain('All setup-script tests passed.');
 });
+
+test('goatcounter: empty code makes no request and injects no script', async ({ page }) => {
+  const gcRequests = [];
+  await page.route('**/*', (route) => {
+    const reqUrl = route.request().url();
+    if (/goatcounter|gc\.zgo\.at/i.test(reqUrl)) gcRequests.push(reqUrl);
+    return reqUrl.startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' });
+  });
+  for (const url of ['/index.html', '/broman-os/index.html', '/about/index.html', '/broman-os/blog/index.html', '/broman-os/try/index.html', '/cv.html']) {
+    await page.goto(url, { waitUntil: 'load' });
+    await expect(page.locator('script[data-goatcounter]')).toHaveCount(0);
+  }
+  expect(gcRequests).toEqual([]);
+});
+
+test('goatcounter: test code injects the script tag once per public page', async ({ page }) => {
+  await page.addInitScript(() => { window.GOATCOUNTER_CODE = 'test-site'; });
+  await page.route('**/*', (route) => {
+    const reqUrl = route.request().url();
+    if (reqUrl.startsWith('https://gc.zgo.at/count.js')) return route.fulfill({ contentType: 'text/javascript', body: '' });
+    return reqUrl.startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' });
+  });
+  for (const url of ['/index.html', '/broman-os/index.html', '/about/index.html', '/broman-os/blog/index.html', '/cv.html']) {
+    await page.goto(url, { waitUntil: 'load' });
+    const scripts = page.locator('script[data-goatcounter]');
+    await expect(scripts).toHaveCount(1);
+    await expect(scripts).toHaveAttribute('data-goatcounter', 'https://test-site.goatcounter.com/count');
+    await expect(scripts).toHaveAttribute('src', 'https://gc.zgo.at/count.js');
+  }
+});
+
+test('goatcounter: Do Not Track prevents loading even with a code', async ({ page }) => {
+  const gcRequests = [];
+  await page.addInitScript(() => {
+    window.GOATCOUNTER_CODE = 'test-site';
+    Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });
+  });
+  await page.route('**/*', (route) => {
+    const reqUrl = route.request().url();
+    if (/goatcounter|gc\.zgo\.at/i.test(reqUrl)) gcRequests.push(reqUrl);
+    return reqUrl.startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' });
+  });
+  await page.goto('/about/index.html', { waitUntil: 'load' });
+  await expect(page.locator('script[data-goatcounter]')).toHaveCount(0);
+  expect(gcRequests).toEqual([]);
+});
+
+test('about page: notes anonymous GoatCounter hit counting', async ({ page }) => {
+  await page.goto('/about/index.html', { waitUntil: 'load' });
+  await expect(page.locator('main')).toContainText('Visits are counted anonymously with GoatCounter');
+});
