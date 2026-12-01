@@ -148,7 +148,7 @@ const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/')).map((r)
 
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
-  const bornAfterMove = new Set(['broman-os/try/index.html']);
+  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/start/index.html']);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -557,7 +557,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
 }));
 
 test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
-  expect(barPages().length, 'pages checked').toBe(pages.length - 3 - movedPages.length); // the two redirect stubs, the link-only pipeline clip, and the old-address stubs
+  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), and the old-address stubs
   for (const file of barPages()) {
     await page.goto(`/${file}`);
     const bar = page.locator('header.tb');
@@ -1146,7 +1146,7 @@ test('waitlist form: filled-in config points the form at the Google Form and swa
 });
 
 test('broman-os pages: no price, plan or free/pro wording', () => {
-  const files = pages.filter((f) => f.startsWith('broman-os/') && !/^broman-os\/(blog|course|tour)\//.test(f) && f !== 'broman-os/arena.html');
+  const files = pages.filter((f) => f.startsWith('broman-os/') && !/^broman-os\/(blog|course|tour|start)\//.test(f) && f !== 'broman-os/arena.html');
   expect(files).toContain('broman-os/try/index.html');
   const bad = /\$\s?\d|\bpric(e|es|ing)\b|\bfree\b|\bpro\b|\bpremium\b|\bsubscription\b|\bper month\b|\bcountdown\b|\bonly \d+ (spots|places|seats)\b/i;
   for (const f of files) {
@@ -1207,4 +1207,58 @@ test('flows: surviving flows carry data-flow tags in the page and removed demos 
   await expect(cap).toContainText('Help menu');
   await expect(cap).not.toContainText('This ask bar');
   await cap.getByRole('button', { name: 'Done' }).click();
+});
+
+test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
+  const entry = share.find((r) => r.path === 'broman-os/start/index.html');
+  expect(entry?.level, 'link-only in share.json').toBe('link-only');
+
+  // Not linked from any other HTML page in the repo
+  const linking = [];
+  for (const file of pages) {
+    if (file === 'broman-os/start/index.html') continue;
+    const content = readFileSync(join(root, file), 'utf8');
+    if (/href=["'][^"']*broman-os\/start|href=["'][^"']*\/start\/(?:index\.html)?["']/i.test(content)) {
+      linking.push(file);
+    }
+  }
+  expect(linking, 'not linked from any other page').toEqual([]);
+
+  const outbound = [];
+  await page.route('**/*', (route) => {
+    const u = route.request().url();
+    if (!u.startsWith(origin)) outbound.push(u);
+    return u.startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' });
+  });
+
+  await page.goto('/broman-os/start/index.html', { waitUntil: 'load' });
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('main')).toContainText('Rs 13,900');
+  await expect(page.locator('main')).toContainText('Rs 2,700');
+
+  // Terms, privacy note, refund policy, and remote-access waiver are all present and marked pilot draft
+  for (const id of ['#doc-terms', '#doc-privacy', '#doc-refund']) {
+    await expect(page.locator(`${id} .st-badge`)).toHaveText('pilot draft');
+  }
+  await expect(page.locator('#h-waiver .st-badge')).toHaveText('pilot draft');
+  await expect(page.locator('.st-waiver')).toContainText('--off');
+
+  // Interactive "I agree" reveals WhatsApp reply + UPI placeholder and posts nowhere
+  const after = page.locator('#afterAgree');
+  await expect(after).toBeHidden();
+  const requestsBefore = outbound.length;
+  await page.locator('#agreeCheck').check();
+  await expect(after).toBeVisible();
+  await expect(page.locator('#waReplyText')).toHaveText('I agree to the Broman pilot terms - <your name>');
+  await expect(page.locator('#upiIdText')).toHaveText('UPI_ID_PLACEHOLDER');
+
+  await page.locator('#founderName').fill('Test Founder');
+  await expect(page.locator('#waReplyText')).toHaveText('I agree to the Broman pilot terms - Test Founder');
+  await page.locator('#agreeCheck').uncheck();
+  await expect(after).toBeHidden();
+  expect(outbound.length, 'posts nowhere').toBe(requestsBefore);
+
+  // Run the dry-run shell test for setup.sh
+  const shOut = execFileSync('bash', [join(root, 'tests/setup-script.test.sh')], { encoding: 'utf8' });
+  expect(shOut).toContain('All setup-script tests passed.');
 });
