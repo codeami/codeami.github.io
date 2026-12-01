@@ -4,28 +4,49 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="$ROOT/broman-os/start/setup.sh"
-HTML="$ROOT/broman-os/start/index.html"
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$*"; }
 
 [ -f "$SCRIPT" ] || fail "setup.sh missing at $SCRIPT"
-[ -f "$HTML" ] || fail "index.html missing at $HTML"
 
 # 1. Bash syntax check
 bash -n "$SCRIPT" || fail "bash -n syntax check failed"
 pass "setup.sh passes bash -n"
 
-# 2. Hard safety rule: no line contains sudo -i or root shell escalations
-if grep -En 'sudo[[:space:]]+(-i|-s|su|bash|sh)\b' "$SCRIPT"; then
-  fail "setup.sh contains a forbidden root-shell invocation"
-fi
-pass "setup.sh contains no sudo -i or root shell commands"
-
-# 3. Verify --dry-run changes nothing in an isolated HOME and prints a clean PASTE THIS BACK block
 TMP_HOME="$(mktemp -d "${TMPDIR:-/tmp}/setup-test-home.XXXXXX")"
 TMP_WORK="$(mktemp -d "${TMPDIR:-/tmp}/setup-test-work.XXXXXX")"
 trap 'rm -rf "$TMP_HOME" "$TMP_WORK"' EXIT
+
+# 2. Hard safety rule: refuses to run as root, and never reaches sudo in --dry-run
+STUB_ROOT="$TMP_WORK/stub-root"
+STUB_SUDO="$TMP_WORK/stub-sudo"
+SUDO_LOG="$TMP_WORK/sudo-calls.log"
+mkdir -p "$STUB_ROOT" "$STUB_SUDO"
+printf '#!/bin/sh\nif [ "$1" = "-u" ]; then echo 0; else echo root; fi\n' > "$STUB_ROOT/id"
+printf '#!/bin/sh\necho "$@" >> "%s"\nexit 1\n' "$SUDO_LOG" > "$STUB_SUDO/sudo"
+chmod +x "$STUB_ROOT/id" "$STUB_SUDO/sudo"
+
+for mode in "--dry-run" "--off --dry-run"; do
+  # shellcheck disable=SC2086
+  if ROOT_OUT="$(PATH="$STUB_ROOT:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"; then
+    fail "setup.sh $mode ran as root instead of refusing"
+  fi
+  printf '%s\n' "$ROOT_OUT" | grep -Fqi 'do not run this script as root' || fail "setup.sh $mode failed as root without the root refusal message"
+done
+pass "setup.sh refuses to run as root"
+
+for mode in "--dry-run" "--off --dry-run"; do
+  # shellcheck disable=SC2086
+  SUDO_OUT="$(PATH="$STUB_SUDO:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"
+  if printf '%s\n' "$SUDO_OUT" | grep -Eq 'sudo[[:space:]]+(-i|-s|su|bash|sh)([[:space:]]|$)'; then
+    fail "setup.sh $mode output offers a root-shell command"
+  fi
+done
+[ ! -s "$SUDO_LOG" ] || fail "setup.sh --dry-run called sudo: $(cat "$SUDO_LOG")"
+pass "--dry-run never calls sudo or offers a root shell"
+
+# 3. Verify --dry-run changes nothing in an isolated HOME and prints a clean PASTE THIS BACK block
 
 OUT_INSTALL="$(HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --dry-run)"
 [ ! -e "$TMP_HOME/BromanOS" ] || fail "--dry-run created $TMP_HOME/BromanOS"
@@ -85,14 +106,5 @@ if HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --dry-run 
   fail "--bundle-path accepted a wrong SHA-256"
 fi
 pass "--bundle-path rejects mismatched SHA-256"
-
-# 6. Verify index.html has noindex, UPI_ID_PLACEHOLDER, pilot draft tags, and no sudo -i
-grep -Fq '<meta name="robots" content="noindex">' "$HTML" || fail "index.html missing noindex meta"
-grep -Fq 'UPI_ID_PLACEHOLDER' "$HTML" || fail "index.html missing UPI_ID_PLACEHOLDER"
-grep -Fq 'pilot draft' "$HTML" || fail "index.html missing pilot draft markers"
-if grep -En 'sudo[[:space:]]+-i\b' "$HTML"; then
-  fail "index.html contains sudo -i"
-fi
-pass "index.html static checks passed"
 
 printf '\nAll setup-script tests passed.\n'

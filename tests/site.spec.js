@@ -1235,6 +1235,7 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('main')).toContainText('Rs 13,900');
   await expect(page.locator('main')).toContainText('Rs 2,700');
+  expect(await page.locator('body').innerText(), 'no root-shell command on the page').not.toMatch(/sudo\s+(-i|-s|su|bash|sh)\b/);
 
   // Terms, privacy note, refund policy, and remote-access waiver are all present and marked pilot draft
   for (const id of ['#doc-terms', '#doc-privacy', '#doc-refund']) {
