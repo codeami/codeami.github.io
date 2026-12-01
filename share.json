@@ -12,7 +12,6 @@
   {"path": "broman-os/arena.html", "level": "public"},
   {"path": "broman-os/services/index.html", "level": "public"},
   {"path": "broman-os/try/index.html", "level": "public"},
-  {"path": "broman-os/app/install.html", "level": "link-only"},
   {"path": "broman-os/pipeline/index.html", "level": "link-only"},
   {"path": "broman-os/blog/index.html", "level": "public"},
   {"path": "broman-os/blog/everything-is-a-file.html", "level": "public"},

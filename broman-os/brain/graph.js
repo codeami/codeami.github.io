@@ -48,10 +48,6 @@ function savedMotion(){try{const v=localStorage.getItem(MKEY);return v==="on"?tr
 function setMotion(on,remember){S.motion=on;$("motion").checked=on;const b=$("motionBtn");b.textContent=on?"Motion on":"Motion off";b.setAttribute("aria-pressed",String(on));
   if(remember)try{localStorage.setItem(MKEY,on?"on":"off")}catch{}dirty=true}
 const INS={bottom:0}; // screen space a bottom sheet covers; the map centres above it
-/* Course lessons: course/index.html keeps progress under CKEY; a lesson's dot stays grey until it is done */
-const CKEY="ai-course:v1";let lit={};
-function readLit(){lit={};try{const s=JSON.parse(localStorage.getItem(CKEY)||"null");if(s&&s.done)for(const k in s.done)lit[k]=1}catch{}dirty=true}
-window.addEventListener("storage",function(e){if(e.key===CKEY)readLit()});
 
 /* ---------- data ---------- */
 function validData(d){return d&&Array.isArray(d.rooms)&&d.rooms.length&&d.root&&Array.isArray(d.skills)}
@@ -116,7 +112,7 @@ function start(d,srcLabel){
   // the "#map" entry opens the chart itself, so it is not a reading page in the drawer's "n of m" run
   drawer=AIODrawer({reading:window.AIO_READING.filter(function(r){return r.url.indexOf("#map")<0}),onClose:function(){S.sel=null;S.fol=null;S.read=-1;applyFocus();dirty=true},
     onNote:function(id){if(byId[id])openNode(byId[id])}}); // "Show on the map" in the note reader
-  readLit();build(d);buildLegend();wire();renderSides();
+  build(d);buildLegend();wire();renderSides();
   resize();setLayout(S.layout,true);mountTour();
   requestAnimationFrame(frame);
   if(FRAMED&&pending)API.select(pending);
@@ -148,7 +144,6 @@ const API={
   screenOf:function(label){const n=nodes.filter(function(m){return m.label===label&&m.type==="app"})[0];return n?w2s(n.x,n.y):null},
   setInsets:function(bottom){INS.bottom=bottom||0;if(!view.user)fitView();dirty=true},
   overlay:function(on){host.classList.toggle("ov",!!on);setTimeout(resize,0)},
-  lit:readLit, // the course page calls this after a lesson is done
   // a link to a note or text file of this site opens in the drawer's reader, rendered; true when it did
   note:function(url){if(!drawer||!drawer.isText(url))return false;drawer.note({href:url,label:decodeURIComponent(url.split("/").pop().replace(/\.\w+$/,"").replace(/-/g," "))});return true},
   // the site's one dropdown reads and drives the map's controls through these two
@@ -716,7 +711,6 @@ function nodeCard(n){
     const Rd=rooms[n.room],f=Rd.folders[n.folder];c.kind=Rd.label;
     c.title=n.name;c.line=inf.line||Rd.label+" / "+f.name;c.body=paras(inf.body);
     c.status=Rd.label+" / "+f.name;c.statusCls="a";c.links=inf.links||[];
-    if(inf.lesson){c.status=lit[inf.lesson]?"done in this browser":"not done yet";c.statusCls=lit[inf.lesson]?"ok":"warn"}
     c.related=(inf.rel||[]).map(function(id){return byId[id]}).filter(Boolean).map(go).concat([go(n.hub)]);
   }else if(n.type==="skill"){
     c.kind="Skill";c.line="skill"+(inf.when?" · when "+inf.when:"");c.body=inf.desc;
@@ -932,7 +926,7 @@ function buildLegend(){
     d.appendChild(i);d.appendChild(el("span",null,r.label+" · "+r.count));L.appendChild(d);
   });
   L.appendChild(el("h3",null,"Shapes"));
-  [["","#ff7a1a","Centre rules file"],["dia","#ff9a3c","Skill (links to the skill map)"],["","#b57bff","Dot: a note, part, setup or post"],["","#5a6270","Course lesson: grey until you finish it"],["hex","#2ee6c5","Public project (click for its link)"],["hex","#ffd93d","Page of this site (click to read it)"]].forEach(function(s){
+  [["","#ff7a1a","Centre rules file"],["dia","#ff9a3c","Skill (links to the skill map)"],["","#b57bff","Dot: a note, part, setup or post"],["hex","#2ee6c5","Public project (click for its link)"],["hex","#ffd93d","Page of this site (click to read it)"]].forEach(function(s){
     const d=el("div"),i=el("i",s[0]);i.style.background=C(s[1]);i.style.borderColor=C(s[1]);d.appendChild(i);d.appendChild(el("span",null,s[2]));L.appendChild(d);
   });
 }
@@ -1096,7 +1090,6 @@ function draw(t){
     let x=n.x,y=n.y;
     if(drift){x+=Math.cos(tm*.6+n.jit)*2.2;y+=Math.sin(tm*.5+n.jit*1.3)*2.2}
     let sz=n.r*(flagMode&&flags[i]?3.4:3),col=dotColor(n);
-    if(n.info.lesson){if(lit[n.info.lesson])sz*=1.4;else{col=C("#5a6270");a*=.6}}
     ctx.globalAlpha=a;
     if(PAL.light){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,sz/3,0,TAU);ctx.fill()}
     else ctx.drawImage(sprite(col),x-sz,y-sz,sz*2,sz*2);

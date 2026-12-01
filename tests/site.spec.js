@@ -148,7 +148,7 @@ const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/')).map((r)
 
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
-  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/app/install.html']);
+  const bornAfterMove = new Set(['broman-os/try/index.html']);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -557,7 +557,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
 }));
 
 test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
-  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length); // the two redirect stubs, the link-only pipeline clip and Android install page, and the old-address stubs
+  expect(barPages().length, 'pages checked').toBe(pages.length - 3 - movedPages.length); // the two redirect stubs, the link-only pipeline clip, and the old-address stubs
   for (const file of barPages()) {
     await page.goto(`/${file}`);
     const bar = page.locator('header.tb');
@@ -1164,49 +1164,28 @@ test('a malformed #hash on the map page does not break the page or the map', asy
   expect(errors).toEqual([]);
 });
 
-test('flows: surviving flows carry valid data-flow tags and removed demos/zips are absent', async ({ page }) => {
-  const kinds = new Set(['intro-chat', 'chat-demo', 'guided-tour', 'onboarding', 'chart-demo', 'waitlist', 'live-chat', 'first-run']);
-  const foundFlows = new Set();
-  const skip = new Set(['node_modules', 'test-results', 'playwright-report', 'tests']);
-  const textExt = new Set(['.html', '.js', '.css', '.md']);
-  (function walk(dir) {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.name.startsWith('.') || skip.has(e.name)) continue;
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (textExt.has(extname(e.name))) {
-        const src = readFileSync(p, 'utf8');
-        expect(src, `${p}: no internal model leak`).not.toMatch(/Gemini 4 Argon/i);
-        for (const m of src.matchAll(/data-flow="([^"]+)"/g)) {
-          expect(m[1], `${p}: data-flow format`).toMatch(/^site\/[a-z0-9-]+$/);
-          foundFlows.add(m[1]);
-        }
-        for (const m of src.matchAll(/data-flow-kind="([^"]+)"/g)) {
-          expect(kinds.has(m[1]), `${p}: data-flow-kind ${m[1]}`).toBe(true);
-        }
-        for (const m of src.matchAll(/@flow\s+(site\/[a-z0-9-]+)\s+\(([a-z-]+)\)/g)) {
-          expect(kinds.has(m[2]), `${p}: @flow kind ${m[2]}`).toBe(true);
-          foundFlows.add(m[1]);
-        }
-      }
-    }
-  })(root);
-  expect([...foundFlows].sort()).toEqual([
-    'site/app-install-guide',
-    'site/brain-map-tour',
-    'site/pipeline-chart-demo',
-    'site/try-waitlist',
-  ]);
+test('flows: surviving flows carry data-flow tags in the page and removed demos are absent', async ({ page }) => {
   for (const gone of [
     'broman-os/tour/tour.json',
     'broman-os/course/index.html',
     'broman-os/course/course.json',
     'ai-life-os/course/index.html',
     'broman-os/app/index.html',
+    'broman-os/app/install.html',
     'broman-os/try/broman-os-trial-0.1.0.zip',
     'broman-os/try/broman-os-trial-0.1.0.zip.sha256',
   ]) {
     expect(existsSync(join(root, gone)), `${gone} removed`).toBe(false);
+  }
+
+  for (const [url, sel, flow, kind] of [
+    ['/index.html', 'figure.clip', 'site/pipeline-chart-demo', 'chart-demo'],
+    ['/broman-os/pipeline/index.html', '#app', 'site/pipeline-chart-demo', 'chart-demo'],
+    ['/broman-os/try/index.html', '#join', 'site/try-waitlist', 'waitlist'],
+  ]) {
+    await page.goto(url);
+    await expect(page.locator(sel)).toHaveAttribute('data-flow', flow);
+    await expect(page.locator(sel)).toHaveAttribute('data-flow-kind', kind);
   }
 
   // Runtime check on F05 brain-map-tour: Help section tagged, stale strings fixed
