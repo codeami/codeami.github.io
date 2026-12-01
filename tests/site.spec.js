@@ -1238,6 +1238,13 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
   expect(pageText, 'no Rs or $ amounts').not.toMatch(/\bRs\.?\s?\d|₹|\$\s?\d/);
   expect(pageText, 'no client-specific wording').not.toMatch(/protein/i);
   expect(pageText, 'no promises SSH cannot enforce').not.toMatch(/read-only|hard-?(deny|block)/i);
+  await expect(page.locator('#claude-only')).toContainText('No Tailscale, no remote access, and no keys');
+  await expect(page.locator('#claudeOnlyCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --claude-only');
+  await expect(page.locator('#claude-only')).toContainText('drive.google.com');
+  await expect(page.locator('#claude-only')).toContainText('.gsheet');
+  await expect(page.locator('#claude-only')).toContainText('~/BromanReview');
+  await expect(page.locator('#claude-only')).toContainText('REVIEW.md');
+  await expect(page.locator('#claude-only')).toContainText('What to send Ashish');
   await expect(page.locator('.st-waiver')).toContainText('full access as your user account');
   await expect(page.locator('.st-waiver')).toContainText('--on');
   await expect(page.locator('#onCmd')).toContainText('setup.sh | bash -s -- --on');
