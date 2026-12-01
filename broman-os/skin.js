@@ -52,10 +52,10 @@
   function mountAnalytics() {
     const code = GOATCOUNTER_CODE.trim();
     if (!code) return;
-    function showNotice() {
-      [].forEach.call(document.querySelectorAll("[data-goatcounter-notice]"), function (n) { n.hidden = false; });
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showNotice); else showNotice();
+    root.setAttribute("data-goatcounter-enabled", "");
+    const st = document.createElement("style");
+    st.textContent = "html[data-goatcounter-enabled] [data-goatcounter-notice][hidden]{display:block}";
+    document.head.appendChild(st);
     if (window.self !== window.top) return;
     const dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
     if (dnt === "1" || dnt === "yes") return;
