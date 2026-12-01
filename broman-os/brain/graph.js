@@ -1086,10 +1086,10 @@ function draw(t){
   const drift=S.motion&&S.layout==="force"?1:0;
   for(let i=0;i<nodes.length;i++){
     const n=nodes[i];if(n.type!=="dot"||n.vis<.02)continue;
-    let a=(flagMode?(flags[i]?1:dimA):1)*n.vis*.9;
+    const a=(flagMode?(flags[i]?1:dimA):1)*n.vis*.9;
     let x=n.x,y=n.y;
     if(drift){x+=Math.cos(tm*.6+n.jit)*2.2;y+=Math.sin(tm*.5+n.jit*1.3)*2.2}
-    let sz=n.r*(flagMode&&flags[i]?3.4:3),col=dotColor(n);
+    const sz=n.r*(flagMode&&flags[i]?3.4:3),col=dotColor(n);
     ctx.globalAlpha=a;
     if(PAL.light){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,sz/3,0,TAU);ctx.fill()}
     else ctx.drawImage(sprite(col),x-sz,y-sz,sz*2,sz*2);
