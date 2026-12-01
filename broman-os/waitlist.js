@@ -1,3 +1,4 @@
+// @flow site/try-waitlist (waitlist)
 // Early-access form: posts straight to the Google Form named in waitlist.config.js.
 // With placeholder values the button reads "Opening soon" and the form sends nothing.
 (() => {

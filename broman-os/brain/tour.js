@@ -1,3 +1,4 @@
+// @flow site/brain-map-tour (guided-tour)
 /* AIO chat bar and guided tour. Scripted only: no model calls, no network.
    A page calls AIOTour({steps,chips,onStart,onEnd}).
    step:  {title, text, sel:"#css" | fn()->element | rect:fn()->{x,y,w,h[,round]}, before:fn()}
@@ -33,6 +34,7 @@ const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").m
 window.AIOTour=function(o){
   const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
   const bar=el("div");bar.id="askBar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Ask about this screen");
+  bar.setAttribute("data-flow","site/brain-map-tour");bar.setAttribute("data-flow-kind","guided-tour");
   bar.appendChild(el("b",null,"ASK"));
   const row=el("div","chips");bar.appendChild(row);
   o.chips.forEach(function(c,i){
@@ -56,6 +58,7 @@ window.AIOTour=function(o){
       block=el("div");block.id="tourBlock";
       hole=el("div");hole.id="tourHole";if(!reduce)hole.className="anim";
       cap=el("div");cap.id="tourCap";cap.setAttribute("role","dialog");cap.setAttribute("aria-live","polite");
+      cap.setAttribute("data-flow","site/brain-map-tour");cap.setAttribute("data-flow-kind","guided-tour");
       document.body.appendChild(block);document.body.appendChild(hole);document.body.appendChild(cap);
       document.addEventListener("keydown",key,true);
       window.addEventListener("resize",place);

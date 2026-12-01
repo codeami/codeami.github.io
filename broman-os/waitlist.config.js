@@ -1,3 +1,4 @@
+// @flow site/try-waitlist (waitlist)
 // Early-access form target. The captain fills these in after creating the Google Form
 // (steps: data/broman-waitlist/google-form-setup.md in the firstmate repo).
 // While any value still holds PLACEHOLDER, the button reads "Opening soon" and nothing is sent.

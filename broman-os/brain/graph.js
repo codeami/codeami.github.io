@@ -757,6 +757,7 @@ function setPanel(on,user){
   dirty=true;
 }
 function setLegend(on){S.legend=on;$("legend").hidden=!on;$("legendBtn").setAttribute("aria-expanded",on)}
+// @flow site/brain-map-tour (guided-tour)
 function mountTour(){
   if(!window.AIOTour)return;
   let keep=null;
@@ -770,7 +771,7 @@ function mountTour(){
   function sh(id){return function(){return $(id)}} // steps point at parts inside the shadow root
   function doc(sel){return function(){return document.querySelector(sel)}}
   const steps=[
-      {sel:FRAMED?sh("cv"):sh("src"),before:mapView,title:"The second brain",text:"A map of how the owner works with a crew of AI agents, always running behind every page of this site. It shows only public things: approved wiki notes, FirstMate's parts, the posts and this site's pages."},
+      {sel:FRAMED?sh("cv"):sh("src"),before:mapView,title:"The second brain",text:"A map of how the owner works with a crew of AI agents, always running behind every page of this site. It shows only public things: approved wiki notes, the harness parts, the posts and this site's pages."},
       {rect:ring(function(){return 30}),before:mapView,title:"The centre: "+root.label,text:"Every agent reads this rules file first. Everything else on the map hangs off it."},
       {rect:ring(guide(1)),before:mapView,title:"Memory: rooms of notes",text:"Each coloured arc is a room, like Second-brain notes or Blog. One dot is one note, part or post. Click a dot for its card; double-click a room to fold it."},
       {rect:ring(guide(2)),before:mapView,title:"Outer ring: pages and projects",text:"Hexagons are this site's pages and public projects. A page or post opens on top of the map, and its node lights up."}];
@@ -782,7 +783,7 @@ function mountTour(){
       {sel:sh("panel"),before:function(){if(window.innerWidth<900)setSides(false);setLegend(false);fold(false);setPanel(true)},title:"Menu",text:"Search the map (press / or ⌘K), switch layouts (Force, Circle, Hex, Rings), and tune motion and sizes."},
       {sel:sh("legend"),before:function(){mapView();setLegend(true)},title:"Legend",text:"Room colours with their counts, and what each shape means."},
       {sel:sh("wl"),before:function(){setLegend(false);fold(false);setSides(true)},title:"Left tree",text:"The same map as a tree: the reading order, each room with its folders and files, and the site's pages. It follows what you pick on the map, and a pick here shows on the map. A page or post opens "+(FRAMED?"in the page overlay.":"on the right, with Prev and Next.")},
-      {sel:doc("#askBar"),before:mapView,title:"This ask bar",text:"Each question runs a short scripted tour like this one. Nothing is sent to a model."});
+      FRAMED?{sel:doc("#tbDrop"),before:mapView,title:"Help menu",text:"Open this menu and pick Help to run a short scripted tour like this one. Nothing is sent to a model."}:{sel:doc("#askBar"),before:mapView,title:"This ask bar",text:"Each question runs a short scripted tour like this one. Nothing is sent to a model."});
   function at(t){for(let i=0;i<steps.length;i++)if(steps[i].title===t)return i;return 0}
   AIOTour({
     steps:steps,

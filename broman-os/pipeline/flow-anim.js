@@ -1,3 +1,4 @@
+// @flow site/pipeline-chart-demo (chart-demo)
 /*
   flow-anim.js: data-driven workflow canvas for flow-style.css. No dependencies, works from file://.
 

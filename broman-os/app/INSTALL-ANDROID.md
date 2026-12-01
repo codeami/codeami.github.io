@@ -1,3 +1,4 @@
+<!-- @flow site/app-install-guide (onboarding) -->
 # Install Broman OS on an Android tablet or phone
 
 Broman OS (trial) is a web app. Chrome on Android can install it, so it gets its own icon and opens full-screen like any app. Tested for a Xiaomi Pad 6 (HyperOS, Chrome) and phone widths.
@@ -22,7 +23,7 @@ Your counters and anything you save stay in this browser on this tablet. Clearin
 
 ## What needs a computer
 
-- Adding or changing feeds, capturing items, and the AI news cards on Decisions need the local server, which runs on a computer (see `INSTALL-WITH-YOUR-AI.md` in the zip). The tablet cannot run it. Those screens say so.
+- Adding or changing feeds, capturing items, and the AI news cards on Decisions need the local server, which runs on a computer (see `INSTALL-WITH-YOUR-AI.md` from early access). The tablet cannot run it. Those screens say so.
 - The builder tools on Workflows are locked in the trial.
 
 ## Updates
