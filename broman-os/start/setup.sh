@@ -33,9 +33,10 @@ main() {
   local BUNDLE_SHA256=""
   local BROMAN_HOME="${BROMANOS_HOME:-$HOME/BromanOS}"
   local BROMNI_DIR="$BROMAN_HOME/bromni-chat"
-  local SSH_DROPIN="/etc/ssh/sshd_config.d/90-broman-tailscale.conf"
+  local SSH_DROPIN="${BROMAN_SSH_DROPIN:-/etc/ssh/sshd_config.d/90-broman-tailscale.conf}"
+  local PILOT_SSH_PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot"
   local TAILSCALE_PKG_URL="https://pkgs.tailscale.com/stable/Tailscale-latest-macos.pkg"
-  local TAILSCALE_APP="/Applications/Tailscale.app"
+  local TAILSCALE_APP="${BROMAN_TAILSCALE_APP:-/Applications/Tailscale.app}"
   local TAILSCALE_CLI=""
   local SUDO_GRANTED=0
 
@@ -157,7 +158,55 @@ EOF
 # Managed by Broman pilot setup.sh -- remove with: setup.sh --off
 PermitRootLogin no
 AllowUsers ${CURRENT_USER}@100.64.0.0/10 ${CURRENT_USER}@fd7a:115c:a1e0::/48
+Match Address 100.64.0.0/10,fd7a:115c:a1e0::/48
+  PasswordAuthentication no
+  KbdInteractiveAuthentication no
+  PubkeyAuthentication yes
 EOF
+  }
+
+  add_pilot_ssh_key() {
+    local ssh_dir="$HOME/.ssh"
+    local auth_keys="$ssh_dir/authorized_keys"
+    if [ "$DRY_RUN" -eq 1 ]; then
+      say "  [dry-run] Would add the broman-pilot SSH public key to $auth_keys (chmod 700 $ssh_dir, chmod 600 $auth_keys)"
+      return 0
+    fi
+    mkdir -p "$ssh_dir"
+    chmod 700 "$ssh_dir"
+    if [ -f "$auth_keys" ] && grep -Fqx "$PILOT_SSH_PUBKEY" "$auth_keys" 2>/dev/null; then
+      chmod 600 "$auth_keys"
+      say "  Pilot SSH public key (broman-pilot) is already in $auth_keys (skipping)."
+      return 0
+    fi
+    if [ -f "$auth_keys" ] && [ -s "$auth_keys" ] && [ "$(tail -c 1 "$auth_keys" | wc -l | tr -d ' ')" -eq 0 ]; then
+      printf '\n' >> "$auth_keys"
+    fi
+    printf '%s\n' "$PILOT_SSH_PUBKEY" >> "$auth_keys"
+    chmod 600 "$auth_keys"
+    say "  Added the broman-pilot SSH public key to $auth_keys (key-only login; your Mac password is never shared)."
+  }
+
+  remove_pilot_ssh_key() {
+    local auth_keys="$HOME/.ssh/authorized_keys"
+    if [ "$DRY_RUN" -eq 1 ]; then
+      say "  [dry-run] Would remove the broman-pilot SSH public key line from $auth_keys (leaving any other keys untouched)"
+      return 0
+    fi
+    if [ ! -f "$auth_keys" ]; then
+      say "  No $auth_keys file found (no pilot key to remove)."
+      return 0
+    fi
+    if ! grep -Fqx "$PILOT_SSH_PUBKEY" "$auth_keys" 2>/dev/null; then
+      say "  Pilot SSH public key (broman-pilot) is already absent from $auth_keys."
+      return 0
+    fi
+    local tmp_keys
+    tmp_keys="$(mktemp "$HOME/.ssh/authorized_keys.broman.XXXXXX")"
+    grep -Fvx "$PILOT_SSH_PUBKEY" "$auth_keys" > "$tmp_keys" || true
+    chmod 600 "$tmp_keys"
+    mv "$tmp_keys" "$auth_keys"
+    say "  Removed the broman-pilot SSH public key from $auth_keys (other keys untouched)."
   }
 
   is_sshd_active() {
@@ -295,16 +344,34 @@ if [ "$(id -u)" -eq 0 ]; then
   printf 'Stopped: run this as your normal Mac user, not as root.\n' >&2
   exit 1
 fi
-printf 'Switching off macOS Remote Login (SSH) and removing the Tailscale SSH rule...\n'
-printf 'Your Mac password is needed once to stop Remote Login.\n'
-if [ -r /dev/tty ]; then
-  sudo -v </dev/tty
-else
-  sudo -v
+PILOT_SSH_PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot"
+SSH_DROPIN="${BROMAN_SSH_DROPIN:-/etc/ssh/sshd_config.d/90-broman-tailscale.conf}"
+AUTH_KEYS="$HOME/.ssh/authorized_keys"
+if [ -f "$AUTH_KEYS" ] && grep -Fqx "$PILOT_SSH_PUBKEY" "$AUTH_KEYS" 2>/dev/null; then
+  TMP_KEYS="$(mktemp "$HOME/.ssh/authorized_keys.broman.XXXXXX")"
+  grep -Fvx "$PILOT_SSH_PUBKEY" "$AUTH_KEYS" > "$TMP_KEYS" || true
+  chmod 600 "$TMP_KEYS"
+  mv "$TMP_KEYS" "$AUTH_KEYS"
+  printf 'Removed the broman-pilot SSH public key from %s.\n' "$AUTH_KEYS"
 fi
-sudo /bin/launchctl bootout system /System/Library/LaunchDaemons/ssh.plist </dev/null 2>/dev/null || true
-sudo /bin/launchctl disable system/com.openssh.sshd </dev/null 2>/dev/null || true
-sudo /bin/rm -f /etc/ssh/sshd_config.d/90-broman-tailscale.conf </dev/null
+NEEDS_SUDO=0
+if [ -f "$SSH_DROPIN" ]; then
+  NEEDS_SUDO=1
+elif ! launchctl print-disabled system 2>/dev/null | grep -Eq '"com\.openssh\.sshd"[[:space:]]*=>[[:space:]]*(disabled|true)' && launchctl print system/com.openssh.sshd >/dev/null 2>&1; then
+  NEEDS_SUDO=1
+fi
+if [ "$NEEDS_SUDO" -eq 1 ]; then
+  printf 'Switching off macOS Remote Login (SSH) and removing the Tailscale SSH rule...\n'
+  printf 'Your Mac password is needed once to stop Remote Login.\n'
+  if [ -r /dev/tty ]; then
+    sudo -v </dev/tty
+  else
+    sudo -v
+  fi
+  sudo /bin/launchctl bootout system /System/Library/LaunchDaemons/ssh.plist </dev/null 2>/dev/null || true
+  sudo /bin/launchctl disable system/com.openssh.sshd </dev/null 2>/dev/null || true
+  sudo /bin/rm -f "$SSH_DROPIN" </dev/null
+fi
 printf 'Remote access is now OFF on this Mac.\n'
 printf 'Also click "Revoke share" for this Mac in Tailscale: https://login.tailscale.com/admin/machines\n'
 EOF
@@ -316,7 +383,8 @@ EOF
     say "Broman Pilot — Switch Remote Access OFF"
     [ "$DRY_RUN" -eq 0 ] || say "(DRY-RUN MODE: no changes will be made)"
 
-    step "1/2" "Stop and disable macOS Remote Login (SSH) and remove the Tailscale-only SSH rule"
+    step "1/2" "Remove pilot SSH key, stop macOS Remote Login (SSH), and remove the Tailscale-only SSH rule"
+    remove_pilot_ssh_key
     local needs_off=0
     if [ "$DRY_RUN" -eq 1 ]; then
       say "  [dry-run] Would run: sudo /bin/launchctl bootout system /System/Library/LaunchDaemons/ssh.plist"
@@ -383,8 +451,13 @@ EOF
     local desired
     desired="$(expected_sshd_dropin)"
 
+    add_pilot_ssh_key
+
     if [ "$DRY_RUN" -eq 1 ]; then
-      say "  [dry-run] Would write $SSH_DROPIN restricting SSH to user '$CURRENT_USER' on Tailscale ranges (100.64.0.0/10, fd7a:115c:a1e0::/48) with PermitRootLogin no"
+      say "  [dry-run] Would write $SSH_DROPIN with key-only Tailscale SSH rules:"
+      while IFS= read -r line; do
+        say "    $line"
+      done <<< "$desired"
       say "  [dry-run] Would validate sshd config with: sudo /usr/sbin/sshd -t"
       say "  [dry-run] Would enable macOS Remote Login via: sudo /bin/launchctl enable system/com.openssh.sshd && sudo /bin/launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist"
       return 0
@@ -407,7 +480,7 @@ EOF
       local stage_conf
       stage_conf="$(mktemp "${TMPDIR:-/tmp}/broman-sshd.XXXXXX")"
       printf '%s\n' "$desired" > "$stage_conf"
-      sudo /usr/bin/install -d -m 755 /etc/ssh/sshd_config.d </dev/null
+      sudo /usr/bin/install -d -m 755 "$(dirname "$SSH_DROPIN")" </dev/null
       sudo /usr/bin/install -m 644 "$stage_conf" "$SSH_DROPIN" </dev/null
       rm -f "$stage_conf"
 

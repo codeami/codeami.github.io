@@ -57,7 +57,11 @@ pass "--dry-run never calls sudo or offers a root shell"
 
 OUT_INSTALL="$(HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --dry-run)"
 [ ! -e "$TMP_HOME/BromanOS" ] || fail "--dry-run created $TMP_HOME/BromanOS"
-pass "--dry-run exits 0 and writes nothing to disk"
+[ ! -e "$TMP_HOME/.ssh" ] || fail "--dry-run created $TMP_HOME/.ssh"
+printf '%s\n' "$OUT_INSTALL" | grep -Fq 'broman-pilot' || fail "--dry-run did not mention broman-pilot SSH key"
+printf '%s\n' "$OUT_INSTALL" | grep -Fq 'PasswordAuthentication no' || fail "--dry-run did not show PasswordAuthentication no"
+printf '%s\n' "$OUT_INSTALL" | grep -Fq 'KbdInteractiveAuthentication no' || fail "--dry-run did not show KbdInteractiveAuthentication no"
+pass "--dry-run exits 0, writes nothing to disk, and previews key-only SSH rules"
 
 check_paste_block() {
   local label="$1"
@@ -93,7 +97,8 @@ OUT_OFF="$(HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --
 check_paste_block "off --dry-run" "$OUT_OFF"
 printf '%s\n' "$OUT_OFF" | grep -Fq 'remote_access: off' || fail "--off --dry-run did not report remote_access: off"
 printf '%s\n' "$OUT_OFF" | grep -Fq 'com.openssh.sshd' || fail "--off --dry-run did not show sshd disable step"
-pass "--off --dry-run reports remote_access: off"
+printf '%s\n' "$OUT_OFF" | grep -Fq 'broman-pilot' || fail "--off --dry-run did not show broman-pilot key removal"
+pass "--off --dry-run reports remote_access: off and key removal"
 
 # 5. Verify --bundle-path SHA-256 check (pass on matching digest, fail on mismatch)
 DUMMY_ZIP="$TMP_WORK/bromni-chat-dummy.zip"
@@ -113,5 +118,140 @@ if HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --dry-run 
   fail "--bundle-path accepted a wrong SHA-256"
 fi
 pass "--bundle-path rejects mismatched SHA-256"
+
+# 6. Hermetic behavioral test (no real sudo, no host writes) for key-only SSH drop-in,
+#    authorized_keys add/idempotency, and exact key removal in both --off and remote-off.sh
+HERM_HOME="$TMP_WORK/herm-home"
+HERM_BIN="$TMP_WORK/herm-bin"
+HERM_APP="$TMP_WORK/Tailscale.app"
+HERM_DROPIN="$TMP_WORK/sshd_config.d/90-broman-tailscale.conf"
+HERM_SSHD_STATE="$TMP_WORK/sshd.enabled"
+OTHER_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHERUSERKEYEXAMPLE000000000000000000000000 owner@mac"
+PILOT_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot"
+
+mkdir -p "$HERM_HOME/.ssh" "$HERM_BIN" "$HERM_APP/Contents/MacOS"
+printf '%s\n' "$OTHER_KEY" > "$HERM_HOME/.ssh/authorized_keys"
+chmod 700 "$HERM_HOME/.ssh"
+chmod 600 "$HERM_HOME/.ssh/authorized_keys"
+
+cat > "$HERM_APP/Contents/MacOS/Tailscale" <<'EOF'
+#!/bin/sh
+printf '{"BackendState":"Running","Self":{"HostName":"test-macbook"}}\n'
+EOF
+cat > "$HERM_BIN/uname" <<'EOF'
+#!/bin/sh
+if [ "${1:-}" = "-m" ]; then echo arm64; else echo Darwin; fi
+EOF
+cat > "$HERM_BIN/sw_vers" <<'EOF'
+#!/bin/sh
+echo 15.3
+EOF
+cat > "$HERM_BIN/open" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+cat > "$HERM_BIN/launchctl" <<EOF
+#!/bin/sh
+case "\$1" in
+  print-disabled)
+    if [ -f "$HERM_SSHD_STATE" ]; then echo '"com.openssh.sshd" => enabled'; else echo '"com.openssh.sshd" => disabled'; fi
+    ;;
+  print)
+    [ -f "$HERM_SSHD_STATE" ]
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+EOF
+cat > "$HERM_BIN/sudo" <<EOF
+#!/bin/sh
+set -eu
+case "\${1:-}" in
+  -v) exit 0 ;;
+  /usr/bin/install)
+    shift
+    case "\$*" in
+      *"$TMP_WORK"*) install "\$@" ;;
+      *) echo "refused install outside tmp: \$*" >&2; exit 1 ;;
+    esac
+    ;;
+  /usr/sbin/sshd)
+    exit 0
+    ;;
+  /bin/launchctl)
+    shift
+    case "\${1:-}" in
+      enable|bootstrap) : > "$HERM_SSHD_STATE" ;;
+      bootout|disable) rm -f "$HERM_SSHD_STATE" ;;
+    esac
+    ;;
+  /bin/rm)
+    shift
+    case "\$*" in
+      *"$TMP_WORK"*) rm "\$@" ;;
+      *) echo "refused rm outside tmp: \$*" >&2; exit 1 ;;
+    esac
+    ;;
+  *)
+    echo "unexpected sudo call: \$*" >&2
+    exit 1
+    ;;
+esac
+EOF
+chmod +x "$HERM_APP/Contents/MacOS/Tailscale" "$HERM_BIN/uname" "$HERM_BIN/sw_vers" "$HERM_BIN/open" "$HERM_BIN/launchctl" "$HERM_BIN/sudo"
+
+run_herm() {
+  PATH="$HERM_BIN:$PATH" \
+  HOME="$HERM_HOME" \
+  BROMANOS_HOME="$HERM_HOME/BromanOS" \
+  BROMAN_SSH_DROPIN="$HERM_DROPIN" \
+  BROMAN_TAILSCALE_APP="$HERM_APP" \
+  bash "$@"
+}
+
+# Run install twice to verify key installation, drop-in rules, remote-off.sh generation, and idempotency
+HERM_OUT1="$(run_herm "$SCRIPT")"
+check_paste_block "hermetic install" "$HERM_OUT1"
+printf '%s\n' "$HERM_OUT1" | grep -Fq 'remote_access: on (Tailscale-only SSH)' || fail "hermetic install did not report Tailscale-only SSH on"
+
+grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "install removed pre-existing SSH key"
+grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "install did not add broman-pilot SSH key"
+[ "$(grep -Fcx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys")" -eq 1 ] || fail "expected exactly 1 broman-pilot key line after first install"
+
+run_herm "$SCRIPT" >/dev/null
+[ "$(grep -Fcx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys")" -eq 1 ] || fail "second install duplicated broman-pilot key line"
+
+[ -f "$HERM_DROPIN" ] || fail "install did not create SSH drop-in"
+grep -Fq 'PermitRootLogin no' "$HERM_DROPIN" || fail "drop-in missing PermitRootLogin no"
+grep -Fq 'AllowUsers tester@100.64.0.0/10 tester@fd7a:115c:a1e0::/48' "$HERM_DROPIN" || fail "drop-in missing Tailscale AllowUsers"
+grep -Fq 'Match Address 100.64.0.0/10,fd7a:115c:a1e0::/48' "$HERM_DROPIN" || fail "drop-in missing Tailscale Match Address"
+grep -Fq 'PasswordAuthentication no' "$HERM_DROPIN" || fail "drop-in missing PasswordAuthentication no"
+grep -Fq 'KbdInteractiveAuthentication no' "$HERM_DROPIN" || fail "drop-in missing KbdInteractiveAuthentication no"
+grep -Fq 'PubkeyAuthentication yes' "$HERM_DROPIN" || fail "drop-in missing PubkeyAuthentication yes"
+bash -n "$HERM_HOME/BromanOS/remote-off.sh" || fail "generated remote-off.sh failed bash -n"
+pass "hermetic install adds key-only SSH drop-in, broman-pilot authorized_keys entry idempotently, and valid remote-off.sh"
+
+# Verify setup.sh --off removes only the broman-pilot key and the drop-in
+HERM_OFF_OUT="$(run_herm "$SCRIPT" --off)"
+check_paste_block "hermetic off" "$HERM_OFF_OUT"
+printf '%s\n' "$HERM_OFF_OUT" | grep -Fq 'remote_access: off' || fail "hermetic --off did not report remote_access: off"
+[ ! -e "$HERM_DROPIN" ] || fail "setup.sh --off did not remove SSH drop-in"
+grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "setup.sh --off removed pre-existing SSH key"
+if grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys"; then
+  fail "setup.sh --off left broman-pilot SSH key in authorized_keys"
+fi
+pass "setup.sh --off removes exact broman-pilot key and drop-in while keeping other keys"
+
+# Re-install and verify offline remote-off.sh removes the exact broman-pilot key and drop-in too
+run_herm "$SCRIPT" >/dev/null
+grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "re-install did not re-add broman-pilot key"
+run_herm "$HERM_HOME/BromanOS/remote-off.sh" >/dev/null
+[ ! -e "$HERM_DROPIN" ] || fail "remote-off.sh did not remove SSH drop-in"
+grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "remote-off.sh removed pre-existing SSH key"
+if grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys"; then
+  fail "remote-off.sh left broman-pilot SSH key in authorized_keys"
+fi
+pass "remote-off.sh removes exact broman-pilot key and drop-in while keeping other keys"
 
 printf '\nAll setup-script tests passed.\n'
