@@ -692,7 +692,7 @@ EOF
     fi
     command -v curl >/dev/null 2>&1 || stop "curl is not available on this Mac."
     say "  Installing Claude Code with Anthropic's official installer ($CLAUDE_INSTALL_URL)..."
-    curl -fsSL "$CLAUDE_INSTALL_URL" </dev/null | bash </dev/null
+    curl -fsSL "$CLAUDE_INSTALL_URL" | bash
     find_claude_bin
     if [ -n "$CLAUDE_BIN" ]; then
       say "  Claude Code installed at $CLAUDE_BIN."
