@@ -27,9 +27,9 @@ printf '#!/bin/sh\nif [ "$1" = "-u" ]; then echo 0; else echo root; fi\n' > "$ST
 printf '#!/bin/sh\necho "$@" >> "%s"\nexit 1\n' "$SUDO_LOG" > "$STUB_SUDO/sudo"
 chmod +x "$STUB_ROOT/id" "$STUB_SUDO/sudo"
 
-for mode in "--dry-run" "--on --dry-run" "--off --dry-run"; do
+for mode in "--dry-run" "--on --dry-run" "--off --dry-run" "--claude-only --dry-run"; do
   # shellcheck disable=SC2086
-  if ROOT_OUT="$(PATH="$STUB_ROOT:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"; then
+  if ROOT_OUT="$(PATH="$STUB_ROOT:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" BROMAN_REVIEW_DIR="$TMP_HOME/BromanReview" bash "$SCRIPT" $mode 2>&1)"; then
     fail "setup.sh $mode ran as root instead of refusing"
   fi
   printf '%s\n' "$ROOT_OUT" | grep -Fqi 'do not run this script as root' || fail "setup.sh $mode failed as root without the root refusal message"
@@ -43,9 +43,9 @@ printf '#!/bin/sh\nif [ "$1" = "-u" ]; then echo 501; else echo tester; fi\n' > 
 chmod +x "$STUB_USER/id"
 export PATH="$STUB_USER:$PATH"
 
-for mode in "--dry-run" "--on --dry-run" "--off --dry-run"; do
+for mode in "--dry-run" "--on --dry-run" "--off --dry-run" "--claude-only --dry-run"; do
   # shellcheck disable=SC2086
-  SUDO_OUT="$(PATH="$STUB_SUDO:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"
+  SUDO_OUT="$(PATH="$STUB_SUDO:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" BROMAN_REVIEW_DIR="$TMP_HOME/BromanReview" bash "$SCRIPT" $mode 2>&1)"
   if printf '%s\n' "$SUDO_OUT" | grep -Eq 'sudo[[:space:]]+(-i|-s|su|bash|sh)([[:space:]]|$)'; then
     fail "setup.sh $mode output offers a root-shell command"
   fi
@@ -274,5 +274,123 @@ if grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys"; then
   fail "remote-off.sh left broman-pilot SSH key in authorized_keys"
 fi
 pass "remote-off.sh removes exact broman-pilot key and drop-in while keeping other keys"
+
+# 7. Verify --claude-only --dry-run (no install, no writes, no Tailscale/SSH/sudo)
+#    and hermetic --claude-only (writes ~/BromanReview/CLAUDE.md with full read-only review contract)
+check_claude_paste_block() {
+  local label="$1"
+  local output="$2"
+  local block
+  block="$(printf '%s\n' "$output" | awk '/^===== PASTE THIS BACK =====$/{flag=1} flag{print} /^===========================$/{flag=0}')"
+  [ -n "$block" ] || fail "$label: missing PASTE THIS BACK block"
+
+  local key
+  for key in mode macos_version chip free_disk claude_code review_folder remote_access; do
+    printf '%s\n' "$block" | grep -Eq "^${key}: .+" || fail "$label: missing or empty field '$key' in paste-back block"
+  done
+  printf '%s\n' "$block" | grep -Fq 'mode: claude-only' || fail "$label: expected mode: claude-only"
+  printf '%s\n' "$block" | grep -Fq 'remote_access: none (claude-only)' || fail "$label: expected remote_access: none (claude-only)"
+
+  if printf '%s\n' "$block" | grep -Eq '([0-9]{1,3}\.){3}[0-9]{1,3}'; then
+    fail "$label: paste-back block leaked an IPv4 address"
+  fi
+  if printf '%s\n' "$block" | grep -q '@'; then
+    fail "$label: paste-back block leaked an email or @ handle"
+  fi
+  if printf '%s\n' "$block" | grep -Eiq '(sk-|AIza|ghp_|tskey-|password|secret)'; then
+    fail "$label: paste-back block leaked a credential marker"
+  fi
+  pass "$label: paste-back block format and redaction checks passed"
+}
+
+CLAUDE_DRY_HOME="$TMP_WORK/claude-dry-home"
+mkdir -p "$CLAUDE_DRY_HOME"
+OUT_CLAUDE_DRY="$(PATH="$STUB_USER:/usr/bin:/bin" HOME="$CLAUDE_DRY_HOME" BROMAN_REVIEW_DIR="$CLAUDE_DRY_HOME/BromanReview" bash "$SCRIPT" --claude-only --dry-run)"
+[ ! -e "$CLAUDE_DRY_HOME/BromanReview" ] || fail "--claude-only --dry-run created $CLAUDE_DRY_HOME/BromanReview"
+[ ! -e "$CLAUDE_DRY_HOME/BromanOS" ] || fail "--claude-only --dry-run created $CLAUDE_DRY_HOME/BromanOS"
+[ ! -e "$CLAUDE_DRY_HOME/.ssh" ] || fail "--claude-only --dry-run created $CLAUDE_DRY_HOME/.ssh"
+printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'curl -fsSL https://claude.ai/install.sh | bash' || fail "--claude-only --dry-run did not print Anthropic official installer command"
+printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'https://code.claude.com/docs/en/setup' || fail "--claude-only --dry-run did not print official docs URL"
+printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'BromanReview/CLAUDE.md' || fail "--claude-only --dry-run did not mention BromanReview/CLAUDE.md"
+if printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'broman-pilot'; then
+  fail "--claude-only --dry-run mentioned broman-pilot SSH key"
+fi
+if printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'Tailscale-latest-macos.pkg'; then
+  fail "--claude-only --dry-run mentioned Tailscale installer"
+fi
+check_claude_paste_block "claude-only --dry-run" "$OUT_CLAUDE_DRY"
+printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'claude_code: not installed yet' || fail "--claude-only --dry-run expected claude_code: not installed yet"
+printf '%s\n' "$OUT_CLAUDE_DRY" | grep -Fq 'review_folder: not created yet' || fail "--claude-only --dry-run expected review_folder: not created yet"
+pass "--claude-only --dry-run installs nothing, writes nothing, and previews Anthropic official installer"
+
+for bad_combo in "--claude-only --on --dry-run" "--claude-only --off --dry-run" "--claude-only --dry-run --bundle-path $DUMMY_ZIP"; do
+  # shellcheck disable=SC2086
+  if HOME="$CLAUDE_DRY_HOME" bash "$SCRIPT" $bad_combo >/dev/null 2>&1; then
+    fail "conflicting flags '$bad_combo' were accepted"
+  fi
+done
+pass "--claude-only rejects conflicting mode/bundle flags"
+
+# Hermetic --claude-only run with stub claude + failing curl/sudo proves zero network/sudo/Tailscale/SSH
+CLAUDE_HERM_HOME="$TMP_WORK/claude-herm-home"
+CLAUDE_HERM_BIN="$TMP_WORK/claude-herm-bin"
+CURL_LOG="$TMP_WORK/claude-curl.log"
+CLAUDE_SUDO_LOG="$TMP_WORK/claude-sudo.log"
+mkdir -p "$CLAUDE_HERM_HOME" "$CLAUDE_HERM_BIN"
+cat > "$CLAUDE_HERM_BIN/claude" <<'EOF'
+#!/bin/sh
+if [ "${1:-}" = "--version" ]; then echo "2.1.100 (Claude Code)"; fi
+EOF
+cat > "$CLAUDE_HERM_BIN/curl" <<EOF
+#!/bin/sh
+echo "\$@" >> "$CURL_LOG"
+exit 1
+EOF
+cat > "$CLAUDE_HERM_BIN/sudo" <<EOF
+#!/bin/sh
+echo "\$@" >> "$CLAUDE_SUDO_LOG"
+exit 1
+EOF
+chmod +x "$CLAUDE_HERM_BIN/claude" "$CLAUDE_HERM_BIN/curl" "$CLAUDE_HERM_BIN/sudo"
+
+OUT_CLAUDE_HERM="$(PATH="$CLAUDE_HERM_BIN:$HERM_BIN:$STUB_USER:/usr/bin:/bin" HOME="$CLAUDE_HERM_HOME" BROMAN_REVIEW_DIR="$CLAUDE_HERM_HOME/BromanReview" bash "$SCRIPT" --claude-only)"
+[ ! -s "$CURL_LOG" ] || fail "hermetic --claude-only called curl when claude was already installed"
+[ ! -s "$CLAUDE_SUDO_LOG" ] || fail "hermetic --claude-only called sudo"
+[ ! -e "$CLAUDE_HERM_HOME/BromanOS" ] || fail "hermetic --claude-only created BromanOS"
+[ ! -e "$CLAUDE_HERM_HOME/.ssh" ] || fail "hermetic --claude-only created .ssh"
+check_claude_paste_block "hermetic claude-only" "$OUT_CLAUDE_HERM"
+printf '%s\n' "$OUT_CLAUDE_HERM" | grep -Fq 'claude_code: installed (2.1.100 Claude Code)' || fail "hermetic --claude-only did not report installed claude version"
+printf '%s\n' "$OUT_CLAUDE_HERM" | grep -Fq 'review_folder: ready' || fail "hermetic --claude-only did not report review_folder: ready"
+
+REVIEW_MD_CONTRACT="$CLAUDE_HERM_HOME/BromanReview/CLAUDE.md"
+[ -f "$REVIEW_MD_CONTRACT" ] || fail "hermetic --claude-only did not write $REVIEW_MD_CONTRACT"
+grep -Fqi 'read-only' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing read-only rule"
+grep -Fq 'NEVER edit, overwrite, rename, move, delete, or upload' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing explicit no-edit/no-move/no-upload rule"
+grep -Fq '.gsheet' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing .gsheet shortcut handling"
+grep -Fq 'drive.google.com' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing drive.google.com export steps"
+for heading in \
+  "Structure & Ownership" \
+  "Formulas & Compatibility" \
+  "What Current Tools or Assistants Fill" \
+  "What Breaks or Drifts" \
+  "Compliant Fit, Accounts & Quota" \
+  "Pass / Fail Handoff Card" \
+  "REVIEW.md" \
+  "What to send Ashish" \
+  "NO personal data"; do
+  grep -Fq "$heading" "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing required section/rule: $heading"
+done
+if grep -Eiq 'protein|\bRs\.?\s?[0-9]|₹|\$[[:space:]]?[0-9]|sk-|AIza|ghp_|tskey-' "$REVIEW_MD_CONTRACT"; then
+  fail "CLAUDE.md leaked client-specific wording, prices, or credential markers"
+fi
+pass "hermetic --claude-only creates ~/BromanReview/CLAUDE.md with verified read-only 6-point review contract"
+
+# Idempotency: re-running --claude-only must not touch user spreadsheets or REVIEW.md
+printf 'user-sheet-bytes\n' > "$CLAUDE_HERM_HOME/BromanReview/sample.xlsx"
+printf 'existing-report\n' > "$CLAUDE_HERM_HOME/BromanReview/REVIEW.md"
+PATH="$CLAUDE_HERM_BIN:$HERM_BIN:$STUB_USER:/usr/bin:/bin" HOME="$CLAUDE_HERM_HOME" BROMAN_REVIEW_DIR="$CLAUDE_HERM_HOME/BromanReview" bash "$SCRIPT" --claude-only >/dev/null
+[ "$(cat "$CLAUDE_HERM_HOME/BromanReview/sample.xlsx")" = "user-sheet-bytes" ] || fail "re-running --claude-only modified user spreadsheet"
+[ "$(cat "$CLAUDE_HERM_HOME/BromanReview/REVIEW.md")" = "existing-report" ] || fail "re-running --claude-only overwrote existing REVIEW.md"
+pass "re-running --claude-only is idempotent and leaves user files untouched"
 
 printf '\nAll setup-script tests passed.\n'

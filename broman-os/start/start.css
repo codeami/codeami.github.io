@@ -230,6 +230,10 @@
   margin: 0 0 8px;
   font: 600 1.05rem/1.25 var(--f-head);
 }
+.st-panel .st-note + h3,
+.st-panel .st-copy-row + h3 {
+  margin-top: 14px;
+}
 
 .st-copy-row {
   display: flex;

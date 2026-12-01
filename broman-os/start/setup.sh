@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Broman OS Founder Pilot setup script (macOS).
 #
+# Claude Code only (local review kit: installs Claude Code + writes ~/BromanReview/CLAUDE.md;
+# no Tailscale, no remote access, no keys):
+#   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --claude-only
+#
 # Initial setup (installs Tailscale; remote access stays OFF):
 #   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash
 #
@@ -15,6 +19,7 @@
 #   bash setup.sh --bundle-path /path/to/bromni-chat.zip --bundle-sha256 <64-hex-sha256>
 #
 # Preview without changing anything:
+#   bash setup.sh --claude-only --dry-run
 #   bash setup.sh --dry-run
 #   bash setup.sh --on --dry-run
 #   bash setup.sh --off --dry-run
@@ -37,6 +42,9 @@ main() {
   local BUNDLE_SHA256=""
   local BROMAN_HOME="${BROMANOS_HOME:-$HOME/BromanOS}"
   local BROMNI_DIR="$BROMAN_HOME/bromni-chat"
+  local REVIEW_DIR="${BROMAN_REVIEW_DIR:-$HOME/BromanReview}"
+  local CLAUDE_INSTALL_URL="https://claude.ai/install.sh"
+  local CLAUDE_BIN=""
   local SSH_DROPIN="${BROMAN_SSH_DROPIN:-/etc/ssh/sshd_config.d/90-broman-tailscale.conf}"
   local PILOT_SSH_PUBKEY='from="100.64.0.0/10,fd7a:115c:a1e0::/48",no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot'
   local TAILSCALE_PKG_URL="https://pkgs.tailscale.com/stable/Tailscale-latest-macos.pkg"
@@ -58,12 +66,16 @@ main() {
   usage() {
     cat <<'EOF'
 Usage:
+  setup.sh --claude-only [--dry-run]
   setup.sh [--dry-run] [--bundle-path <local.zip> [--bundle-sha256 <hex>]]
   setup.sh --on [--dry-run]
   setup.sh --off [--dry-run]
   setup.sh --help
 
 Options:
+  --claude-only             Install Claude Code only (Anthropic official installer), create
+                            ~/BromanReview, and write ~/BromanReview/CLAUDE.md. No Tailscale,
+                            no remote access, no keys.
   --on                      Turn on remote access for an agreed setup or patch call (adds the
                             pilot key and enables Tailscale-only Remote Login). Off by default.
   --off                     Turn off remote access in one step (stops macOS Remote Login
@@ -82,13 +94,18 @@ EOF
         DRY_RUN=1
         shift
         ;;
+      --claude-only)
+        [ "$MODE" = "install" ] || [ "$MODE" = "claude-only" ] || stop "use only one mode (--claude-only, --on, or --off)."
+        MODE="claude-only"
+        shift
+        ;;
       --on)
-        [ "$MODE" != "off" ] || stop "use either --on or --off, not both."
+        [ "$MODE" = "install" ] || [ "$MODE" = "on" ] || stop "use only one mode (--claude-only, --on, or --off)."
         MODE="on"
         shift
         ;;
       --off)
-        [ "$MODE" != "on" ] || stop "use either --on or --off, not both."
+        [ "$MODE" = "install" ] || [ "$MODE" = "off" ] || stop "use only one mode (--claude-only, --on, or --off)."
         MODE="off"
         shift
         ;;
@@ -111,6 +128,10 @@ EOF
         ;;
     esac
   done
+
+  if [ "$MODE" = "claude-only" ] && { [ -n "$BUNDLE_PATH" ] || [ -n "$BUNDLE_SHA256" ]; }; then
+    stop "--claude-only cannot be combined with --bundle-path or --bundle-sha256."
+  fi
 
   if [ "$(id -u)" -eq 0 ]; then
     stop "do not run this script as root or through a root shell. Run it as your normal Mac user."
@@ -631,6 +652,194 @@ EOF
     fi
     say "  Installed Bromni chat only into $BROMNI_DIR (zero API keys written)."
   }
+
+  find_claude_bin() {
+    if command -v claude >/dev/null 2>&1; then
+      CLAUDE_BIN="$(command -v claude)"
+    elif [ -x "$HOME/.local/bin/claude" ]; then
+      CLAUDE_BIN="$HOME/.local/bin/claude"
+    else
+      CLAUDE_BIN=""
+    fi
+  }
+
+  claude_code_status() {
+    find_claude_bin
+    if [ -z "$CLAUDE_BIN" ]; then
+      printf 'not installed yet\n'
+      return 0
+    fi
+    local ver=""
+    ver="$("$CLAUDE_BIN" --version </dev/null 2>/dev/null | head -n 1 | tr -cd 'A-Za-z0-9._ -' || true)"
+    if [ -n "$ver" ]; then
+      printf 'installed (%s)\n' "$ver"
+    else
+      printf 'installed\n'
+    fi
+  }
+
+  install_claude_code() {
+    find_claude_bin
+    if [ -n "$CLAUDE_BIN" ]; then
+      say "  Claude Code is already installed at $CLAUDE_BIN (skipping install)."
+      return 0
+    fi
+    if [ "$DRY_RUN" -eq 1 ]; then
+      say "  [dry-run] Would install Claude Code with Anthropic's official installer:"
+      say "    curl -fsSL $CLAUDE_INSTALL_URL | bash"
+      say "  [dry-run] Official docs: https://code.claude.com/docs/en/setup"
+      return 0
+    fi
+    command -v curl >/dev/null 2>&1 || stop "curl is not available on this Mac."
+    say "  Installing Claude Code with Anthropic's official installer ($CLAUDE_INSTALL_URL)..."
+    curl -fsSL "$CLAUDE_INSTALL_URL" | bash
+    find_claude_bin
+    if [ -n "$CLAUDE_BIN" ]; then
+      say "  Claude Code installed at $CLAUDE_BIN."
+    else
+      say "  Claude Code installer finished. Open a new Terminal window so 'claude' is on your PATH."
+    fi
+  }
+
+  write_review_claude_md() {
+    local target="$REVIEW_DIR/CLAUDE.md"
+    if [ "$DRY_RUN" -eq 1 ]; then
+      say "  [dry-run] Would create review folder: $REVIEW_DIR"
+      say "  [dry-run] Would write read-only review instructions: $target"
+      say "  [dry-run] Would leave any existing user files in $REVIEW_DIR untouched."
+      return 0
+    fi
+    mkdir -p "$REVIEW_DIR"
+    local tmp_md
+    tmp_md="$(mktemp "$REVIEW_DIR/.CLAUDE.md.XXXXXX")"
+    cat > "$tmp_md" <<'EOF'
+# Local Document & Spreadsheet Review Contract
+
+You are running locally on the owner's Mac inside `~/BromanReview`. Your job is to run a strictly **read-only** review of every spreadsheet and document placed in this folder (including any unzipped subfolders) and write ONE plain-English report file: `REVIEW.md`.
+
+## Hard Safety Rules (Non-Negotiable)
+
+1. **Strictly read-only on all user files:** NEVER edit, overwrite, rename, move, delete, or upload any spreadsheet, document, CSV, PDF, or other file in `~/BromanReview` or anywhere else on this Mac.
+2. **Local only:** Do NOT connect to Google Drive, Gmail, or any external account, and do NOT send or upload any file contents over the network.
+3. **Only allowed write:** Create or update ONE file only — `REVIEW.md` inside `~/BromanReview`. Run any Python inspection inline (for example `python3 -c '...'`) and do not leave helper scripts or temp files behind.
+4. **Ignore non-input files:** Skip `CLAUDE.md`, `REVIEW.md`, `.DS_Store`, and temporary Office lock files (`~$*`).
+
+## Google Drive Files & `.gsheet` / `.gdoc` Link Handling
+
+- Expected inputs are local copies exported from `https://drive.google.com`: `.xlsx`, `.xlsm`, `.docx`, `.csv`, `.tsv`, `.pdf`, `.txt`, or `.md`.
+- **If you find `.gsheet`, `.gdoc`, or `.gslides` files:** These are Google Drive for desktop web shortcuts (tiny link pointers), NOT actual spreadsheet or document data. Do not fail or crash on them. List them clearly in `REVIEW.md` under **"Files That Need Re-Downloading"** with these exact steps:
+  1. Open `https://drive.google.com` in a browser.
+  2. Select the files -> right-click -> **Download** (or open a file -> **File -> Download -> Microsoft Excel (.xlsx)** or **Microsoft Word (.docx)**).
+  3. Move the downloaded `.xlsx` / `.docx` files (or unzipped folder) into `~/BromanReview` and re-run this review.
+
+## How to Inspect Files (Real Formulas First)
+
+- **Spreadsheets (`.xlsx` / `.xlsm`):** Always inspect real formulas with local Python — never rely on cached values alone. Use `openpyxl` (`data_only=False` and `data_only=True`) if installed; otherwise use Python's built-in `zipfile` and `xml.etree.ElementTree` to read `xl/workbook.xml`, `xl/worksheets/sheet*.xml`, `xl/sharedStrings.xml`, `xl/tables/*.xml`, and check for `xl/vbaProject.bin` (macros).
+- **Documents (`.docx`):** Read headings, paragraphs, tables, and comments via Python's built-in `zipfile` and `xml.etree.ElementTree` (`word/document.xml`).
+- **Text / CSV files (`.csv`, `.tsv`, `.txt`, `.md`):** Inspect headers, row counts, and layout directly.
+
+## 6-Point Checklist (Run on EVERY File)
+
+For every file in `~/BromanReview` (including subfolders), report all 6 points in plain English:
+
+1. **Structure & Ownership**
+   - List all tabs (or document sections), header row index, column names, row count, merged cells, hidden rows/columns/sheets, input vs. calculation vs. summary tabs, file format (`.xlsx`, `.xlsm`, `.docx`, `.csv`, or `.gsheet`/`.gdoc` link), and where the true master copy appears to live.
+2. **Formulas & Compatibility (Real Formula Inspect)**
+   - Extract real formulas (not cached values) with exact tab + cell coordinates.
+   - Flag: dynamic spills (`ARRAYFORMULA`), `XLOOKUP` (especially multi-criteria), `LAMBDA` / Named Functions, Excel Tables / structured references, `TEXTSPLIT` / `TEXTBEFORE`, cross-workbook links (`IMPORTRANGE` or external `[file.xlsx]` references), macros / VBA / Power Query (`.xlsm`), and every existing error cell (`#NAME?`, `#REF!`, `#VALUE!`, `#DIV/0!`, `#N/A`, `#ERROR!`).
+   - For documents (`.docx`), note embedded tables, checklists, templates, or references to spreadsheets.
+3. **What Current Tools or Assistants Fill**
+   - Identify which columns or sections look filled by existing tools/assistants vs. manual entry, check formatting consistency, missing source URLs or citations, duplicate entries, and flag any fields that look like bare profile links or unverified/scraped data.
+4. **What Breaks or Drifts**
+   - Catalogue every real issue: broken formulas, hardcoded numbers pasted over live formula columns, shifted or blank header rows, duplicate rows, inconsistent formats, or manual copy-paste bottlenecks.
+5. **Compliant Fit, Accounts & Quota**
+   - Classify each file/workflow as **Ready Now (simple safe updates)**, **Later (needs formula migration or extra setup)**, or **Do Not Automate (manual / unsafe / out of scope)**.
+   - Note any account or workflow blockers (work email vs. personal email, drafts-only review gates, complex formula workbooks) and rough setup effort.
+6. **Pass / Fail Handoff Card**
+   - Give each file a 1-block **Handoff Card** with:
+     - **Verdict:** `Clean` | `Needs Formula Fix` | `Needs Schema Guard` | `Needs Export (.gsheet/.gdoc link)` | `Out of Scope`
+     - **Binary Pass / Fail Gate** before any automation touches the file: 0 overwritten headers, 0 newly broken formulas, 0 unapproved edits, drafts only.
+
+## Output Format (`REVIEW.md`)
+
+Write ONE file: `~/BromanReview/REVIEW.md` in plain English (short sentences, clear headings, simple tables, explain any spreadsheet jargon plainly). Structure `REVIEW.md` into three parts:
+
+1. **Overview** — how many files were reviewed, file types found, any `.gsheet`/`.gdoc` link files that need re-downloading, and the top takeaways.
+2. **Per-File 6-Point Review & Handoff Cards** — the 6 points and Pass / Fail Handoff Card for every file.
+3. **What to send Ashish** — a short, copy-ready summary (under ~20 lines) inside a fenced ```text``` block so the owner can copy and paste it straight into WhatsApp.
+
+### Strict Privacy Rule for "What to send Ashish"
+
+- **NO personal data:** never include names of people, contacts, customers, or suppliers; no emails, phone numbers, addresses, account IDs, or payment details.
+- **NO raw file contents or business figures:** never include cell values, prices, costs, margins, revenues, notes, or document paragraphs.
+- **Include ONLY:** file count and types, tab/section counts and structural layout (anonymize any header that contains a personal name), counts and types of formula issues with anonymized formula-pattern examples (for example `=XLOOKUP(...)` or `=SUM(Table1[Col])` using generic names, never real data), and each file's verdict (`Clean`, `Needs Formula Fix`, `Needs Schema Guard`, `Needs Export`, or `Out of Scope`).
+EOF
+    mv "$tmp_md" "$target"
+    say "  Created $REVIEW_DIR and wrote read-only review contract at $target."
+  }
+
+  print_claude_only_paste_back() {
+    local mac_ver chip_raw chip_label free_disk claude_state folder_state
+    if [ "$OS_NAME" = "Darwin" ] && command -v sw_vers >/dev/null 2>&1; then
+      mac_ver="$(sw_vers -productVersion 2>/dev/null || echo unknown)"
+    else
+      mac_ver="non-macOS ($(uname -s 2>/dev/null || echo unknown))"
+    fi
+
+    chip_raw="$(uname -m 2>/dev/null || echo unknown)"
+    case "$chip_raw" in
+      arm64|aarch64) chip_label="arm64 (Apple Silicon)" ;;
+      x86_64) chip_label="x86_64 (Intel)" ;;
+      *) chip_label="$chip_raw" ;;
+    esac
+
+    free_disk="$(df -h "$HOME" </dev/null 2>/dev/null | awk 'NR==2 {print $4 " available"}' || echo unknown)"
+    [ -n "$free_disk" ] || free_disk="unknown"
+
+    claude_state="$(claude_code_status)"
+    if [ -f "$REVIEW_DIR/CLAUDE.md" ]; then
+      folder_state="ready"
+    else
+      folder_state="not created yet"
+    fi
+
+    say ""
+    say "===== PASTE THIS BACK ====="
+    say "mode: claude-only"
+    say "macos_version: $mac_ver"
+    say "chip: $chip_label"
+    say "free_disk: $free_disk"
+    say "claude_code: $claude_state"
+    say "review_folder: $folder_state"
+    say "remote_access: none (claude-only)"
+    say "==========================="
+  }
+
+  run_claude_only_mode() {
+    say "Broman Review Kit — Claude Code Only (No Tailscale, No Remote Access, No Keys)"
+    [ "$DRY_RUN" -eq 0 ] || say "(DRY-RUN MODE: no files, installs, or network calls will be made)"
+
+    step "1/3" "Check / install Claude Code (Anthropic official installer)"
+    install_claude_code
+
+    step "2/3" "Create review folder ($REVIEW_DIR) and write read-only CLAUDE.md"
+    write_review_claude_md
+
+    step "3/3" "Next steps (local only — sign in with your own Claude account)"
+    say "  1. Open https://drive.google.com, select your Sheets/Docs -> Right-click -> Download"
+    say "     (or open a file -> File -> Download -> .xlsx / .docx)."
+    say "     Do not copy .gsheet/.gdoc files from Drive for desktop — those are web shortcuts."
+    say "  2. Move the downloaded .xlsx / .docx files (or unzipped folder) into: $REVIEW_DIR"
+    say "  3. Open a new Terminal window, run: cd \"$REVIEW_DIR\" && claude"
+    say "     Sign in with your own Claude account, then ask: Run the review in CLAUDE.md"
+    say "  4. Open $REVIEW_DIR/REVIEW.md and paste only the 'What to send Ashish' block on WhatsApp."
+    print_claude_only_paste_back
+  }
+
+  if [ "$MODE" = "claude-only" ]; then
+    run_claude_only_mode
+    exit 0
+  fi
 
   if [ "$MODE" = "off" ]; then
     run_off_mode

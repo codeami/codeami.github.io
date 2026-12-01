@@ -39,6 +39,29 @@
     <p class="p-sub">Your files stay on your MacBook. Your AI accounts stay yours. Bromni prepares drafts only and waits for your yes.</p>
   </header>
 
+  <section class="st-sec" id="claude-only" aria-labelledby="h-claude-only">
+    <h2 class="st-h" id="h-claude-only"><span class="st-step">0</span> Claude Code only — local Drive review <span class="st-badge">Local only · No remote access</span></h2>
+
+    <div class="st-panel ok">
+      <p class="st-note">Start here if you want Claude Code on your Mac to review your existing Google Sheets and Docs locally before setting up anything else. <strong>No Tailscale, no remote access, and no keys.</strong> You sign in with your own Claude account, and Claude never edits, moves, or uploads your files.</p>
+
+      <h3>1. Install Claude Code &amp; create <code>~/BromanReview</code></h3>
+      <p class="st-note">Open the <strong>Terminal</strong> app on your Mac, paste this single line, and press Return (uses Anthropic's official installer and writes review instructions to <code>~/BromanReview/CLAUDE.md</code>):</p>
+      <div class="st-copy-row">
+        <code class="st-code" id="claudeOnlyCmd">curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --claude-only</code>
+        <button type="button" class="st-btn" data-copy-target="claudeOnlyCmd" data-copy-label="Claude-only command">Copy command</button>
+      </div>
+
+      <h3>2. Download your chosen Sheets &amp; Docs into <code>~/BromanReview</code></h3>
+      <ol class="st-steps">
+        <li>Open <strong>drive.google.com</strong> in your browser, select the Sheets and Docs you want reviewed, right-click, and click <strong>Download</strong> (or open a file and click <strong>File &rarr; Download &rarr; Microsoft Excel (.xlsx)</strong> / <strong>Microsoft Word (.docx)</strong>).</li>
+        <li>Move the downloaded <code>.xlsx</code> / <code>.docx</code> files (or unzip the downloaded folder) into <code>~/BromanReview</code>. <em>Do not copy <code>.gsheet</code> or <code>.gdoc</code> files from Google Drive for desktop — those are web shortcuts, not spreadsheet data.</em></li>
+        <li>Open a <strong>new</strong> Terminal window, run <code>cd ~/BromanReview &amp;&amp; claude</code>, sign in with your own Claude account, and ask: <code>Run the review in CLAUDE.md</code>.</li>
+        <li>Claude writes one plain-English report at <code>~/BromanReview/REVIEW.md</code>. Copy only the short <strong>"What to send Ashish"</strong> summary at the end and paste it on WhatsApp — your files stay on your Mac.</li>
+      </ol>
+    </div>
+  </section>
+
   <section class="st-sec" aria-labelledby="h-plan">
     <h2 class="st-h" id="h-plan"><span class="st-step">1</span> Pilot plan summary</h2>
 
