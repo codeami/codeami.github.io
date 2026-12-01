@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Broman OS Founder Pilot setup script (macOS).
 #
-# Install Tailscale + Tailscale-only remote access:
+# Initial setup (installs Tailscale; remote access stays OFF):
 #   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash
+#
+# Turn remote access ON, only for an agreed setup or patch call:
+#   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --on
 #
 # Switch remote access OFF in one step:
 #   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --off
@@ -13,6 +16,7 @@
 #
 # Preview without changing anything:
 #   bash setup.sh --dry-run
+#   bash setup.sh --on --dry-run
 #   bash setup.sh --off --dry-run
 #
 # Hard rules:
@@ -34,7 +38,7 @@ main() {
   local BROMAN_HOME="${BROMANOS_HOME:-$HOME/BromanOS}"
   local BROMNI_DIR="$BROMAN_HOME/bromni-chat"
   local SSH_DROPIN="${BROMAN_SSH_DROPIN:-/etc/ssh/sshd_config.d/90-broman-tailscale.conf}"
-  local PILOT_SSH_PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot"
+  local PILOT_SSH_PUBKEY='from="100.64.0.0/10,fd7a:115c:a1e0::/48",no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot'
   local TAILSCALE_PKG_URL="https://pkgs.tailscale.com/stable/Tailscale-latest-macos.pkg"
   local TAILSCALE_APP="${BROMAN_TAILSCALE_APP:-/Applications/Tailscale.app}"
   local TAILSCALE_CLI=""
@@ -55,10 +59,13 @@ main() {
     cat <<'EOF'
 Usage:
   setup.sh [--dry-run] [--bundle-path <local.zip> [--bundle-sha256 <hex>]]
+  setup.sh --on [--dry-run]
   setup.sh --off [--dry-run]
   setup.sh --help
 
 Options:
+  --on                      Turn on remote access for an agreed setup or patch call (adds the
+                            pilot key and enables Tailscale-only Remote Login). Off by default.
   --off                     Turn off remote access in one step (stops macOS Remote Login
                             and removes the Tailscale-only SSH rule).
   --bundle-path <zip>       Install Bromni chat only from a local zip after SHA-256 check.
@@ -75,7 +82,13 @@ EOF
         DRY_RUN=1
         shift
         ;;
+      --on)
+        [ "$MODE" != "off" ] || stop "use either --on or --off, not both."
+        MODE="on"
+        shift
+        ;;
       --off)
+        [ "$MODE" != "on" ] || stop "use either --on or --off, not both."
         MODE="off"
         shift
         ;;
@@ -145,7 +158,7 @@ EOF
     say ""
     say "  Password needed once (as your normal user, never a root shell):"
     say "  Why: $reason"
-    if [ -r /dev/tty ]; then
+    if (: </dev/tty) 2>/dev/null; then
       sudo -v </dev/tty || stop "Mac password check failed or was cancelled. Nothing further was changed."
     else
       sudo -v || stop "Mac password check failed or was cancelled. Nothing further was changed."
@@ -344,7 +357,7 @@ if [ "$(id -u)" -eq 0 ]; then
   printf 'Stopped: run this as your normal Mac user, not as root.\n' >&2
   exit 1
 fi
-PILOT_SSH_PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot"
+PILOT_SSH_PUBKEY='from="100.64.0.0/10,fd7a:115c:a1e0::/48",no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot'
 SSH_DROPIN="${BROMAN_SSH_DROPIN:-/etc/ssh/sshd_config.d/90-broman-tailscale.conf}"
 AUTH_KEYS="$HOME/.ssh/authorized_keys"
 if [ -f "$AUTH_KEYS" ] && grep -Fqx "$PILOT_SSH_PUBKEY" "$AUTH_KEYS" 2>/dev/null; then
@@ -363,7 +376,7 @@ fi
 if [ "$NEEDS_SUDO" -eq 1 ]; then
   printf 'Switching off macOS Remote Login (SSH) and removing the Tailscale SSH rule...\n'
   printf 'Your Mac password is needed once to stop Remote Login.\n'
-  if [ -r /dev/tty ]; then
+  if (: </dev/tty) 2>/dev/null; then
     sudo -v </dev/tty
   else
     sudo -v
@@ -408,6 +421,16 @@ EOF
     step "2/2" "Verify remote access state and Tailscale share reminder"
     say "  Remote Login status: $(remote_access_status)"
     say "  Final click (10 seconds): open https://login.tailscale.com/admin/machines and click Revoke share for this Mac."
+    print_paste_back
+  }
+
+  run_on_mode() {
+    say "Broman Pilot — Switch Remote Access ON (agreed setup or patch call only)"
+    [ "$DRY_RUN" -eq 0 ] || say "(DRY-RUN MODE: no changes will be made)"
+
+    step "1/1" "Add the pilot SSH key and enable Remote Login restricted strictly to Tailscale"
+    enable_tailscale_ssh
+    say "  Switch it OFF when the call ends: bash $BROMAN_HOME/remote-off.sh (or setup.sh --off)"
     print_paste_back
   }
 
@@ -614,7 +637,12 @@ EOF
     exit 0
   fi
 
-  say "Broman Pilot — Mac Setup (Tailscale + Tailscale-only Remote Access)"
+  if [ "$MODE" = "on" ]; then
+    run_on_mode
+    exit 0
+  fi
+
+  say "Broman Pilot — Mac Setup (Tailscale; remote access stays OFF)"
   [ "$DRY_RUN" -eq 0 ] || say "(DRY-RUN MODE: no files, settings, or network calls will be made)"
 
   step "1/5" "Create user folder ($BROMAN_HOME) and offline switch-off script"
@@ -623,15 +651,15 @@ EOF
   step "2/5" "Check / install Tailscale from official signed macOS package"
   install_tailscale
 
-  step "3/5" "Enable temporary macOS Remote Login restricted strictly to Tailscale"
-  enable_tailscale_ssh
+  step "3/5" "Remote access stays OFF (no SSH key added, Remote Login not enabled)"
+  say "  Run setup.sh --on only when we agree a setup or patch call."
 
   step "4/5" "Check Bromni chat (installed from verified local bundle during setup call)"
   install_bromni_bundle
 
   step "5/5" "Open Tailscale app (if needed) and print paste-back summary"
   if [ "$DRY_RUN" -eq 1 ]; then
-    say "  [dry-run] Would launch Tailscale app if not running so you can sign into your own free Tailscale account."
+    say "  [dry-run] Would launch Tailscale app if not running so you can sign into your own personal Tailscale account."
   else
     if [ -d "$TAILSCALE_APP" ]; then
       open -g -a "$TAILSCALE_APP" </dev/null 2>/dev/null || true
@@ -639,9 +667,9 @@ EOF
     local ts_after
     ts_after="$(tailscale_status_info)"
     if [ "${ts_after%%|*}" != "Running" ]; then
-      say "  Next click: open the Tailscale icon in your Mac menu bar and sign into your own free Tailscale account."
+      say "  Next click: open the Tailscale icon in your Mac menu bar and sign into your own personal Tailscale account."
     fi
-    say "  When ready for our call: open https://login.tailscale.com/admin/machines and share this one Mac with us."
+    say "  When ready for our call: open https://login.tailscale.com/admin/machines and share this one Mac with us, then run setup.sh --on."
     say "  To switch remote access OFF anytime in one step: bash $BROMAN_HOME/remote-off.sh"
   fi
 

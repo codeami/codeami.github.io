@@ -27,7 +27,7 @@ printf '#!/bin/sh\nif [ "$1" = "-u" ]; then echo 0; else echo root; fi\n' > "$ST
 printf '#!/bin/sh\necho "$@" >> "%s"\nexit 1\n' "$SUDO_LOG" > "$STUB_SUDO/sudo"
 chmod +x "$STUB_ROOT/id" "$STUB_SUDO/sudo"
 
-for mode in "--dry-run" "--off --dry-run"; do
+for mode in "--dry-run" "--on --dry-run" "--off --dry-run"; do
   # shellcheck disable=SC2086
   if ROOT_OUT="$(PATH="$STUB_ROOT:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"; then
     fail "setup.sh $mode ran as root instead of refusing"
@@ -43,7 +43,7 @@ printf '#!/bin/sh\nif [ "$1" = "-u" ]; then echo 501; else echo tester; fi\n' > 
 chmod +x "$STUB_USER/id"
 export PATH="$STUB_USER:$PATH"
 
-for mode in "--dry-run" "--off --dry-run"; do
+for mode in "--dry-run" "--on --dry-run" "--off --dry-run"; do
   # shellcheck disable=SC2086
   SUDO_OUT="$(PATH="$STUB_SUDO:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"
   if printf '%s\n' "$SUDO_OUT" | grep -Eq 'sudo[[:space:]]+(-i|-s|su|bash|sh)([[:space:]]|$)'; then
@@ -58,10 +58,19 @@ pass "--dry-run never calls sudo or offers a root shell"
 OUT_INSTALL="$(HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --dry-run)"
 [ ! -e "$TMP_HOME/BromanOS" ] || fail "--dry-run created $TMP_HOME/BromanOS"
 [ ! -e "$TMP_HOME/.ssh" ] || fail "--dry-run created $TMP_HOME/.ssh"
-printf '%s\n' "$OUT_INSTALL" | grep -Fq 'broman-pilot' || fail "--dry-run did not mention broman-pilot SSH key"
-printf '%s\n' "$OUT_INSTALL" | grep -Fq 'PasswordAuthentication no' || fail "--dry-run did not show PasswordAuthentication no"
-printf '%s\n' "$OUT_INSTALL" | grep -Fq 'KbdInteractiveAuthentication no' || fail "--dry-run did not show KbdInteractiveAuthentication no"
-pass "--dry-run exits 0, writes nothing to disk, and previews key-only SSH rules"
+if printf '%s\n' "$OUT_INSTALL" | grep -Fq 'broman-pilot'; then
+  fail "plain --dry-run previewed adding the pilot SSH key (remote access must stay off)"
+fi
+OUT_ON="$(HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --on --dry-run)"
+[ ! -e "$TMP_HOME/BromanOS" ] || fail "--on --dry-run created $TMP_HOME/BromanOS"
+[ ! -e "$TMP_HOME/.ssh" ] || fail "--on --dry-run created $TMP_HOME/.ssh"
+printf '%s\n' "$OUT_ON" | grep -Fq 'broman-pilot' || fail "--on --dry-run did not mention broman-pilot SSH key"
+printf '%s\n' "$OUT_ON" | grep -Fq 'PasswordAuthentication no' || fail "--on --dry-run did not show PasswordAuthentication no"
+printf '%s\n' "$OUT_ON" | grep -Fq 'KbdInteractiveAuthentication no' || fail "--on --dry-run did not show KbdInteractiveAuthentication no"
+if HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" --on --off --dry-run >/dev/null 2>&1; then
+  fail "--on --off together were accepted"
+fi
+pass "--dry-run writes nothing and leaves remote access off; --on --dry-run previews key-only SSH rules"
 
 check_paste_block() {
   local label="$1"
@@ -127,7 +136,7 @@ HERM_APP="$TMP_WORK/Tailscale.app"
 HERM_DROPIN="$TMP_WORK/sshd_config.d/90-broman-tailscale.conf"
 HERM_SSHD_STATE="$TMP_WORK/sshd.enabled"
 OTHER_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHERUSERKEYEXAMPLE000000000000000000000000 owner@mac"
-PILOT_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot"
+PILOT_KEY='from="100.64.0.0/10,fd7a:115c:a1e0::/48",no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIt1MvbeRJwAmmTymKW30qg/rV3cFLjYNR+Pqkv1CkAS broman-pilot'
 
 mkdir -p "$HERM_HOME/.ssh" "$HERM_BIN" "$HERM_APP/Contents/MacOS"
 printf '%s\n' "$OTHER_KEY" > "$HERM_HOME/.ssh/authorized_keys"
@@ -210,17 +219,29 @@ run_herm() {
   bash "$@"
 }
 
-# Run install twice to verify key installation, drop-in rules, remote-off.sh generation, and idempotency
-HERM_OUT1="$(run_herm "$SCRIPT")"
-check_paste_block "hermetic install" "$HERM_OUT1"
-printf '%s\n' "$HERM_OUT1" | grep -Fq 'remote_access: on (Tailscale-only SSH)' || fail "hermetic install did not report Tailscale-only SSH on"
+# Plain install leaves remote access OFF: no key, no drop-in, sshd not enabled
+HERM_PLAIN="$(run_herm "$SCRIPT")"
+check_paste_block "hermetic install" "$HERM_PLAIN"
+printf '%s\n' "$HERM_PLAIN" | grep -Fq 'remote_access: off' || fail "plain install did not report remote_access: off"
+[ -f "$HERM_HOME/BromanOS/remote-off.sh" ] || fail "plain install did not write remote-off.sh"
+[ ! -e "$HERM_DROPIN" ] || fail "plain install created the SSH drop-in"
+[ ! -e "$HERM_SSHD_STATE" ] || fail "plain install enabled sshd"
+if grep -Fq 'broman-pilot' "$HERM_HOME/.ssh/authorized_keys"; then
+  fail "plain install added the broman-pilot SSH key"
+fi
+pass "plain install leaves remote access OFF (no key, no drop-in, sshd not enabled)"
 
-grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "install removed pre-existing SSH key"
+# --on twice verifies key installation, drop-in rules, and idempotency
+HERM_OUT1="$(run_herm "$SCRIPT" --on)"
+check_paste_block "hermetic on" "$HERM_OUT1"
+printf '%s\n' "$HERM_OUT1" | grep -Fq 'remote_access: on (Tailscale-only SSH)' || fail "hermetic --on did not report Tailscale-only SSH on"
+
+grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "--on removed pre-existing SSH key"
 grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "install did not add broman-pilot SSH key"
 [ "$(grep -Fcx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys")" -eq 1 ] || fail "expected exactly 1 broman-pilot key line after first install"
 
-run_herm "$SCRIPT" >/dev/null
-[ "$(grep -Fcx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys")" -eq 1 ] || fail "second install duplicated broman-pilot key line"
+run_herm "$SCRIPT" --on >/dev/null
+[ "$(grep -Fcx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys")" -eq 1 ] || fail "second --on duplicated broman-pilot key line"
 
 [ -f "$HERM_DROPIN" ] || fail "install did not create SSH drop-in"
 grep -Fq 'PermitRootLogin no' "$HERM_DROPIN" || fail "drop-in missing PermitRootLogin no"
@@ -230,7 +251,7 @@ grep -Fq 'PasswordAuthentication no' "$HERM_DROPIN" || fail "drop-in missing Pas
 grep -Fq 'KbdInteractiveAuthentication no' "$HERM_DROPIN" || fail "drop-in missing KbdInteractiveAuthentication no"
 grep -Fq 'PubkeyAuthentication yes' "$HERM_DROPIN" || fail "drop-in missing PubkeyAuthentication yes"
 bash -n "$HERM_HOME/BromanOS/remote-off.sh" || fail "generated remote-off.sh failed bash -n"
-pass "hermetic install adds key-only SSH drop-in, broman-pilot authorized_keys entry idempotently, and valid remote-off.sh"
+pass "hermetic --on adds key-only SSH drop-in and the exact prefixed broman-pilot key idempotently; remote-off.sh is valid"
 
 # Verify setup.sh --off removes only the broman-pilot key and the drop-in
 HERM_OFF_OUT="$(run_herm "$SCRIPT" --off)"
@@ -243,9 +264,9 @@ if grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys"; then
 fi
 pass "setup.sh --off removes exact broman-pilot key and drop-in while keeping other keys"
 
-# Re-install and verify offline remote-off.sh removes the exact broman-pilot key and drop-in too
-run_herm "$SCRIPT" >/dev/null
-grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "re-install did not re-add broman-pilot key"
+# Turn on again and verify offline remote-off.sh removes the exact broman-pilot key and drop-in too
+run_herm "$SCRIPT" --on >/dev/null
+grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "second --on did not re-add broman-pilot key"
 run_herm "$HERM_HOME/BromanOS/remote-off.sh" >/dev/null
 [ ! -e "$HERM_DROPIN" ] || fail "remote-off.sh did not remove SSH drop-in"
 grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "remote-off.sh removed pre-existing SSH key"

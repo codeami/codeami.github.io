@@ -1146,7 +1146,7 @@ test('waitlist form: filled-in config points the form at the Google Form and swa
 });
 
 test('broman-os pages: no price, plan or free/pro wording', () => {
-  const files = pages.filter((f) => f.startsWith('broman-os/') && !/^broman-os\/(blog|course|tour|start)\//.test(f) && f !== 'broman-os/arena.html');
+  const files = pages.filter((f) => f.startsWith('broman-os/') && !/^broman-os\/(blog|course|tour)\//.test(f) && f !== 'broman-os/arena.html');
   expect(files).toContain('broman-os/try/index.html');
   const bad = /\$\s?\d|\bpric(e|es|ing)\b|\bfree\b|\bpro\b|\bpremium\b|\bsubscription\b|\bper month\b|\bcountdown\b|\bonly \d+ (spots|places|seats)\b/i;
   for (const f of files) {
@@ -1233,9 +1233,16 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
 
   await page.goto('/broman-os/start/index.html', { waitUntil: 'load' });
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  await expect(page.locator('main')).toContainText('Rs 13,900');
-  await expect(page.locator('main')).toContainText('Rs 2,700');
-  expect(await page.locator('body').innerText(), 'no root-shell command on the page').not.toMatch(/sudo\s+(-i|-s|su|bash|sh)\b/);
+  const pageText = await page.locator('body').innerText();
+  expect(pageText, 'no root-shell command on the page').not.toMatch(/sudo\s+(-i|-s|su|bash|sh)\b/);
+  expect(pageText, 'no Rs or $ amounts').not.toMatch(/\bRs\.?\s?\d|₹|\$\s?\d/);
+  expect(pageText, 'no client-specific wording').not.toMatch(/protein/i);
+  expect(pageText, 'no promises SSH cannot enforce').not.toMatch(/read-only|hard-?(deny|block)/i);
+  await expect(page.locator('.st-waiver')).toContainText('full access as your user account');
+  await expect(page.locator('.st-waiver')).toContainText('--on');
+  await expect(page.locator('#onCmd')).toContainText('setup.sh | bash -s -- --on');
+  await expect(page.locator('#offCmd')).toContainText('setup.sh | bash -s -- --off');
+  await expect(page.locator('#setupCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash');
 
   // Terms, privacy note, refund policy, and remote-access waiver are all present and marked pilot draft
   for (const id of ['#doc-terms', '#doc-privacy', '#doc-refund']) {
