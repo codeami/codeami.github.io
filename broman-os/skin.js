@@ -2,6 +2,9 @@
    Every page loads this in the head, so data-skin is set before the body is drawn and no page flashes white.
    Any header button with id "theme" (or class "theme") cycles the skin; a change in one tab reaches the others. */
 (function () {
+  // GoatCounter site code (e.g. "my-site" for https://my-site.goatcounter.com/count).
+  // Leave empty until the account is created; when empty, no script is loaded and no requests are made.
+  const GOATCOUNTER_CODE = "";
   const root = document.documentElement, SKINS = ["hud", "matrix", "calm"], NAMES = { hud: "HUD", matrix: "Matrix", calm: "Calm" };
   function saved() {
     let s = null;
@@ -46,6 +49,24 @@
     if (v === "night") root.setAttribute("data-map-look", "night"); else root.removeAttribute("data-map-look");
     if (keep !== false) { try { localStorage.setItem("map-look", v); } catch { /* storage blocked: lasts for this page only */ } }
   }
+  function mountAnalytics() {
+    const code = GOATCOUNTER_CODE.trim();
+    if (!code) return;
+    root.setAttribute("data-goatcounter-enabled", "");
+    const st = document.createElement("style");
+    st.textContent = "html[data-goatcounter-enabled] [data-goatcounter-notice][hidden]{display:block}";
+    document.head.appendChild(st);
+    if (window.self !== window.top) return;
+    const dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+    if (dnt === "1" || dnt === "yes") return;
+    if (document.querySelector("script[data-goatcounter]")) return;
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://gc.zgo.at/count.js";
+    s.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
+    document.head.appendChild(s);
+  }
+  mountAnalytics();
   setLook(savedLook(), false);
   root.setAttribute("data-skin", saved());
   window.AIOSkin = { current: current, set: set, bind: bind, look: look, setLook: setLook };

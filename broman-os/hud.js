@@ -145,6 +145,9 @@
         const doc = new DOMParser().parseFromString(html, "text/html");
         if (!framed(doc) || !swappable) { location.href = u.href; return; }
         history.pushState(null, "", u.href); // first, so the new page's relative links resolve from its own URL
+        if (window.goatcounter && typeof window.goatcounter.count === "function") {
+          window.goatcounter.count({ path: location.pathname + location.search + location.hash });
+        }
         document.title = doc.title; body.textContent = "";
         [].forEach.call(document.querySelectorAll("head style[data-page]"), function (s) { s.remove(); });
         [].forEach.call(doc.querySelectorAll("head style"), function (s) { const c = document.importNode(s, true); c.setAttribute("data-page", ""); document.head.appendChild(c); });
