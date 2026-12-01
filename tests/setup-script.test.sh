@@ -36,6 +36,13 @@ for mode in "--dry-run" "--off --dry-run"; do
 done
 pass "setup.sh refuses to run as root"
 
+# Every run below must behave as a normal user, even when this test itself runs as root (CI container).
+STUB_USER="$TMP_WORK/stub-user"
+mkdir -p "$STUB_USER"
+printf '#!/bin/sh\nif [ "$1" = "-u" ]; then echo 501; else echo tester; fi\n' > "$STUB_USER/id"
+chmod +x "$STUB_USER/id"
+export PATH="$STUB_USER:$PATH"
+
 for mode in "--dry-run" "--off --dry-run"; do
   # shellcheck disable=SC2086
   SUDO_OUT="$(PATH="$STUB_SUDO:$PATH" HOME="$TMP_HOME" BROMANOS_HOME="$TMP_HOME/BromanOS" bash "$SCRIPT" $mode 2>&1)"
