@@ -1298,7 +1298,7 @@ test('goatcounter: test code injects the script tag once per public page', async
   await page.route('**/*', (route) => {
     const reqUrl = route.request().url();
     if (reqUrl.startsWith('https://gc.zgo.at/count.js')) return route.fulfill({ contentType: 'text/javascript', body: '' });
-    return reqUrl.startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' });
+    return reqUrl.startsWith(origin) ? route.fallback() : route.fulfill({ status: 200, body: '' });
   });
   for (const url of ['/index.html', '/broman-os/index.html', '/about/index.html', '/broman-os/blog/index.html', '/cv.html']) {
     await page.goto(url, { waitUntil: 'load' });
@@ -1318,9 +1318,10 @@ test('goatcounter: Do Not Track prevents loading even with a code', async ({ pag
   await page.route('**/*', (route) => {
     const reqUrl = route.request().url();
     if (/goatcounter|gc\.zgo\.at/i.test(reqUrl)) gcRequests.push(reqUrl);
-    return reqUrl.startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' });
+    return reqUrl.startsWith(origin) ? route.fallback() : route.fulfill({ status: 200, body: '' });
   });
   await page.goto('/about/index.html', { waitUntil: 'load' });
+  await expect(page.locator('html[data-goatcounter-enabled]')).toHaveCount(1);
   await expect(page.locator('script[data-goatcounter]')).toHaveCount(0);
   expect(gcRequests).toEqual([]);
 });
