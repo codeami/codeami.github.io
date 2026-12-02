@@ -10,9 +10,45 @@ pass() { printf 'PASS: %s\n' "$*"; }
 
 [ -f "$SCRIPT" ] || fail "setup.sh missing at $SCRIPT"
 
-# 1. Bash syntax check
+# 1. Bash syntax check, versioning, pinned copy, SHA256SUMS, and CHANGELOG.md
 bash -n "$SCRIPT" || fail "bash -n syntax check failed"
 pass "setup.sh passes bash -n"
+
+START_DIR="$ROOT/broman-os/start"
+SCRIPT_VER="$(sed -n 's/^VERSION="\([^"]*\)"$/\1/p' "$SCRIPT" | head -n 1)"
+[ -n "$SCRIPT_VER" ] || fail "setup.sh missing VERSION=\"...\" line"
+VER_OUT="$(bash "$SCRIPT" --version)"
+[ "$VER_OUT" = "broman-setup $SCRIPT_VER" ] || fail "setup.sh --version returned '$VER_OUT', expected 'broman-setup $SCRIPT_VER'"
+
+PINNED_SCRIPT="$START_DIR/setup-${SCRIPT_VER}.sh"
+[ -f "$PINNED_SCRIPT" ] || fail "pinned versioned script missing at $PINNED_SCRIPT"
+[ -x "$PINNED_SCRIPT" ] || fail "pinned versioned script is not executable: $PINNED_SCRIPT"
+bash -n "$PINNED_SCRIPT" || fail "pinned script $PINNED_SCRIPT failed bash -n"
+cmp -s "$SCRIPT" "$PINNED_SCRIPT" || fail "setup.sh and $PINNED_SCRIPT differ"
+
+SHA_FILE="$START_DIR/SHA256SUMS"
+[ -f "$SHA_FILE" ] || fail "SHA256SUMS missing at $SHA_FILE"
+grep -Eq "^[0-9a-f]{64}  setup-${SCRIPT_VER}\.sh$" "$SHA_FILE" || fail "SHA256SUMS missing valid entry for setup-${SCRIPT_VER}.sh"
+if command -v shasum >/dev/null 2>&1; then
+  ( cd "$START_DIR" && shasum -a 256 -c SHA256SUMS >/dev/null ) || fail "SHA256SUMS verification failed (shasum)"
+elif command -v sha256sum >/dev/null 2>&1; then
+  ( cd "$START_DIR" && sha256sum -c SHA256SUMS >/dev/null ) || fail "SHA256SUMS verification failed (sha256sum)"
+else
+  fail "neither shasum nor sha256sum available to verify SHA256SUMS"
+fi
+
+CHANGELOG="$START_DIR/CHANGELOG.md"
+[ -f "$CHANGELOG" ] || fail "CHANGELOG.md missing at $CHANGELOG"
+grep -Fq "$SCRIPT_VER" "$CHANGELOG" || fail "CHANGELOG.md does not mention $SCRIPT_VER"
+grep -Fq "setup-${SCRIPT_VER}.sh" "$CHANGELOG" || fail "CHANGELOG.md does not mention setup-${SCRIPT_VER}.sh"
+
+if grep -Fqi "sends nothing off your Mac" "$SCRIPT"; then
+  fail "setup.sh still contains inaccurate 'sends nothing off your Mac' claim"
+fi
+if grep -Fqi "Tailscale SSH rule" "$SCRIPT"; then
+  fail "setup.sh still contains misleading 'Tailscale SSH rule' wording"
+fi
+pass "versioning ($SCRIPT_VER), pinned copy, SHA256SUMS verification, and CHANGELOG.md passed"
 
 TMP_HOME="$(mktemp -d "${TMPDIR:-/tmp}/setup-test-home.XXXXXX")"
 TMP_WORK="$(mktemp -d "${TMPDIR:-/tmp}/setup-test-work.XXXXXX")"
@@ -80,7 +116,7 @@ check_paste_block() {
   [ -n "$block" ] || fail "$label: missing PASTE THIS BACK block"
 
   local key
-  for key in macos_version chip free_disk tailscale_state tailscale_machine bromni_chat remote_access; do
+  for key in script_version macos_version chip free_disk tailscale_state tailscale_machine bromni_chat remote_access; do
     printf '%s\n' "$block" | grep -Eq "^${key}: .+" || fail "$label: missing or empty field '$key' in paste-back block"
   done
 
@@ -234,7 +270,7 @@ pass "plain install leaves remote access OFF (no key, no drop-in, sshd not enabl
 # --on twice verifies key installation, drop-in rules, and idempotency
 HERM_OUT1="$(run_herm "$SCRIPT" --on)"
 check_paste_block "hermetic on" "$HERM_OUT1"
-printf '%s\n' "$HERM_OUT1" | grep -Fq 'remote_access: on (Tailscale-only SSH)' || fail "hermetic --on did not report Tailscale-only SSH on"
+printf '%s\n' "$HERM_OUT1" | grep -Fq 'remote_access: on (macOS Remote Login, Tailscale IPs only)' || fail "hermetic --on did not report macOS Remote Login (Tailscale IPs only) on"
 
 grep -Fqx "$OTHER_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "--on removed pre-existing SSH key"
 grep -Fqx "$PILOT_KEY" "$HERM_HOME/.ssh/authorized_keys" || fail "install did not add broman-pilot SSH key"
@@ -251,6 +287,10 @@ grep -Fq 'PasswordAuthentication no' "$HERM_DROPIN" || fail "drop-in missing Pas
 grep -Fq 'KbdInteractiveAuthentication no' "$HERM_DROPIN" || fail "drop-in missing KbdInteractiveAuthentication no"
 grep -Fq 'PubkeyAuthentication yes' "$HERM_DROPIN" || fail "drop-in missing PubkeyAuthentication yes"
 bash -n "$HERM_HOME/BromanOS/remote-off.sh" || fail "generated remote-off.sh failed bash -n"
+grep -Fq 'System Settings -> General -> Sharing -> Remote Login' "$HERM_HOME/BromanOS/remote-off.sh" || fail "remote-off.sh missing System Settings verification hint"
+if grep -Fqi 'Tailscale SSH rule' "$HERM_HOME/BromanOS/remote-off.sh"; then
+  fail "remote-off.sh still mentions 'Tailscale SSH rule'"
+fi
 pass "hermetic --on adds key-only SSH drop-in and the exact prefixed broman-pilot key idempotently; remote-off.sh is valid"
 
 # Verify setup.sh --off removes only the broman-pilot key and the drop-in
@@ -285,7 +325,7 @@ check_claude_paste_block() {
   [ -n "$block" ] || fail "$label: missing PASTE THIS BACK block"
 
   local key
-  for key in mode macos_version chip free_disk claude_code review_folder remote_access; do
+  for key in script_version mode macos_version chip free_disk claude_code review_folder remote_access; do
     printf '%s\n' "$block" | grep -Eq "^${key}: .+" || fail "$label: missing or empty field '$key' in paste-back block"
   done
   printf '%s\n' "$block" | grep -Fq 'mode: claude-only' || fail "$label: expected mode: claude-only"
@@ -366,6 +406,8 @@ REVIEW_MD_CONTRACT="$CLAUDE_HERM_HOME/BromanReview/CLAUDE.md"
 [ -f "$REVIEW_MD_CONTRACT" ] || fail "hermetic --claude-only did not write $REVIEW_MD_CONTRACT"
 grep -Fqi 'read-only' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing read-only rule"
 grep -Fq 'NEVER edit, overwrite, rename, move, delete, or upload' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing explicit no-edit/no-move/no-upload rule"
+grep -Fq 'Anthropic' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing disclosure that Claude Code sends read file contents to Anthropic"
+grep -Fq -- '--permission-mode plan' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing read-only plan mode note"
 grep -Fq '.gsheet' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing .gsheet shortcut handling"
 grep -Fq 'drive.google.com' "$REVIEW_MD_CONTRACT" || fail "CLAUDE.md missing drive.google.com export steps"
 for heading in \
