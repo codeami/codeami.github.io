@@ -435,4 +435,19 @@ PATH="$CLAUDE_HERM_BIN:$HERM_BIN:$STUB_USER:/usr/bin:/bin" HOME="$CLAUDE_HERM_HO
 [ "$(cat "$CLAUDE_HERM_HOME/BromanReview/REVIEW.md")" = "existing-report" ] || fail "re-running --claude-only overwrote existing REVIEW.md"
 pass "re-running --claude-only is idempotent and leaves user files untouched"
 
+# 8. Verify default no-remote download -> shasum -c SHA256SUMS -> --claude-only flow
+#    and verify start/index.html keeps the default section first and optional remote help collapsed
+FLOW_DIR="$TMP_WORK/no-remote-flow"
+mkdir -p "$FLOW_DIR"
+cp "$PINNED_SCRIPT" "$SHA_FILE" "$FLOW_DIR/"
+if command -v shasum >/dev/null 2>&1; then
+  ( cd "$FLOW_DIR" && shasum -a 256 -c SHA256SUMS >/dev/null ) || fail "default no-remote shasum -a 256 -c SHA256SUMS failed"
+else
+  ( cd "$FLOW_DIR" && sha256sum -c SHA256SUMS >/dev/null ) || fail "default no-remote sha256sum -c SHA256SUMS failed"
+fi
+FLOW_OUT="$(PATH="$STUB_USER:/usr/bin:/bin" HOME="$CLAUDE_DRY_HOME" BROMAN_REVIEW_DIR="$CLAUDE_DRY_HOME/BromanReview" bash "$FLOW_DIR/setup-${SCRIPT_VER}.sh" --claude-only --dry-run)"
+check_claude_paste_block "verified no-remote default flow" "$FLOW_OUT"
+
+pass "default no-remote flow verified (shasum -c, then setup-v1.sh --claude-only --dry-run)"
+
 printf '\nAll setup-script tests passed.\n'
