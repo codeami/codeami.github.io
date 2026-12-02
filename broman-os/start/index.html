@@ -176,7 +176,7 @@ sh setup.sh</pre>
             <li><strong>No redistribution:</strong> You may not copy, resell, sublicense, publish, share the installed package with third parties, or reverse-engineer licence or safety controls.</li>
           </ul>
           <h3>3. Bring Your Own AI Accounts (BYO-AI)</h3>
-          <p>Broman OS does not resell third-party AI plans or API credits. You connect your own accounts (such as Anthropic Claude, Google Gemini, or Tailscale) directly under your own agreements with those providers and keep AI model training turned OFF where supported.</p>
+          <p>Broman OS does not resell third-party AI plans or API credits. You connect your own accounts (such as Anthropic Claude or Google Gemini) directly under your own agreements with those providers and keep AI model training turned OFF where supported.</p>
           <h3>4. Acceptable Use &amp; Safety Boundaries</h3>
           <ul>
             <li>No scraping, crawling, or automating websites or social networks against their terms (no LinkedIn scraping or auto-DM bots).</li>
@@ -193,11 +193,15 @@ sh setup.sh</pre>
             <li><strong>Assignment &amp; law:</strong> Governed by the laws of India. If Provider incorporates a company or LLP, these Terms may be assigned to that entity upon written notice with no reduction in your protections.</li>
           </ul>
           <h3>7. Termination &amp; Exit Confirmation <span class="st-badge">pilot draft - lawyer review pending</span></h3>
-          <p>You may end the pilot at any time (cancel ongoing support at least 24 hours before the next billing cycle; zero lock-in). When you cancel, we remove our access and <strong>confirm each item in writing</strong>:</p>
+          <p>You may end the pilot at any time (cancel ongoing support at least 24 hours before the next billing cycle; zero lock-in). When you cancel, <strong>there is no access of ours to revoke</strong>, because we never connect to your Mac. We <strong>confirm in writing</strong>:</p>
+          <ul>
+            <li><strong>Leftover files:</strong> <code>~/BromanOS</code> and any pilot files you installed on your Mac can be removed by you (your own documents stay untouched), and Provider's support notes are erased within 7 business days of your written request (retaining only statutory tax invoices).</li>
+          </ul>
+          <h3>Only if you choose optional remote help (separate signed amendment)</h3>
+          <p>These clauses apply only if you and Provider have signed a separate written amendment for temporary remote help. They do not apply to the default no-remote pilot. Tailscale is needed only for this optional path; you would connect your own Tailscale account. On exit under the amendment, we remove our access and confirm each item in writing:</p>
           <ul>
             <li><strong>Our SSH key line:</strong> The <code>broman-pilot</code> public key line is removed from <code>~/.ssh/authorized_keys</code>, macOS Remote Login is switched off, and <code>/etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> is deleted.</li>
             <li><strong>The Tailscale share:</strong> The single-node Tailscale share for your Mac is revoked so our account can no longer reach your Mac.</li>
-            <li><strong>Leftover files:</strong> <code>~/BromanOS</code> and any temporary pilot files we placed on your Mac are removed (your own documents stay untouched), and Provider's support notes are erased within 7 business days of your written request (retaining only statutory tax invoices).</li>
           </ul>
           <h3>8. Data Co-op (Shared Research) <span class="st-badge">pilot draft - lawyer review pending</span></h3>
           <ul>
@@ -220,10 +224,18 @@ sh setup.sh</pre>
           <h3>1. Five Plain Commitments</h3>
           <ul>
             <li><strong>No Broman cloud database:</strong> We do not run a cloud database that copies or stores your business files.</li>
-            <li><strong>Agreed folders by commitment (OS-level access is per Mac user):</strong> While Remote Login is on during an agreed setup or patch call, our SSH login can technically read and access everything your Mac user account can access. Staying within agreed folders is our written commitment, not a technical lock in SSH; if you want an OS-level boundary, use a separate Mac user account holding only the agreed folders (steps in Section 3 below).</li>
-            <li><strong>Remote access is off by default:</strong> It is switched on only when you run <code>--on</code> for an agreed call, and you can switch it off offline in one step with <code>bash ~/BromanOS/remote-off.sh</code>.</li>
+            <li><strong>No access to your Mac:</strong> We never connect to your Mac. On a help call you share your own screen and type, so we see only what you choose to show.</li>
             <li><strong>Your AI accounts are yours:</strong> Prompts and file reviews run through your own Claude or Gemini accounts, never through a shared provider account.</li>
+            <li><strong>5-minute exit:</strong> You can remove <code>~/BromanOS</code> cleanly in about 5 minutes.</li>
+          </ul>
+          <h3>Only if you choose optional remote help (separate signed amendment)</h3>
+          <p>These points apply only under a separate signed amendment for temporary remote help. They do not apply to the default no-remote pilot.</p>
+          <ul>
+            <li><strong>Agreed folders by commitment (OS-level access is per Mac user):</strong> While Remote Login is on during an agreed setup or patch call, our SSH login can technically read and access everything your Mac user account can access. Staying within agreed folders is our written commitment, not a technical lock in SSH; if you want an OS-level boundary, use a separate Mac user account holding only the agreed folders (steps in the optional remote help section below).</li>
+            <li><strong>Remote access is off by default:</strong> It is switched on only when you run <code>--on</code> for an agreed call, and you can switch it off offline in one step with <code>bash ~/BromanOS/remote-off.sh</code>.</li>
             <li><strong>5-minute exit:</strong> You can switch off remote access offline in one step and remove <code>~/BromanOS</code> cleanly in about 5 minutes.</li>
+            <li><strong>Tailscale (your own personal account):</strong> Installing Tailscale downloads the signed package from <code>pkgs.tailscale.com</code>, and signing in connects the Tailscale app to Tailscale's control servers for encrypted peer-to-peer network metadata and temporary single-node sharing when you enable it.</li>
+            <li><strong>Files we may see:</strong> During an approved remote setup or patch session, we may see files on your Mac that contain your customers' or contacts' personal data, and act on them only on your instructions during agreed windows.</li>
           </ul>
           <h3>2. Where Data Lives &amp; What Third Parties See</h3>
           <ul>
@@ -231,7 +243,6 @@ sh setup.sh</pre>
             <li><strong>Signup &amp; billing details:</strong> Only your name, email/phone, agreement confirmation, and invoice/UPI payment reference are kept for support and Indian tax records.</li>
             <li><strong>Your Claude account (Anthropic):</strong> Claude Code sends prompts and <strong>the contents of any files it reads</strong> to Anthropic's servers under your own Claude account. If your files contain customers' or contacts' personal data, that data is sent to Anthropic when Claude reads those files — remove or anonymize sensitive columns beforehand if needed, and keep AI model training OFF in your Claude settings.</li>
             <li><strong>Gemini (if used):</strong> Public web and news queries only — private business files are not sent to Gemini.</li>
-            <li><strong>Tailscale (your own personal account):</strong> Installing Tailscale downloads the signed package from <code>pkgs.tailscale.com</code>, and signing in connects the Tailscale app to Tailscale's control servers for encrypted peer-to-peer network metadata and temporary single-node sharing when you enable it.</li>
           </ul>
           <h3>3. Session Work Log</h3>
           <ul>
@@ -242,7 +253,7 @@ sh setup.sh</pre>
           </ul>
           <h3>4. Data Processing During Sessions <span class="st-badge">pilot draft - lawyer review pending</span></h3>
           <ul>
-            <li><strong>Customer personal data in your files:</strong> During an approved setup or patch session, we may see files on your Mac that contain your customers' or contacts' personal data.</li>
+            <li><strong>Customer personal data in your files:</strong> During an approved setup or patch session, we may see, on the screen you share, files that contain your customers' or contacts' personal data.</li>
             <li><strong>Act only on your instructions:</strong> We access or process those files strictly on your instructions during agreed windows.</li>
             <li><strong>Keep nothing beyond agreed outputs:</strong> We keep no copy of your business files or customer personal data beyond the agreed outputs saved on your Mac and brief session support notes.</li>
             <li><strong>24-hour incident notice:</strong> We notify you within <strong>24 hours</strong> if we become aware of any security or personal-data incident <strong>during or after a session</strong> (not only incidents affecting records we hold).</li>
@@ -278,7 +289,7 @@ sh setup.sh</pre>
             <li><strong>Cancel anytime:</strong> Send a message or email at least 24 hours before your next renewal date. Direct UPI has no surprise auto-debits.</li>
             <li><strong>Accidental renewals:</strong> Notify us within 48 hours of payment (before new cycle work starts) for a full refund of that cycle.</li>
             <li><strong>Payout timeline:</strong> Eligibility confirmed in writing within 2 business days; approved refunds returned to your original UPI/bank account within 5–7 business days.</li>
-            <li><strong>Third-party accounts:</strong> Fees paid directly to Anthropic, Google, or Tailscale follow those providers' own policies.</li>
+            <li><strong>Third-party accounts:</strong> Fees paid directly to Anthropic or Google (or Tailscale, only if you choose optional remote help) follow those providers' own policies.</li>
           </ul>
         </div>
       </details>
@@ -299,6 +310,7 @@ sh setup.sh</pre>
         <span><strong>I agree</strong> to the Broman pilot terms, privacy note, and refund policy above (pilot drafts; no remote access is granted under the default pilot), and understand that my confirmation on WhatsApp serves as my agreement for this pilot.</span>
       </label>
 
+      <p class="st-note">If you and we sign a private pilot agreement, that agreement governs over this page.</p>
       <p class="st-note">Nothing on this page is submitted over the internet or saved to any server.</p>
 
       <div class="st-after" id="afterAgree" hidden>

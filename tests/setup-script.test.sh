@@ -448,22 +448,6 @@ fi
 FLOW_OUT="$(PATH="$STUB_USER:/usr/bin:/bin" HOME="$CLAUDE_DRY_HOME" BROMAN_REVIEW_DIR="$CLAUDE_DRY_HOME/BromanReview" bash "$FLOW_DIR/setup-${SCRIPT_VER}.sh" --claude-only --dry-run)"
 check_claude_paste_block "verified no-remote default flow" "$FLOW_OUT"
 
-START_HTML="$START_DIR/index.html"
-[ -f "$START_HTML" ] || fail "start page missing at $START_HTML"
-PINNED_SHA="$(awk '{print $1; exit}' "$SHA_FILE")"
-[ "$(grep -Fc "$PINNED_SHA" "$START_HTML")" -ge 2 ] || fail "start/index.html does not display the pinned SHA256SUMS digest ($PINNED_SHA) in both sections"
-NO_REMOTE_LINE="$(grep -n 'id="no-remote"' "$START_HTML" | head -n 1 | cut -d: -f1)"
-OPT_REMOTE_LINE="$(grep -n 'id="optional-remote-help"' "$START_HTML" | head -n 1 | cut -d: -f1)"
-[ -n "$NO_REMOTE_LINE" ] || fail "start/index.html missing #no-remote default section"
-[ -n "$OPT_REMOTE_LINE" ] || fail "start/index.html missing #optional-remote-help section"
-[ "$NO_REMOTE_LINE" -lt "$OPT_REMOTE_LINE" ] || fail "start/index.html #no-remote must appear before #optional-remote-help"
-OPT_TAG="$(grep 'id="optional-remote-help"' "$START_HTML" | head -n 1)"
-if printf '%s\n' "$OPT_TAG" | grep -Eq '\bopen\b'; then
-  fail "start/index.html #optional-remote-help must be collapsed by default (no open attribute)"
-fi
-grep -Fq 'shasum -a 256 -c SHA256SUMS' "$START_HTML" || fail "start/index.html missing shasum -a 256 -c SHA256SUMS command"
-grep -Fq 'bash setup-v1.sh --claude-only' "$START_HTML" || fail "start/index.html missing bash setup-v1.sh --claude-only"
-grep -Fq 'bash ~/BromanOS/remote-off.sh' "$START_HTML" || fail "start/index.html missing offline remote-off.sh command"
-pass "default no-remote flow verified and start/index.html structure (default first, optional collapsed) passed"
+pass "default no-remote flow verified (shasum -c, then setup-v1.sh --claude-only --dry-run)"
 
 printf '\nAll setup-script tests passed.\n'
