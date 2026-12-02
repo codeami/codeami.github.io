@@ -105,6 +105,7 @@
   border-radius: 0 var(--radius-calm, 8px) var(--radius-calm, 8px) 0;
   font-size: 15px;
 }
+.st-callout.ok { border-left-color: var(--ok); }
 .st-callout ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--mute); }
 .st-callout li + li { margin-top: 6px; }
 .st-callout strong { color: var(--ink); }
@@ -173,6 +174,15 @@
 .st-doc-body ul { margin: 0 0 10px; padding-left: 1.25em; color: var(--mute); }
 .st-doc-body li + li { margin-top: 4px; }
 .st-doc-body strong { color: var(--ink); }
+
+.st-optional { border-style: dashed; }
+.st-optional .st-doc-body {
+  padding-top: 14px;
+  display: grid;
+  gap: 16px;
+}
+.st-optional .st-doc-body > p { margin: 0; }
+.st-optional .st-panel h3 { color: var(--ink); }
 
 .st-waiver {
   padding: 16px;

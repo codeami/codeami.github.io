@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script src="../skin.js"></script>
-<title>Founder Pilot Signup &amp; Remote-Access Waiver · Broman OS</title>
-<meta name="description" content="Unlisted founder pilot signup, pilot draft terms, privacy note, refund policy, remote-access waiver, and direct UPI instructions for Broman OS + Bromni.">
+<title>Founder Pilot Setup (No Remote Access) · Broman OS</title>
+<meta name="description" content="Unlisted founder pilot setup (no remote access by default), pilot draft terms, privacy note, refund policy, and direct UPI instructions for Broman OS + Bromni.">
 <link rel="icon" href="../kit/bosun.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../hud.css">
 <link rel="stylesheet" href="../kit/kit.css">
@@ -34,20 +34,31 @@
 <main class="p-page st-page">
 
   <header class="p-head">
-    <p class="p-kicker"><span>Founder Pilot</span><span>Broman OS + Bromni</span><span>macOS Local-First</span></p>
-    <h1 class="p-title">Pilot signup &amp; <mark class="p-hl">remote-access waiver</mark></h1>
-    <p class="p-sub">No Broman cloud database for your files. Your AI accounts stay yours. Bromni prepares drafts only and waits for your yes.</p>
+    <p class="p-kicker"><span>Founder Pilot</span><span>Broman OS + Bromni</span><span>No Remote Access by Default</span></p>
+    <h1 class="p-title">Pilot setup — <mark class="p-hl">no remote access</mark></h1>
+    <p class="p-sub">We have no access to your Mac. No Tailscale needed. No Broman cloud database for your files. Your AI accounts stay yours. Bromni prepares drafts only and waits for your yes.</p>
   </header>
 
-  <section class="st-sec" id="claude-only" aria-labelledby="h-claude-only">
-    <h2 class="st-h" id="h-claude-only"><span class="st-step">0</span> Claude Code only — local Drive review <span class="st-badge">No Tailscale · No remote access</span></h2>
+  <div class="st-callout ok" id="promises">
+    <strong>Plain-language promises (default pilot):</strong>
+    <ul>
+      <li><strong>We have no access to your Mac:</strong> No SSH, no Remote Login, no Tailscale share, and no remote sessions.</li>
+      <li><strong>No Tailscale needed:</strong> You run the published script and install your own Broman package locally on your Mac.</li>
+      <li><strong>Updates only when you click Install:</strong> Shown inside the app's Updates screen with changelog and checksum first; roll back is available.</li>
+      <li><strong>Help on a screen-share call:</strong> You share your own screen and type every command yourself; we never connect to your Mac.</li>
+    </ul>
+  </div>
+
+  <section class="st-sec" id="no-remote" aria-labelledby="h-no-remote">
+    <h2 class="st-h" id="h-no-remote"><span class="st-step">1</span> No remote access (recommended) <span class="st-badge">Default · No Tailscale · No SSH</span></h2>
 
     <div class="st-panel ok">
-      <p class="st-note">Start here if you want Claude Code on your Mac to review your exported Google Sheets and Docs before setting up anything else. <strong>No Tailscale, no remote access, and no keys.</strong> You sign in with your own Claude account. Broman never receives your files, <strong>but Claude Code sends the contents of any file it reads to Anthropic's servers</strong> under your Claude account to produce the review (if those files contain customers' personal data you do not want Anthropic to process, remove or anonymize those columns first, and keep AI model training OFF in your Claude settings). <code>~/BromanReview/CLAUDE.md</code> is an instruction file, not a technical lock: run in read-only plan mode (<code>claude --permission-mode plan</code>) so Claude cannot write any file, or run <code>claude</code> normally where Claude asks for your approval in Terminal before creating or changing anything.</p>
+      <p class="st-note"><strong>This is the default install path.</strong> We never connect to your Mac — no SSH, no Remote Login, no Tailscale, and no remote sessions. You verify and run every step yourself.</p>
 
       <div class="st-script-meta" id="scriptMetaTop">
         <div class="st-script-meta-row">
           <strong>Pinned script:</strong> <code>setup-v1.sh</code> <span class="st-badge">v1</span>
+          <span class="st-note">(immutable once published; changes ship as a new version in <code>CHANGELOG.md</code>)</span>
         </div>
         <div class="st-script-meta-row">
           <strong>SHA-256:</strong> <code class="st-hash" id="scriptSha256Top">cd477462fcf5547455db5f608fc68dc3a9221f1cc00494f0df7c3f381448de78</code>
@@ -59,11 +70,13 @@
         </div>
       </div>
 
-      <h3>1. Install Claude Code &amp; create <code>~/BromanReview</code></h3>
-      <p class="st-note"><strong>Recommended (download &rarr; check SHA-256 &rarr; read &rarr; run):</strong> Open <strong>Terminal</strong>, run the download and hash check, confirm the printed hash matches the <code>v1</code> SHA-256 above, read <code>setup-v1.sh</code> (press <code>q</code> to exit <code>less</code>), then run it (uses Anthropic's official installer from <code>claude.ai</code> and writes instructions to <code>~/BromanReview/CLAUDE.md</code>):</p>
+      <h3 id="claude-only">1. Verify, read &amp; run <code>setup-v1.sh --claude-only</code></h3>
+      <p class="st-note">Installs Claude Code on your Mac and creates <code>~/BromanReview/CLAUDE.md</code>. <strong>No Tailscale, no remote access, and no keys.</strong> You sign in with your own Claude account. Broman never receives your files, <strong>but Claude Code sends the contents of any file it reads to Anthropic's servers</strong> under your Claude account to produce the review (if those files contain customers' personal data you do not want Anthropic to process, remove or anonymize those columns first, and keep AI model training OFF in your Claude settings). <code>~/BromanReview/CLAUDE.md</code> is an instruction file, not a technical lock: run in read-only plan mode (<code>claude --permission-mode plan</code>) so Claude cannot write any file, or run <code>claude</code> normally where Claude asks for your approval in Terminal before creating or changing anything.</p>
+      <p class="st-note"><strong>Recommended (download &rarr; check SHA-256 &rarr; read &rarr; run):</strong> Open <strong>Terminal</strong>, download <code>setup-v1.sh</code> and <code>SHA256SUMS</code>, run <code>shasum -a 256 -c SHA256SUMS</code> (confirm it prints <code>setup-v1.sh: OK</code> and matches the <code>v1</code> SHA-256 above), read <code>setup-v1.sh</code> (press <code>q</code> to exit <code>less</code>), then run it:</p>
       <div class="st-copy-row">
         <pre class="st-code st-pre" id="claudeOnlySafeCmd">curl -fsSLO https://codeami.github.io/broman-os/start/setup-v1.sh
-shasum -a 256 setup-v1.sh
+curl -fsSLO https://codeami.github.io/broman-os/start/SHA256SUMS
+shasum -a 256 -c SHA256SUMS
 less setup-v1.sh
 bash setup-v1.sh --claude-only</pre>
         <button type="button" class="st-btn" data-copy-target="claudeOnlySafeCmd" data-copy-label="Safe Claude-only steps">Copy steps</button>
@@ -76,47 +89,74 @@ bash setup-v1.sh --claude-only</pre>
         </div>
       </div>
 
-      <h3>2. Download your chosen Sheets &amp; Docs into <code>~/BromanReview</code></h3>
+      <div class="st-subbox" id="drive-review">
+        <h4>Optional first step: local Google Drive review in <code>~/BromanReview</code></h4>
+        <ol>
+          <li>Open <strong>drive.google.com</strong> in your browser, select the Sheets and Docs you want reviewed, right-click, and click <strong>Download</strong> (or open a file and click <strong>File &rarr; Download &rarr; Microsoft Excel (.xlsx)</strong> / <strong>Microsoft Word (.docx)</strong>).</li>
+          <li>Move the downloaded <code>.xlsx</code> / <code>.docx</code> files (or unzip the downloaded folder) into <code>~/BromanReview</code>. Remove or anonymize any customer personal data you do not want sent to Anthropic. <em>Do not copy <code>.gsheet</code> or <code>.gdoc</code> files from Google Drive for desktop — those are web shortcuts, not spreadsheet data.</em></li>
+          <li>Open a <strong>new</strong> Terminal window and sign in with your own Claude account:
+            <br><strong>Read-only plan mode (writes no files):</strong> <code>cd ~/BromanReview &amp;&amp; claude --permission-mode plan</code>
+            <br><strong>Or to save <code>REVIEW.md</code> (Claude asks your permission before writing any file):</strong> <code>cd ~/BromanReview &amp;&amp; claude</code>
+            <br>Then ask: <code>Run the review in CLAUDE.md</code>.</li>
+          <li>If you saved <code>~/BromanReview/REVIEW.md</code> (or from Terminal output in plan mode), copy only the short <strong>"What to send Ashish"</strong> summary and paste it on WhatsApp — Broman never receives your raw files.</li>
+        </ol>
+      </div>
+
+      <h3 id="install-package">2. Install the Broman package you receive (no admin rights, no network)</h3>
+      <p class="st-note">We send you your Broman package (<code>.zip</code>) along with its <code>.sha256</code> checksum file. Verify the archive checksum with <code>shasum -a 256 -c</code>, unzip it, verify <code>CHECKSUMS.sha256</code> inside the unzipped folder, and run <code>sh setup.sh</code> inside it. <strong>No admin rights</strong> (never asks for your Mac password) and <strong>no network</strong>.</p>
+      <div class="st-copy-row">
+        <pre class="st-code st-pre" id="packageInstallCmd">shasum -a 256 -c broman-package.zip.sha256
+unzip broman-package.zip -d ~/BromanPackage
+cd ~/BromanPackage
+shasum -a 256 -c CHECKSUMS.sha256
+sh setup.sh</pre>
+        <button type="button" class="st-btn" data-copy-target="packageInstallCmd" data-copy-label="Broman package install steps">Copy steps</button>
+      </div>
       <ol class="st-steps">
-        <li>Open <strong>drive.google.com</strong> in your browser, select the Sheets and Docs you want reviewed, right-click, and click <strong>Download</strong> (or open a file and click <strong>File &rarr; Download &rarr; Microsoft Excel (.xlsx)</strong> / <strong>Microsoft Word (.docx)</strong>).</li>
-        <li>Move the downloaded <code>.xlsx</code> / <code>.docx</code> files (or unzip the downloaded folder) into <code>~/BromanReview</code>. Remove or anonymize any customer personal data you do not want sent to Anthropic. <em>Do not copy <code>.gsheet</code> or <code>.gdoc</code> files from Google Drive for desktop — those are web shortcuts, not spreadsheet data.</em></li>
-        <li>Open a <strong>new</strong> Terminal window and sign in with your own Claude account:
-          <br><strong>Read-only plan mode (writes no files):</strong> <code>cd ~/BromanReview &amp;&amp; claude --permission-mode plan</code>
-          <br><strong>Or to save <code>REVIEW.md</code> (Claude asks your permission before writing any file):</strong> <code>cd ~/BromanReview &amp;&amp; claude</code>
-          <br>Then ask: <code>Run the review in CLAUDE.md</code>.</li>
-        <li>If you saved <code>~/BromanReview/REVIEW.md</code> (or from Terminal output in plan mode), copy only the short <strong>"What to send Ashish"</strong> summary and paste it on WhatsApp — Broman never receives your raw files.</li>
+        <li>Replace <code>broman-package.zip</code> with the exact package filename you received (keep its <code>.sha256</code> file in the same folder, and confirm both <code>shasum -a 256 -c</code> checks print <code>OK</code>).</li>
+        <li>Once <code>sh setup.sh</code> finishes, open <code id="localAppUrl">http://127.0.0.1:4571/</code> in your browser — it runs locally on your Mac only.</li>
       </ol>
+
+      <h3 id="in-app-updates">3. Updates — only through the in-app Updates screen when you click Install</h3>
+      <ul class="st-steps">
+        <li>Open the <strong>Updates</strong> screen inside the app (<code>http://127.0.0.1:4571/</code>).</li>
+        <li>Every update shows its <strong>changelog</strong> and <strong>SHA-256 checksum</strong> first, and installs <strong>only when you click Install</strong>.</li>
+        <li><strong>Roll back</strong> to the previous version is available anytime. No silent background updates and no remote patching.</li>
+      </ul>
+
+      <h3 id="screen-share-help">4. Help — a call where you share your own screen and type</h3>
+      <p class="st-note">Whenever you need onboarding or troubleshooting, we get on a live call where <strong>you share your own screen and type</strong>. <strong>We never connect to your Mac</strong> — no SSH, no Remote Login, no Tailscale share, and no remote sessions.</p>
     </div>
   </section>
 
   <section class="st-sec" aria-labelledby="h-plan">
-    <h2 class="st-h" id="h-plan"><span class="st-step">1</span> Pilot plan summary</h2>
+    <h2 class="st-h" id="h-plan"><span class="st-step">2</span> Pilot plan summary</h2>
 
     <div class="st-grid">
       <div class="p-card core">
         <p class="p-lab">Initial setup (one-time)</p>
-        <p class="st-ok">Includes macOS setup + 1 full week (7 days) of onboarding support</p>
-        <p>Live supervised setup on your MacBook, Bromni chat (restricted crew), your own personal Tailscale connection, and 7 days of onboarding Q&amp;A. Fees and schedule are set in your private pilot agreement.</p>
+        <p class="st-ok">Includes macOS local setup + 1 full week (7 days) of onboarding support</p>
+        <p>Guided setup on a screen-share call (you run the script and install your Broman package yourself — no remote access, no Tailscale needed), Bromni chat (restricted crew), and 7 days of onboarding Q&amp;A. Fees and schedule are set in your private pilot agreement.</p>
       </div>
       <div class="p-card">
-        <p class="p-lab">Ongoing support &amp; patches (from Month 2)</p>
+        <p class="p-lab">Ongoing support &amp; updates (from Month 2)</p>
         <p class="st-ok">Cancel anytime · Zero lock-in · Zero equity</p>
-        <p>Scheduled patches, fixes for the included pilot setup, and agreed support windows. Paid directly via UPI with no automatic debit; fees and schedule are set in your private pilot agreement.</p>
+        <p>In-app package updates (installed only when you click Install), fixes for the included pilot setup, and live screen-share help calls. Paid directly via UPI with no automatic debit; fees and schedule are set in your private pilot agreement.</p>
       </div>
     </div>
 
     <div class="st-callout">
       <strong>Scope &amp; clear boundaries:</strong>
       <ul>
-        <li><strong>Included:</strong> Bromni chat (restricted crew, local-first in <code>~/BromanOS</code>), and your own personal Tailscale account for private phone-to-Mac use and agreed setup/patch windows. Remote access is OFF until you switch it on for an agreed call.</li>
+        <li><strong>Included:</strong> Local-first Broman package + Bromni chat (restricted crew on your Mac at <code>http://127.0.0.1:4571/</code>), in-app updates you approve, and screen-share help calls. <strong>We have no remote access to your Mac</strong> (optional remote help exists only with a separate signed amendment, collapsed at the bottom of this page).</li>
         <li><strong>Not included:</strong> No custom extension package, no unrestricted multi-agent fleet, no LinkedIn or social scraping, no auto-DM bots, and no unofficial WhatsApp automation on your personal phone number.</li>
-        <li><strong>Your AI accounts stay yours:</strong> You connect your own Claude, Gemini, and Tailscale accounts directly during the call. We never resell AI credits or store your passwords.</li>
+        <li><strong>Your AI accounts stay yours:</strong> You connect your own Claude and Gemini accounts directly on your Mac. No Tailscale account is needed. We never resell AI credits or store your passwords.</li>
       </ul>
     </div>
   </section>
 
   <section class="st-sec" aria-labelledby="h-docs">
-    <h2 class="st-h" id="h-docs"><span class="st-step">2</span> Pilot terms, privacy note &amp; refund policy</h2>
+    <h2 class="st-h" id="h-docs"><span class="st-step">3</span> Pilot terms, privacy note &amp; refund policy</h2>
     <p class="st-note">Each document below is a <strong>pilot draft</strong> framed under Indian law (Indian Contract Act, 1872; Information Technology Act, 2000 s.10A; DPDP Act, 2023). All three sections are open below so you can read them in full before agreeing.</p>
 
     <div class="st-docs">
@@ -245,33 +285,6 @@ bash setup-v1.sh --claude-only</pre>
     </div>
   </section>
 
-  <section class="st-sec" aria-labelledby="h-waiver">
-    <h2 class="st-h" id="h-waiver"><span class="st-step">3</span> Remote-access waiver <span class="st-badge">pilot draft</span></h2>
-
-    <div class="st-waiver">
-      <p class="st-note">Plain-English scope for temporary remote setup and support on your MacBook:</p>
-      <ul class="st-waiver-list">
-        <li><strong>Off by default:</strong> Initial setup (<code>setup-v1.sh</code>) installs Tailscale and writes <code>~/BromanOS/remote-off.sh</code>, but does not add any SSH key or enable Remote Login. Remote access stays OFF until you run <code>bash setup-v1.sh --on</code> for an agreed setup or patch call.</li>
-        <li><strong>Access mechanism used &amp; what it exposes:</strong> Remote access uses <strong>macOS Remote Login (OpenSSH <code>sshd</code>)</strong>, restricted by <code>/etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> to <strong>Tailscale IP addresses only</strong> (<code>100.64.0.0/10</code> and <code>fd7a:115c:a1e0::/48</code>), key-only authentication (<code>PasswordAuthentication no</code>, <code>PermitRootLogin no</code>, port/agent/X11 forwarding disabled). <strong>We do not enable Tailscale's "Tailscale SSH" feature</strong> — Tailscale is used solely as the encrypted private network tunnel. While Remote Login is on, our SSH login has <strong>full access as your user account on the Mac</strong> — we can technically read and run everything that Mac user account can access, though never as <code>root</code> and your Mac password is never shared.</li>
-        <li><strong>Agreed folders vs. technical access:</strong> Keeping to your agreed folders during a session is our written commitment, not a technical restriction in SSH. If you want macOS to enforce a folder boundary, use the optional separate Mac user account steps below so our session runs in an account that holds only the agreed folders.</li>
-        <li><strong>Only during agreed windows &amp; session work log:</strong> We connect strictly during scheduled setup or patch windows you approve on WhatsApp or a live call, and you can end the session at any moment. After each call, we write a manual session work log at <code>~/BromanOS/session-log.md</code> on your Mac and send a short summary in WhatsApp (Provider keeps a copy of support notes). Only you and Provider can read it; it lists the date/time, commands run, changes made, and folders or files worked on, and is not an automated OS-level audit of every file opened. Your local copy stays until you delete it; Provider erases support notes within 7 business days of your written request after cancellation.</li>
-        <li><strong>Switch it off offline in one step &amp; verify:</strong> Run <code>bash ~/BromanOS/remote-off.sh</code> in Terminal (no internet needed; or <code>bash setup-v1.sh --off</code>). That removes the <code>broman-pilot</code> SSH key from <code>~/.ssh/authorized_keys</code>, stops and disables macOS Remote Login, and deletes <code>/etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> immediately. To confirm access is off: check <strong>System Settings &rarr; General &rarr; Sharing &rarr; Remote Login</strong> shows <strong>Off</strong>, confirm <code>grep broman-pilot ~/.ssh/authorized_keys</code> prints nothing, and click <strong>Revoke share</strong> for your Mac in your Tailscale admin console (<code>https://login.tailscale.com/admin/machines</code>).</li>
-        <li><strong>What talks to the internet &amp; your accounts:</strong> The setup script writes no API keys, sends no data to Broman servers, and never asks for your AI, Apple ID, email, or banking passwords. Initial setup downloads the signed official Tailscale installer from <code>pkgs.tailscale.com</code>, and signing into Tailscale connects the app to Tailscale's servers under your own account; <code>--claude-only</code> downloads Anthropic's installer from <code>claude.ai</code>, and Claude Code sends the contents of files it reads to Anthropic under your Claude account. <code>--on</code>, <code>--off</code>, and <code>~/BromanOS/remote-off.sh</code> make no network calls.</li>
-      </ul>
-
-      <div class="st-subbox" id="separate-user">
-        <h4>Optional: Narrow access with a separate Mac user account</h4>
-        <p>Because macOS Remote Login exposes everything the active Mac user account can access, you can isolate Broman setup to a dedicated macOS user account that holds only the agreed folders (manual steps — <code>setup-v1.sh</code> does not create Mac users):</p>
-        <ol>
-          <li>Open <strong>System Settings &rarr; Users &amp; Groups &rarr; Add User&hellip;</strong> and create a separate Mac account (for example, <code>BromanPilot</code>). Set it as an <strong>Administrator</strong> while running setup (macOS requires admin rights to install Tailscale and toggle Remote Login) with its own password — <strong>never share that password with us</strong>.</li>
-          <li>Sign into that separate Mac account and place <strong>only the agreed folders</strong> (copies of files for the pilot) inside it. Do not sign into personal iCloud, email, or banking on that account.</li>
-          <li>Run <code>setup-v1.sh</code>, <code>--on</code>, and <code>~/BromanOS/remote-off.sh</code> from that separate account. Because SSH is key-only and we never have any Mac password, our SSH session runs only as that separate user, cannot run <code>sudo</code>, and cannot read your main account's private home folders (Desktop, Documents, Downloads, Mail).</li>
-          <li>You can also switch Remote Login off anytime from your main account in <strong>System Settings &rarr; General &rarr; Sharing &rarr; Remote Login</strong>.</li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
   <section class="st-sec" aria-labelledby="h-agree">
     <h2 class="st-h" id="h-agree"><span class="st-step">4</span> Agree, confirm on WhatsApp &amp; pay via UPI</h2>
 
@@ -283,7 +296,7 @@ bash setup-v1.sh --claude-only</pre>
 
       <label class="st-check" for="agreeCheck">
         <input type="checkbox" id="agreeCheck" name="agreeCheck">
-        <span><strong>I agree</strong> to the Broman pilot terms, privacy note, refund policy, and remote-access waiver above (pilot drafts), and understand that my confirmation on WhatsApp serves as my agreement for this pilot.</span>
+        <span><strong>I agree</strong> to the Broman pilot terms, privacy note, and refund policy above (pilot drafts; no remote access is granted under the default pilot), and understand that my confirmation on WhatsApp serves as my agreement for this pilot.</span>
       </label>
 
       <p class="st-note">Nothing on this page is submitted over the internet or saved to any server.</p>
@@ -315,82 +328,115 @@ bash setup-v1.sh --claude-only</pre>
           <ol class="st-steps">
             <li>Pay to the UPI ID sent to you privately on WhatsApp using your UPI app, and mention your name in the remarks.</li>
             <li>Paste your WhatsApp reply from Step A along with the <strong>UTR number or screenshot</strong>.</li>
-            <li>Once confirmed, we send your invoice and run the short Mac setup step below before our call.</li>
+            <li>Once confirmed, we send your invoice and your Broman package (with its SHA-256 checksum) for the local setup steps above.</li>
           </ol>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="st-sec" aria-labelledby="h-setup">
-    <h2 class="st-h" id="h-setup"><span class="st-step">5</span> Mac Terminal commands (when we ask you to run setup)</h2>
+  <section class="st-sec" id="remote-help-optional" aria-labelledby="h-optional-remote">
+    <details class="st-doc st-optional" id="optional-remote-help">
+      <summary id="h-optional-remote">
+        <span>Optional: remote help (only with a separate signed amendment)</span>
+        <span class="st-badge">optional</span>
+      </summary>
+      <div class="st-doc-body">
+        <p class="st-note"><strong>Not used in the default pilot.</strong> This Tailscale and remote-on/off path applies only if we have both signed a separate written amendment for temporary remote help. Even then, <strong>remote access stays OFF by default</strong> until you run <code>--on</code> for an agreed call, and you can switch it OFF offline in one step anytime.</p>
 
-    <div class="st-panel">
-      <div class="st-script-meta" id="scriptMetaSetup">
-        <div class="st-script-meta-row">
-          <strong>Pinned script:</strong> <code>setup-v1.sh</code> <span class="st-badge">v1</span>
-          <span class="st-note">(immutable once published; changes ship as a new version in <code>CHANGELOG.md</code>)</span>
-        </div>
-        <div class="st-script-meta-row">
-          <strong>SHA-256:</strong> <code class="st-hash" id="scriptSha256">cd477462fcf5547455db5f608fc68dc3a9221f1cc00494f0df7c3f381448de78</code>
-        </div>
-        <div class="st-links">
-          <a href="setup-v1.sh">Read the script (setup-v1.sh)</a>
-          <a href="SHA256SUMS">SHA256SUMS</a>
-          <a href="CHANGELOG.md">CHANGELOG.md</a>
-        </div>
-      </div>
+        <div class="st-panel" id="setup-remote">
+          <div class="st-script-meta" id="scriptMetaSetup">
+            <div class="st-script-meta-row">
+              <strong>Pinned script:</strong> <code>setup-v1.sh</code> <span class="st-badge">v1</span>
+              <span class="st-note">(immutable once published; changes ship as a new version in <code>CHANGELOG.md</code>)</span>
+            </div>
+            <div class="st-script-meta-row">
+              <strong>SHA-256:</strong> <code class="st-hash" id="scriptSha256">cd477462fcf5547455db5f608fc68dc3a9221f1cc00494f0df7c3f381448de78</code>
+            </div>
+            <div class="st-links">
+              <a href="setup-v1.sh">Read the script (setup-v1.sh)</a>
+              <a href="SHA256SUMS">SHA256SUMS</a>
+              <a href="CHANGELOG.md">CHANGELOG.md</a>
+            </div>
+          </div>
 
-      <h3>1. Initial setup (installs Tailscale; remote access stays OFF)</h3>
-      <p class="st-note"><strong>Recommended (download &rarr; check SHA-256 &rarr; read &rarr; run):</strong> Open <strong>Terminal</strong>, download <code>setup-v1.sh</code>, confirm <code>shasum -a 256 setup-v1.sh</code> matches the <code>v1</code> hash above, read the file (press <code>q</code> to exit <code>less</code>), then run it and paste the short "PASTE THIS BACK" block into WhatsApp:</p>
-      <div class="st-copy-row">
-        <pre class="st-code st-pre" id="setupSafeCmd">curl -fsSLO https://codeami.github.io/broman-os/start/setup-v1.sh
-shasum -a 256 setup-v1.sh
+          <h3>1. Initial setup (installs Tailscale; remote access stays OFF)</h3>
+          <p class="st-note"><strong>Recommended (download &rarr; check SHA-256 &rarr; read &rarr; run):</strong> Open <strong>Terminal</strong>, download <code>setup-v1.sh</code> and <code>SHA256SUMS</code>, run <code>shasum -a 256 -c SHA256SUMS</code> (confirm it prints <code>setup-v1.sh: OK</code> and matches the <code>v1</code> hash above), read the file (press <code>q</code> to exit <code>less</code>), then run it and paste the short "PASTE THIS BACK" block into WhatsApp:</p>
+          <div class="st-copy-row">
+            <pre class="st-code st-pre" id="setupSafeCmd">curl -fsSLO https://codeami.github.io/broman-os/start/setup-v1.sh
+curl -fsSLO https://codeami.github.io/broman-os/start/SHA256SUMS
+shasum -a 256 -c SHA256SUMS
 less setup-v1.sh
 bash setup-v1.sh</pre>
-        <button type="button" class="st-btn" data-copy-target="setupSafeCmd" data-copy-label="Safe setup steps">Copy steps</button>
-      </div>
-      <div class="st-conv">
-        <p class="st-conv-label">Convenience one-liner (skips manual hash check; pinned to <code>setup-v1.sh</code>):</p>
-        <div class="st-copy-row">
-          <code class="st-code" id="setupCmd">curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash</code>
-          <button type="button" class="st-btn" data-copy-target="setupCmd" data-copy-label="Setup convenience command">Copy command</button>
+            <button type="button" class="st-btn" data-copy-target="setupSafeCmd" data-copy-label="Safe setup steps">Copy steps</button>
+          </div>
+          <div class="st-conv">
+            <p class="st-conv-label">Convenience one-liner (skips manual hash check; pinned to <code>setup-v1.sh</code>):</p>
+            <div class="st-copy-row">
+              <code class="st-code" id="setupCmd">curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash</code>
+              <button type="button" class="st-btn" data-copy-target="setupCmd" data-copy-label="Setup convenience command">Copy command</button>
+            </div>
+          </div>
+
+          <h3>2. Turn remote access ON (only when we agree a setup or patch call — pinned <code>setup-v1.sh</code>)</h3>
+          <p class="st-note"><strong>Recommended (using your verified local <code>setup-v1.sh</code>):</strong> If you already downloaded, checked, and read <code>setup-v1.sh</code> above, run it locally (otherwise re-download and re-check <code>shasum -a 256 -c SHA256SUMS</code> first):</p>
+          <div class="st-copy-row">
+            <code class="st-code" id="onSafeCmd">bash setup-v1.sh --on</code>
+            <button type="button" class="st-btn" data-copy-target="onSafeCmd" data-copy-label="Pinned switch-on command">Copy switch-on</button>
+          </div>
+          <div class="st-conv">
+            <p class="st-conv-label">Convenience one-liner (pinned to <code>setup-v1.sh</code> — never tracks an unversioned file):</p>
+            <div class="st-copy-row">
+              <code class="st-code" id="onCmd">curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --on</code>
+              <button type="button" class="st-btn" data-copy-target="onCmd" data-copy-label="Convenience switch-on command">Copy convenience</button>
+            </div>
+          </div>
+
+          <h3>3. Switch remote access OFF in one step (local, no internet needed)</h3>
+          <p class="st-note"><strong>Main off command:</strong> Created on your Mac during initial setup; runs completely offline without downloading anything:</p>
+          <div class="st-copy-row">
+            <code class="st-code" id="offCmd">bash ~/BromanOS/remote-off.sh</code>
+            <button type="button" class="st-btn" data-copy-target="offCmd" data-copy-label="Offline switch-off command">Copy switch-off</button>
+          </div>
+          <p class="st-note">If <code>~/BromanOS/remote-off.sh</code> was deleted, you can also run <code>bash setup-v1.sh --off</code> (or <code>curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --off</code>).</p>
+
+          <div class="st-subbox" id="verify-off">
+            <h4>How to verify remote access is really off</h4>
+            <ol>
+              <li><strong>System Settings:</strong> Open <strong>System Settings &rarr; General &rarr; Sharing &rarr; Remote Login</strong> and confirm it shows <strong>Off</strong>.</li>
+              <li><strong>SSH key &amp; config removed:</strong> In Terminal, run <code>grep broman-pilot ~/.ssh/authorized_keys</code> (should print nothing — the <code>broman-pilot</code> key line is gone) and <code>ls /etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> (should report no such file).</li>
+              <li><strong>Tailscale share revoked:</strong> Open <code>https://login.tailscale.com/admin/machines</code> in your own Tailscale admin console and click <strong>Revoke share</strong> for your Mac.</li>
+            </ol>
+          </div>
+
+          <p class="st-note st-panel-foot">Runs as your normal Mac user (never a root shell), asks for your Mac password only when installing the signed official Tailscale package or toggling macOS Remote Login, writes no API keys, and sends no data to Broman servers. Initial setup downloads Tailscale from <code>pkgs.tailscale.com</code> and the Tailscale app connects to Tailscale's servers when you sign in; <code>--on</code>, <code>--off</code>, and <code>~/BromanOS/remote-off.sh</code> make no network calls.</p>
+        </div>
+
+        <div class="st-waiver" aria-labelledby="h-waiver">
+          <h3 class="st-h" id="h-waiver">Remote-access waiver <span class="st-badge">pilot draft</span></h3>
+          <p class="st-note">Plain-English scope for temporary remote setup and support on your MacBook:</p>
+          <ul class="st-waiver-list">
+            <li><strong>Off by default:</strong> Initial setup (<code>setup-v1.sh</code>) installs Tailscale and writes <code>~/BromanOS/remote-off.sh</code>, but does not add any SSH key or enable Remote Login. Remote access stays OFF until you run <code>bash setup-v1.sh --on</code> for an agreed setup or patch call.</li>
+            <li><strong>Access mechanism used &amp; what it exposes:</strong> Remote access uses <strong>macOS Remote Login (OpenSSH <code>sshd</code>)</strong>, restricted by <code>/etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> to <strong>Tailscale IP addresses only</strong> (<code>100.64.0.0/10</code> and <code>fd7a:115c:a1e0::/48</code>), key-only authentication (<code>PasswordAuthentication no</code>, <code>PermitRootLogin no</code>, port/agent/X11 forwarding disabled). <strong>We do not enable Tailscale's "Tailscale SSH" feature</strong> — Tailscale is used solely as the encrypted private network tunnel. While Remote Login is on, our SSH login has <strong>full access as your user account on the Mac</strong> — we can technically read and run everything that Mac user account can access, though never as <code>root</code> and your Mac password is never shared.</li>
+            <li><strong>Agreed folders vs. technical access:</strong> Keeping to your agreed folders during a session is our written commitment, not a technical restriction in SSH. If you want macOS to enforce a folder boundary, use the optional separate Mac user account steps below so our session runs in an account that holds only the agreed folders.</li>
+            <li><strong>Only during agreed windows &amp; session work log:</strong> We connect strictly during scheduled setup or patch windows you approve on WhatsApp or a live call, and you can end the session at any moment. After each call, we write a manual session work log at <code>~/BromanOS/session-log.md</code> on your Mac and send a short summary in WhatsApp (Provider keeps a copy of support notes). Only you and Provider can read it; it lists the date/time, commands run, changes made, and folders or files worked on, and is not an automated OS-level audit of every file opened. Your local copy stays until you delete it; Provider erases support notes within 7 business days of your written request after cancellation.</li>
+            <li><strong>Switch it off offline in one step &amp; verify:</strong> Run <code>bash ~/BromanOS/remote-off.sh</code> in Terminal (no internet needed; or <code>bash setup-v1.sh --off</code>). That removes the <code>broman-pilot</code> SSH key from <code>~/.ssh/authorized_keys</code>, stops and disables macOS Remote Login, and deletes <code>/etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> immediately. To confirm access is off: check <strong>System Settings &rarr; General &rarr; Sharing &rarr; Remote Login</strong> shows <strong>Off</strong>, confirm <code>grep broman-pilot ~/.ssh/authorized_keys</code> prints nothing, and click <strong>Revoke share</strong> for your Mac in your Tailscale admin console (<code>https://login.tailscale.com/admin/machines</code>).</li>
+            <li><strong>What talks to the internet &amp; your accounts:</strong> The setup script writes no API keys, sends no data to Broman servers, and never asks for your AI, Apple ID, email, or banking passwords. Initial setup downloads the signed official Tailscale installer from <code>pkgs.tailscale.com</code>, and signing into Tailscale connects the app to Tailscale's servers under your own account; <code>--claude-only</code> downloads Anthropic's installer from <code>claude.ai</code>, and Claude Code sends the contents of files it reads to Anthropic under your Claude account. <code>--on</code>, <code>--off</code>, and <code>~/BromanOS/remote-off.sh</code> make no network calls.</li>
+          </ul>
+
+          <div class="st-subbox" id="separate-user">
+            <h4>Optional: Narrow access with a separate Mac user account</h4>
+            <p>Because macOS Remote Login exposes everything the active Mac user account can access, you can isolate Broman setup to a dedicated macOS user account that holds only the agreed folders (manual steps — <code>setup-v1.sh</code> does not create Mac users):</p>
+            <ol>
+              <li>Open <strong>System Settings &rarr; Users &amp; Groups &rarr; Add User&hellip;</strong> and create a separate Mac account (for example, <code>BromanPilot</code>). Set it as an <strong>Administrator</strong> while running setup (macOS requires admin rights to install Tailscale and toggle Remote Login) with its own password — <strong>never share that password with us</strong>.</li>
+              <li>Sign into that separate Mac account and place <strong>only the agreed folders</strong> (copies of files for the pilot) inside it. Do not sign into personal iCloud, email, or banking on that account.</li>
+              <li>Run <code>setup-v1.sh</code>, <code>--on</code>, and <code>~/BromanOS/remote-off.sh</code> from that separate account. Because SSH is key-only and we never have any Mac password, our SSH session runs only as that separate user, cannot run <code>sudo</code>, and cannot read your main account's private home folders (Desktop, Documents, Downloads, Mail).</li>
+              <li>You can also switch Remote Login off anytime from your main account in <strong>System Settings &rarr; General &rarr; Sharing &rarr; Remote Login</strong>.</li>
+            </ol>
+          </div>
         </div>
       </div>
-
-      <h3>2. Turn remote access ON (only when we agree a setup or patch call — pinned <code>setup-v1.sh</code>)</h3>
-      <p class="st-note"><strong>Recommended (using your verified local <code>setup-v1.sh</code>):</strong> If you already downloaded, checked, and read <code>setup-v1.sh</code> above, run it locally (otherwise re-download and re-check <code>shasum -a 256 setup-v1.sh</code> first):</p>
-      <div class="st-copy-row">
-        <code class="st-code" id="onSafeCmd">bash setup-v1.sh --on</code>
-        <button type="button" class="st-btn" data-copy-target="onSafeCmd" data-copy-label="Pinned switch-on command">Copy switch-on</button>
-      </div>
-      <div class="st-conv">
-        <p class="st-conv-label">Convenience one-liner (pinned to <code>setup-v1.sh</code> — never tracks an unversioned file):</p>
-        <div class="st-copy-row">
-          <code class="st-code" id="onCmd">curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --on</code>
-          <button type="button" class="st-btn" data-copy-target="onCmd" data-copy-label="Convenience switch-on command">Copy convenience</button>
-        </div>
-      </div>
-
-      <h3>3. Switch remote access OFF in one step (local, no internet needed)</h3>
-      <p class="st-note"><strong>Main off command:</strong> Created on your Mac during initial setup; runs completely offline without downloading anything:</p>
-      <div class="st-copy-row">
-        <code class="st-code" id="offCmd">bash ~/BromanOS/remote-off.sh</code>
-        <button type="button" class="st-btn" data-copy-target="offCmd" data-copy-label="Offline switch-off command">Copy switch-off</button>
-      </div>
-      <p class="st-note">If <code>~/BromanOS/remote-off.sh</code> was deleted, you can also run <code>bash setup-v1.sh --off</code> (or <code>curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --off</code>).</p>
-
-      <div class="st-subbox" id="verify-off">
-        <h4>How to verify remote access is really off</h4>
-        <ol>
-          <li><strong>System Settings:</strong> Open <strong>System Settings &rarr; General &rarr; Sharing &rarr; Remote Login</strong> and confirm it shows <strong>Off</strong>.</li>
-          <li><strong>SSH key &amp; config removed:</strong> In Terminal, run <code>grep broman-pilot ~/.ssh/authorized_keys</code> (should print nothing — the <code>broman-pilot</code> key line is gone) and <code>ls /etc/ssh/sshd_config.d/90-broman-tailscale.conf</code> (should report no such file).</li>
-          <li><strong>Tailscale share revoked:</strong> Open <code>https://login.tailscale.com/admin/machines</code> in your own Tailscale admin console and click <strong>Revoke share</strong> for your Mac.</li>
-        </ol>
-      </div>
-
-      <p class="st-note st-panel-foot">Runs as your normal Mac user (never a root shell), asks for your Mac password only when installing the signed official Tailscale package or toggling macOS Remote Login, writes no API keys, and sends no data to Broman servers. Initial setup downloads Tailscale from <code>pkgs.tailscale.com</code> and the Tailscale app connects to Tailscale's servers when you sign in; <code>--on</code>, <code>--off</code>, and <code>~/BromanOS/remote-off.sh</code> make no network calls.</p>
-    </div>
+    </details>
   </section>
 
 </main>

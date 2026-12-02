@@ -103,7 +103,12 @@ test('no private addresses or home paths in published files', () => {
       const p = join(dir, e.name);
       if (e.isDirectory()) walk(p);
       else if (text.has(extname(e.name))) {
-        readFileSync(p, 'utf8').split('\n').forEach((l, i) => bad.test(l) && hits.push(`${relative(root, p).split(sep).join('/')}:${i + 1}`));
+        const rel = relative(root, p).split(sep).join('/');
+        readFileSync(p, 'utf8').split('\n').forEach((l, i) => {
+          // The unlisted start page documents the local Broman app URL users open on their own Mac.
+          const line = rel === 'broman-os/start/index.html' ? l.replace(/http:\/\/127\.0\.0\.1:4571\//g, '') : l;
+          if (bad.test(line)) hits.push(`${rel}:${i + 1}`);
+        });
       }
     }
   })(root);
@@ -1210,7 +1215,7 @@ test('flows: surviving flows carry data-flow tags in the page and removed demos 
   await cap.getByRole('button', { name: 'Done' }).click();
 });
 
-test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
+test('broman-os/start: unlisted noindex pilot setup (no-remote default), collapsed optional remote help, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
   const entry = share.find((r) => r.path === 'broman-os/start/index.html');
   expect(entry?.level, 'link-only in share.json').toBe('link-only');
 
@@ -1234,19 +1239,28 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
 
   await page.goto('/broman-os/start/index.html', { waitUntil: 'load' });
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  const pageText = await page.locator('body').innerText();
-  expect(pageText, 'no root-shell command on the page').not.toMatch(/sudo\s+(-i|-s|su|bash|sh)\b/);
-  expect(pageText, 'no Rs or $ amounts').not.toMatch(/\bRs\.?\s?\d|₹|\$\s?\d/);
-  expect(pageText, 'no client-specific wording').not.toMatch(/protein/i);
-  expect(pageText, 'no inaccurate "never uploads" claim').not.toMatch(/never\s+(edits,\s*moves,\s*or\s*)?uploads/i);
-  expect(pageText, 'no inaccurate "sends nothing off your Mac" claim').not.toMatch(/sends nothing off your Mac/i);
-  expect(pageText, 'no misleading "Tailscale SSH rule" phrasing').not.toMatch(/Tailscale SSH rule/i);
-  expect(pageText, 'no hard-deny/block promises').not.toMatch(/hard-?(deny|block)/i);
 
-  const waiverText = await page.locator('.st-waiver').innerText();
+  function assertPageSafety(text, scope) {
+    expect(text, `${scope}: no root-shell command`).not.toMatch(/sudo\s+(-i|-s|su|bash|sh)\b/);
+    expect(text, `${scope}: no Rs or $ amounts`).not.toMatch(/\bRs\.?\s?\d|₹|\$\s?\d/);
+    expect(text, `${scope}: no client-specific wording`).not.toMatch(/protein/i);
+    expect(text, `${scope}: no inaccurate "never uploads" claim`).not.toMatch(/never\s+(edits,\s*moves,\s*or\s*)?uploads/i);
+    expect(text, `${scope}: no inaccurate "sends nothing off your Mac" claim`).not.toMatch(/sends nothing off your Mac/i);
+    expect(text, `${scope}: no misleading "Tailscale SSH rule" phrasing`).not.toMatch(/Tailscale SSH rule/i);
+    expect(text, `${scope}: no hard-deny/block promises`).not.toMatch(/hard-?(deny|block)/i);
+  }
+
+  assertPageSafety(await page.locator('body').innerText(), 'default collapsed view');
   const privacyText = await page.locator('#doc-privacy').innerText();
-  expect(waiverText, 'waiver makes no read-only SSH promise').not.toMatch(/read-only/i);
   expect(privacyText, 'privacy note makes no read-only SSH promise').not.toMatch(/read-only/i);
+
+  // Top plain-language promises match the no-remote default
+  await expect(page.locator('.p-head')).toContainText('We have no access to your Mac');
+  await expect(page.locator('.p-head')).toContainText('No Tailscale needed');
+  await expect(page.locator('#promises')).toContainText('We have no access to your Mac');
+  await expect(page.locator('#promises')).toContainText('No Tailscale needed');
+  await expect(page.locator('#promises')).toContainText('Updates only when you click Install');
+  await expect(page.locator('#promises')).toContainText('share your own screen and type');
 
   // Versioned script, SHA256SUMS, and CHANGELOG.md match the published file and page display
   const startDir = join(root, 'broman-os/start');
@@ -1261,61 +1275,62 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
   await expect(page.locator('a[href="SHA256SUMS"]')).toHaveCount(2);
   await expect(page.locator('a[href="CHANGELOG.md"]')).toHaveCount(2);
 
-  // Claude-only section: honest Anthropic & plan-mode disclosures, safe download-verify-read-run before convenience curl
-  await expect(page.locator('#claude-only')).toContainText('No Tailscale, no remote access, and no keys');
-  await expect(page.locator('#claude-only')).toContainText("sends the contents of any file it reads to Anthropic's servers");
-  await expect(page.locator('#claude-only')).toContainText("customers' personal data");
-  await expect(page.locator('#claude-only')).toContainText('instruction file, not a technical lock');
-  await expect(page.locator('#claude-only')).toContainText('--permission-mode plan');
-  await expect(page.locator('#claudeOnlySafeCmd')).toContainText('shasum -a 256 setup-v1.sh');
+  // First, default install section: "No remote access (recommended)"
+  const noRemote = page.locator('#no-remote');
+  await expect(noRemote).toBeVisible();
+  await expect(page.locator('#h-no-remote')).toContainText('No remote access (recommended)');
+  // (1) Verify, read & run setup-v1.sh --claude-only (download -> shasum -a 256 -c -> read -> run)
+  await expect(noRemote).toContainText('No Tailscale, no remote access, and no keys');
+  await expect(noRemote).toContainText("sends the contents of any file it reads to Anthropic's servers");
+  await expect(noRemote).toContainText("customers' personal data");
+  await expect(noRemote).toContainText('instruction file, not a technical lock');
+  await expect(noRemote).toContainText('--permission-mode plan');
+  await expect(page.locator('#claudeOnlySafeCmd')).toContainText('shasum -a 256 -c SHA256SUMS');
+  await expect(page.locator('#claudeOnlySafeCmd')).toContainText('less setup-v1.sh');
   await expect(page.locator('#claudeOnlySafeCmd')).toContainText('bash setup-v1.sh --claude-only');
   await expect(page.locator('#claudeOnlyCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --claude-only');
   const claudeSafeBox = await page.locator('#claudeOnlySafeCmd').boundingBox();
   const claudeConvBox = await page.locator('#claudeOnlyCmd').boundingBox();
   expect(claudeSafeBox.y, 'safe Claude-only steps appear above convenience curl').toBeLessThan(claudeConvBox.y);
-  await expect(page.locator('#claude-only')).toContainText('drive.google.com');
-  await expect(page.locator('#claude-only')).toContainText('.gsheet');
-  await expect(page.locator('#claude-only')).toContainText('~/BromanReview');
-  await expect(page.locator('#claude-only')).toContainText('REVIEW.md');
-  await expect(page.locator('#claude-only')).toContainText('What to send Ashish');
+  await expect(noRemote).toContainText('drive.google.com');
+  await expect(noRemote).toContainText('.gsheet');
+  await expect(noRemote).toContainText('~/BromanReview');
+  await expect(noRemote).toContainText('REVIEW.md');
+  await expect(noRemote).toContainText('What to send Ashish');
 
-  // Mechanism, separate Mac user option, work log details, and honest network disclosures
-  await expect(page.locator('.st-waiver')).toContainText('macOS Remote Login');
-  await expect(page.locator('.st-waiver')).toContainText('We do not enable Tailscale\'s "Tailscale SSH" feature');
-  await expect(page.locator('.st-waiver')).toContainText('full access as your user account');
-  await expect(page.locator('.st-waiver')).toContainText('--on');
-  await expect(page.locator('#separate-user')).toContainText('separate Mac user account');
-  await expect(page.locator('.st-waiver')).toContainText('~/BromanOS/session-log.md');
-  await expect(page.locator('.st-waiver')).toContainText('Only you and Provider can read it');
-  await expect(page.locator('.st-waiver')).toContainText('not an automated OS-level audit of every file opened');
-  await expect(page.locator('.st-waiver')).toContainText('7 business days');
-  await expect(page.locator('.st-waiver')).toContainText("Tailscale's servers");
+  // (2) Install the Broman package (unzip, checksum, sh setup.sh, no admin rights, no network, local URL)
+  await expect(page.locator('#packageInstallCmd')).toContainText('shasum -a 256 -c');
+  await expect(page.locator('#packageInstallCmd')).toContainText('unzip');
+  await expect(page.locator('#packageInstallCmd')).toContainText('shasum -a 256 -c CHECKSUMS.sha256');
+  await expect(page.locator('#packageInstallCmd')).toContainText('sh setup.sh');
+  await expect(noRemote).toContainText('No admin rights');
+  await expect(noRemote).toContainText('no network');
+  await expect(page.locator('#localAppUrl')).toHaveText('http://127.0.0.1:4571/');
 
-  // Setup commands: safe pattern before convenience curl, pinned --on, offline remote-off.sh primary + verification steps
-  await expect(page.locator('#setupSafeCmd')).toContainText('shasum -a 256 setup-v1.sh');
-  await expect(page.locator('#setupSafeCmd')).toContainText('bash setup-v1.sh');
-  await expect(page.locator('#setupCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash');
-  const setupSafeBox = await page.locator('#setupSafeCmd').boundingBox();
-  const setupConvBox = await page.locator('#setupCmd').boundingBox();
-  expect(setupSafeBox.y, 'safe setup steps appear above convenience curl').toBeLessThan(setupConvBox.y);
-  await expect(page.locator('#onSafeCmd')).toHaveText('bash setup-v1.sh --on');
-  await expect(page.locator('#onCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --on');
-  const onSafeBox = await page.locator('#onSafeCmd').boundingBox();
-  const onConvBox = await page.locator('#onCmd').boundingBox();
-  expect(onSafeBox.y, 'safe --on appears above convenience curl').toBeLessThan(onConvBox.y);
-  await expect(page.locator('#offCmd')).toHaveText('bash ~/BromanOS/remote-off.sh');
-  await expect(page.locator('#verify-off')).toContainText('System Settings');
-  await expect(page.locator('#verify-off')).toContainText('Remote Login');
-  await expect(page.locator('#verify-off')).toContainText('~/.ssh/authorized_keys');
-  await expect(page.locator('#verify-off')).toContainText('Revoke share');
+  // (3) In-app Updates screen & (4) Screen-share help
+  await expect(noRemote).toContainText('Updates');
+  await expect(noRemote).toContainText('only when you click Install');
+  await expect(noRemote).toContainText('changelog');
+  await expect(noRemote).toContainText('SHA-256 checksum');
+  await expect(noRemote).toContainText('Roll back');
+  await expect(noRemote).toContainText('share your own screen and type');
+  await expect(noRemote).toContainText('We never connect to your Mac');
 
-  // Terms, privacy note, refund policy, and remote-access waiver are all present, marked pilot draft,
-  // and refund policy is expanded and visible before the "I agree" checkbox
+  // Optional remote-help section is collapsed by default and appears below the default no-remote section
+  const optDetails = page.locator('#optional-remote-help');
+  await expect(optDetails).not.toHaveAttribute('open', '');
+  await expect(optDetails.locator('> summary')).toContainText('Optional: remote help (only with a separate signed amendment)');
+  await expect(page.locator('#setupSafeCmd')).toBeHidden();
+  await expect(page.locator('.st-waiver')).toBeHidden();
+  const noRemoteBox = await noRemote.boundingBox();
+  const optBox = await optDetails.boundingBox();
+  expect(noRemoteBox.y + noRemoteBox.height, 'default no-remote section appears above optional remote help').toBeLessThan(optBox.y);
+
+  // Terms, privacy note, and refund policy are expanded and visible before the "I agree" checkbox
   for (const id of ['#doc-terms', '#doc-privacy', '#doc-refund']) {
     await expect(page.locator(`${id} > summary .st-badge`)).toHaveText('pilot draft');
     await expect(page.locator(`${id} .st-doc-body`)).toBeVisible();
   }
-  // Pilot-draft lawyer-review-pending clauses: data processing, DPDP rights + grievance contact, termination, data co-op
   await expect(page.locator('#doc-privacy .st-doc-body .st-badge')).toHaveText([
     'pilot draft - lawyer review pending',
     'pilot draft - lawyer review pending',
@@ -1340,8 +1355,51 @@ test('broman-os/start: unlisted noindex pilot signup, waiver, local-only agree f
   const refundBox = await page.locator('#doc-refund .st-doc-body').boundingBox();
   const agreeBox = await page.locator('#agreeCheck').boundingBox();
   expect(refundBox.y + refundBox.height, 'refund policy is visible above the I agree box').toBeLessThan(agreeBox.y);
+
+  // Expanding optional remote help reveals the existing Tailscale / remote-on-off path and waiver intact
+  await optDetails.locator('> summary').click();
+  await expect(optDetails).toHaveAttribute('open', '');
+  await expect(page.locator('#setupSafeCmd')).toBeVisible();
+  await expect(page.locator('.st-waiver')).toBeVisible();
+  assertPageSafety(await page.locator('body').innerText(), 'expanded optional remote help');
+  const waiverText = await page.locator('.st-waiver').innerText();
+  expect(waiverText, 'waiver makes no read-only SSH promise').not.toMatch(/read-only/i);
+
+  // Tailscale / remote-on-off commands, Remote access OFF wording, and waiver details preserved
+  await expect(optDetails).toContainText('remote access stays OFF');
+  await expect(page.locator('#setupSafeCmd')).toContainText('shasum -a 256 -c SHA256SUMS');
+  await expect(page.locator('#setupSafeCmd')).toContainText('bash setup-v1.sh');
+  await expect(page.locator('#setupCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash');
+  const setupSafeBox = await page.locator('#setupSafeCmd').boundingBox();
+  const setupConvBox = await page.locator('#setupCmd').boundingBox();
+  expect(setupSafeBox.y, 'safe setup steps appear above convenience curl').toBeLessThan(setupConvBox.y);
+  await expect(page.locator('#onSafeCmd')).toHaveText('bash setup-v1.sh --on');
+  await expect(page.locator('#onCmd')).toHaveText('curl -fsSL https://codeami.github.io/broman-os/start/setup-v1.sh | bash -s -- --on');
+  const onSafeBox = await page.locator('#onSafeCmd').boundingBox();
+  const onConvBox = await page.locator('#onCmd').boundingBox();
+  expect(onSafeBox.y, 'safe --on appears above convenience curl').toBeLessThan(onConvBox.y);
+  await expect(page.locator('#offCmd')).toHaveText('bash ~/BromanOS/remote-off.sh');
+  await expect(page.locator('#verify-off')).toContainText('System Settings');
+  await expect(page.locator('#verify-off')).toContainText('Remote Login');
+  await expect(page.locator('#verify-off')).toContainText('~/.ssh/authorized_keys');
+  await expect(page.locator('#verify-off')).toContainText('Revoke share');
+
   await expect(page.locator('#h-waiver .st-badge')).toHaveText('pilot draft');
   await expect(page.locator('.st-waiver')).toContainText('--off');
+  await expect(page.locator('.st-waiver')).toContainText('macOS Remote Login');
+  await expect(page.locator('.st-waiver')).toContainText('We do not enable Tailscale\'s "Tailscale SSH" feature');
+  await expect(page.locator('.st-waiver')).toContainText('full access as your user account');
+  await expect(page.locator('.st-waiver')).toContainText('--on');
+  await expect(page.locator('#separate-user')).toContainText('separate Mac user account');
+  await expect(page.locator('.st-waiver')).toContainText('~/BromanOS/session-log.md');
+  await expect(page.locator('.st-waiver')).toContainText('Only you and Provider can read it');
+  await expect(page.locator('.st-waiver')).toContainText('not an automated OS-level audit of every file opened');
+  await expect(page.locator('.st-waiver')).toContainText('7 business days');
+  await expect(page.locator('.st-waiver')).toContainText("Tailscale's servers");
+
+  // Re-collapse optional remote help and verify no sideways scroll
+  await optDetails.locator('> summary').click();
+  await expect(optDetails).not.toHaveAttribute('open', '');
 
   // Interactive "I agree" reveals WhatsApp reply + private WhatsApp UPI instructions and posts nowhere
   const after = page.locator('#afterAgree');
