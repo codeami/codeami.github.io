@@ -1,38 +1,48 @@
 #!/usr/bin/env bash
 # Broman OS Founder Pilot setup script (macOS).
+# Version: v1 (immutable copy: setup-v1.sh; checksums: SHA256SUMS; history: CHANGELOG.md)
+#
+# Recommended safe pattern (download -> check SHA-256 -> read -> run):
+#   curl -fsSLO https://codeami.github.io/broman-os/start/setup-v1.sh
+#   shasum -a 256 setup-v1.sh        # compare against SHA256SUMS on the start page
+#   less setup-v1.sh                 # read before running (press q to quit)
 #
 # Claude Code only (local review kit: installs Claude Code + writes ~/BromanReview/CLAUDE.md;
 # no Tailscale, no remote access, no keys):
-#   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --claude-only
+#   bash setup-v1.sh --claude-only
 #
 # Initial setup (installs Tailscale; remote access stays OFF):
-#   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash
+#   bash setup-v1.sh
 #
-# Turn remote access ON, only for an agreed setup or patch call:
-#   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --on
+# Turn remote access ON, only for an agreed setup or patch call (pinned v1):
+#   bash setup-v1.sh --on
 #
-# Switch remote access OFF in one step:
-#   curl -fsSL https://codeami.github.io/broman-os/start/setup.sh | bash -s -- --off
-#   (or offline: bash ~/BromanOS/remote-off.sh)
+# Switch remote access OFF in one step (primary, offline, no internet needed):
+#   bash ~/BromanOS/remote-off.sh
+#   (or with this script: bash setup-v1.sh --off)
 #
 # Install Bromni chat from a local zip delivered during the setup call (SHA-256 verified):
-#   bash setup.sh --bundle-path /path/to/bromni-chat.zip --bundle-sha256 <64-hex-sha256>
+#   bash setup-v1.sh --bundle-path /path/to/bromni-chat.zip --bundle-sha256 <64-hex-sha256>
 #
 # Preview without changing anything:
-#   bash setup.sh --claude-only --dry-run
-#   bash setup.sh --dry-run
-#   bash setup.sh --on --dry-run
-#   bash setup.sh --off --dry-run
+#   bash setup-v1.sh --claude-only --dry-run
+#   bash setup-v1.sh --dry-run
+#   bash setup-v1.sh --on --dry-run
+#   bash setup-v1.sh --off --dry-run
 #
 # Hard rules:
 # - Never runs as root and never opens a root login shell.
 # - Prompts for your Mac password only for the single system step that needs it,
 #   explaining why first.
-# - Writes no API keys and sends nothing off your Mac.
+# - Writes no API keys and sends no data to Broman servers.
+# - Network calls are only to official installers when installing Tailscale
+#   (pkgs.tailscale.com) or Claude Code (claude.ai). --on, --off, and
+#   ~/BromanOS/remote-off.sh make zero network calls.
 # - Safe to re-run (idempotent).
 
 set -euo pipefail
 
+VERSION="v1"
 BROMAN_SETUP_TMP_DIR=""
 
 main() {
@@ -66,24 +76,28 @@ main() {
   usage() {
     cat <<'EOF'
 Usage:
-  setup.sh --claude-only [--dry-run]
-  setup.sh [--dry-run] [--bundle-path <local.zip> [--bundle-sha256 <hex>]]
-  setup.sh --on [--dry-run]
-  setup.sh --off [--dry-run]
-  setup.sh --help
+  setup-v1.sh --claude-only [--dry-run]
+  setup-v1.sh [--dry-run] [--bundle-path <local.zip> [--bundle-sha256 <hex>]]
+  setup-v1.sh --on [--dry-run]
+  setup-v1.sh --off [--dry-run]
+  setup-v1.sh --version
+  setup-v1.sh --help
 
 Options:
   --claude-only             Install Claude Code only (Anthropic official installer), create
                             ~/BromanReview, and write ~/BromanReview/CLAUDE.md. No Tailscale,
                             no remote access, no keys.
   --on                      Turn on remote access for an agreed setup or patch call (adds the
-                            pilot key and enables Tailscale-only Remote Login). Off by default.
+                            pilot key and enables macOS Remote Login restricted to Tailscale
+                            IP ranges, key-only; does not use Tailscale SSH). Off by default.
   --off                     Turn off remote access in one step (stops macOS Remote Login
-                            and removes the Tailscale-only SSH rule).
+                            and removes /etc/ssh/sshd_config.d/90-broman-tailscale.conf).
+                            Offline alternative: bash ~/BromanOS/remote-off.sh
   --bundle-path <zip>       Install Bromni chat only from a local zip after SHA-256 check.
   --bundle-sha256 <hex>     Expected 64-char SHA-256 hex digest for --bundle-path
                             (if omitted, reads <zip>.sha256 next to the zip).
   --dry-run                 Print what each step would do without changing this Mac.
+  --version, -V             Print script version and exit.
   --help, -h                Show this help text.
 EOF
   }
@@ -118,6 +132,10 @@ EOF
         [ "$#" -ge 2 ] || stop "--bundle-sha256 requires a 64-character hex digest."
         BUNDLE_SHA256="$2"
         shift 2
+        ;;
+      --version|-V)
+        say "broman-setup $VERSION"
+        exit 0
         ;;
       --help|-h)
         usage
@@ -189,7 +207,7 @@ EOF
 
   expected_sshd_dropin() {
     cat <<EOF
-# Managed by Broman pilot setup.sh -- remove with: setup.sh --off
+# Managed by Broman pilot setup-${VERSION}.sh -- remove with: bash ~/BromanOS/remote-off.sh
 PermitRootLogin no
 AllowUsers ${CURRENT_USER}@100.64.0.0/10 ${CURRENT_USER}@fd7a:115c:a1e0::/48
 Match Address 100.64.0.0/10,fd7a:115c:a1e0::/48
@@ -262,7 +280,7 @@ EOF
       return 0
     fi
     if [ "$OS_NAME" = "Darwin" ] && [ -f "$SSH_DROPIN" ] && is_sshd_active; then
-      printf 'on (Tailscale-only SSH)\n'
+      printf 'on (macOS Remote Login, Tailscale IPs only)\n'
     elif [ "$OS_NAME" = "Darwin" ] && is_sshd_active; then
       printf 'on (Remote Login)\n'
     else
@@ -353,6 +371,7 @@ print(f"{state}|{host}")
 
     say ""
     say "===== PASTE THIS BACK ====="
+    say "script_version: $VERSION"
     say "macos_version: $mac_ver"
     say "chip: $chip_label"
     say "free_disk: $free_disk"
@@ -395,7 +414,7 @@ elif ! launchctl print-disabled system 2>/dev/null | grep -Eq '"com\.openssh\.ss
   NEEDS_SUDO=1
 fi
 if [ "$NEEDS_SUDO" -eq 1 ]; then
-  printf 'Switching off macOS Remote Login (SSH) and removing the Tailscale SSH rule...\n'
+  printf 'Switching off macOS Remote Login (SSH) and removing %s...\n' "$SSH_DROPIN"
   printf 'Your Mac password is needed once to stop Remote Login.\n'
   if (: </dev/tty) 2>/dev/null; then
     sudo -v </dev/tty
@@ -407,7 +426,10 @@ if [ "$NEEDS_SUDO" -eq 1 ]; then
   sudo /bin/rm -f "$SSH_DROPIN" </dev/null
 fi
 printf 'Remote access is now OFF on this Mac.\n'
-printf 'Also click "Revoke share" for this Mac in Tailscale: https://login.tailscale.com/admin/machines\n'
+printf 'How to verify:\n'
+printf '  1. System Settings -> General -> Sharing -> Remote Login shows Off.\n'
+printf '  2. Run: grep broman-pilot ~/.ssh/authorized_keys  (prints nothing).\n'
+printf '  3. Click "Revoke share" for this Mac in Tailscale: https://login.tailscale.com/admin/machines\n'
 EOF
     chmod 700 "$helper"
     say "  Saved offline switch-off script: $helper"
@@ -417,7 +439,7 @@ EOF
     say "Broman Pilot — Switch Remote Access OFF"
     [ "$DRY_RUN" -eq 0 ] || say "(DRY-RUN MODE: no changes will be made)"
 
-    step "1/2" "Remove pilot SSH key, stop macOS Remote Login (SSH), and remove the Tailscale-only SSH rule"
+    step "1/2" "Remove pilot SSH key, stop macOS Remote Login (SSH), and remove $SSH_DROPIN"
     remove_pilot_ssh_key
     local needs_off=0
     if [ "$DRY_RUN" -eq 1 ]; then
@@ -449,9 +471,9 @@ EOF
     say "Broman Pilot — Switch Remote Access ON (agreed setup or patch call only)"
     [ "$DRY_RUN" -eq 0 ] || say "(DRY-RUN MODE: no changes will be made)"
 
-    step "1/1" "Add the pilot SSH key and enable Remote Login restricted strictly to Tailscale"
+    step "1/1" "Add the pilot SSH key and enable macOS Remote Login restricted to Tailscale IP ranges (key-only)"
     enable_tailscale_ssh
-    say "  Switch it OFF when the call ends: bash $BROMAN_HOME/remote-off.sh (or setup.sh --off)"
+    say "  Switch it OFF when the call ends (no internet needed): bash $BROMAN_HOME/remote-off.sh"
     print_paste_back
   }
 
@@ -484,7 +506,7 @@ EOF
     fi
     say "  Signature verified: Developer ID Installer: Tailscale Inc."
 
-    ensure_sudo_once "install the signed official Tailscale package into /Applications and configure Tailscale-only Remote Login"
+    ensure_sudo_once "install the signed official Tailscale package into /Applications"
     say "  Installing Tailscale into /Applications..."
     sudo /usr/sbin/installer -pkg "$pkg_file" -target / </dev/null
     say "  Tailscale installed."
@@ -498,7 +520,7 @@ EOF
     add_pilot_ssh_key
 
     if [ "$DRY_RUN" -eq 1 ]; then
-      say "  [dry-run] Would write $SSH_DROPIN with key-only Tailscale SSH rules:"
+      say "  [dry-run] Would write $SSH_DROPIN to restrict macOS Remote Login to Tailscale IP ranges (key-only):"
       while IFS= read -r line; do
         say "    $line"
       done <<< "$desired"
@@ -513,14 +535,14 @@ EOF
     fi
 
     if [ "$config_matches" -eq 1 ] && is_sshd_active; then
-      say "  Tailscale-only Remote Login is already configured and running (nothing to change)."
+      say "  macOS Remote Login (restricted to Tailscale IP ranges, key-only) is already configured and running (nothing to change)."
       return 0
     fi
 
-    ensure_sudo_once "configure Tailscale-only Remote Login ($SSH_DROPIN) and enable macOS Remote Login"
+    ensure_sudo_once "configure macOS Remote Login ($SSH_DROPIN, Tailscale IP ranges only, key-only) and enable it"
 
     if [ "$config_matches" -eq 0 ]; then
-      say "  Writing Tailscale-only SSH rule at $SSH_DROPIN (user: $CURRENT_USER, Tailscale CGNAT/ULA only, root login disabled)..."
+      say "  Writing OpenSSH restriction file at $SSH_DROPIN (user: $CURRENT_USER, Tailscale CGNAT/ULA IPs only, key-only, root login disabled)..."
       local stage_conf
       stage_conf="$(mktemp "${TMPDIR:-/tmp}/broman-sshd.XXXXXX")"
       printf '%s\n' "$desired" > "$stage_conf"
@@ -535,12 +557,12 @@ EOF
       say "  sshd configuration check passed."
     fi
 
-    say "  Enabling macOS Remote Login (SSH) restricted to Tailscale..."
+    say "  Enabling macOS Remote Login (OpenSSH) restricted to Tailscale IP ranges..."
     sudo /bin/launchctl enable system/com.openssh.sshd </dev/null
     if ! launchctl print system/com.openssh.sshd >/dev/null 2>&1; then
       sudo /bin/launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist </dev/null
     fi
-    say "  Tailscale-only Remote Login is ON."
+    say "  macOS Remote Login (Tailscale IP ranges only, key-only) is ON."
   }
 
   install_bromni_bundle() {
@@ -720,9 +742,11 @@ You are running locally on the owner's Mac inside `~/BromanReview`. Your job is 
 ## Hard Safety Rules (Non-Negotiable)
 
 1. **Strictly read-only on all user files:** NEVER edit, overwrite, rename, move, delete, or upload any spreadsheet, document, CSV, PDF, or other file in `~/BromanReview` or anywhere else on this Mac.
-2. **Local only:** Do NOT connect to Google Drive, Gmail, or any external account, and do NOT send or upload any file contents over the network.
+2. **No external accounts or uploads:** Do NOT connect to Google Drive, Gmail, or any external account, and do NOT run commands that send or upload files to third-party services.
 3. **Only allowed write:** Create or update ONE file only — `REVIEW.md` inside `~/BromanReview`. Run any Python inspection inline (for example `python3 -c '...'`) and do not leave helper scripts or temp files behind.
 4. **Ignore non-input files:** Skip `CLAUDE.md`, `REVIEW.md`, `.DS_Store`, and temporary Office lock files (`~$*`).
+
+> **What this file can and cannot enforce:** (a) When Claude Code reads files in `~/BromanReview`, Anthropic's Claude Code client sends the contents of those files to Anthropic's servers under your Claude account to produce the review. If a file holds customers' personal data you do not want Anthropic to process, remove or anonymize those columns before placing it here. (b) `CLAUDE.md` is an instruction file, not a technical lock — Claude Code asks for your approval in Terminal before writing or editing files, or you can run `claude --permission-mode plan` for a read-only run that cannot write any files.
 
 ## Google Drive Files & `.gsheet` / `.gdoc` Link Handling
 
@@ -805,6 +829,7 @@ EOF
 
     say ""
     say "===== PASTE THIS BACK ====="
+    say "script_version: $VERSION"
     say "mode: claude-only"
     say "macos_version: $mac_ver"
     say "chip: $chip_label"
@@ -825,14 +850,17 @@ EOF
     step "2/3" "Create review folder ($REVIEW_DIR) and write read-only CLAUDE.md"
     write_review_claude_md
 
-    step "3/3" "Next steps (local only — sign in with your own Claude account)"
+    step "3/3" "Next steps (sign in with your own Claude account)"
     say "  1. Open https://drive.google.com, select your Sheets/Docs -> Right-click -> Download"
     say "     (or open a file -> File -> Download -> .xlsx / .docx)."
     say "     Do not copy .gsheet/.gdoc files from Drive for desktop — those are web shortcuts."
     say "  2. Move the downloaded .xlsx / .docx files (or unzipped folder) into: $REVIEW_DIR"
-    say "  3. Open a new Terminal window, run: cd \"$REVIEW_DIR\" && claude"
+    say "     Note: Claude Code sends the contents of files it reads to Anthropic under your account."
+    say "  3. Open a new Terminal window:"
+    say "     - Read-only run (cannot write any files): cd \"$REVIEW_DIR\" && claude --permission-mode plan"
+    say "     - Or to save REVIEW.md (Claude asks before writing): cd \"$REVIEW_DIR\" && claude"
     say "     Sign in with your own Claude account, then ask: Run the review in CLAUDE.md"
-    say "  4. Open $REVIEW_DIR/REVIEW.md and paste only the 'What to send Ashish' block on WhatsApp."
+    say "  4. Paste only the short 'What to send Ashish' block on WhatsApp."
     print_claude_only_paste_back
   }
 
@@ -861,7 +889,7 @@ EOF
   install_tailscale
 
   step "3/5" "Remote access stays OFF (no SSH key added, Remote Login not enabled)"
-  say "  Run setup.sh --on only when we agree a setup or patch call."
+  say "  Run bash setup-${VERSION}.sh --on only when we agree a setup or patch call."
 
   step "4/5" "Check Bromni chat (installed from verified local bundle during setup call)"
   install_bromni_bundle
@@ -878,8 +906,8 @@ EOF
     if [ "${ts_after%%|*}" != "Running" ]; then
       say "  Next click: open the Tailscale icon in your Mac menu bar and sign into your own personal Tailscale account."
     fi
-    say "  When ready for our call: open https://login.tailscale.com/admin/machines and share this one Mac with us, then run setup.sh --on."
-    say "  To switch remote access OFF anytime in one step: bash $BROMAN_HOME/remote-off.sh"
+    say "  When ready for our call: open https://login.tailscale.com/admin/machines and share this one Mac with us, then run bash setup-${VERSION}.sh --on."
+    say "  To switch remote access OFF anytime offline (no internet needed): bash $BROMAN_HOME/remote-off.sh"
   fi
 
   print_paste_back
