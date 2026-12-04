@@ -275,7 +275,9 @@ Agent Contract before anything is handed back.
 2. **Overlays float over the map, never resize it.** The map keeps the whole
    viewport and centres on it. The page card, the controls panel and the lists
    lay over it. Each can be closed (a ✕ button, and Esc), and on a phone the
-   panel is a sheet over the lower map.
+   panel is a sheet over the lower map. Right-hand panes never overlap: while
+   the node reader is open the page card steps aside, and under 900px the
+   tree, controls, legend and reader replace each other.
 3. **One spacing scale.** Steps are 3, 6, 12, 16 and 24px, and a 16px gutter. No
    other gap, padding or margin.
 4. **Text meets WCAG AA.** 4.5:1 for text, 3:1 for shapes and lines, in all three
@@ -386,7 +388,8 @@ only inside graphs and charts. Matrix and Calm remap them to their own palettes
 - **Right panel (900px and up):** node cards, details, chat and the map's
   controls open in a `panel-w` (340px) panel pinned to the right edge. It floats
   over the map and takes no width from it. When the page card is open the
-  controls panel sits beside it, still over the map. It has a ✕ button, and Esc
+  controls panel sits beside it, still over the map; under 1080px it closes
+  when the tree is open too. It has a ✕ button, and Esc
   closes it and returns focus to what opened it.
 - **Bottom sheet (under 900px):** the same content opens as a sheet from the
   bottom, at most `sheet-max` (70vh), with a drag handle. The graph stays

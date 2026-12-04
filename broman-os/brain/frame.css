@@ -39,9 +39,15 @@ body { --ow: clamp(420px, 48vw, 700px); }
 #pageov .pov-line[hidden] { display: none; }
 #povOpen { position: fixed; z-index: 6; right: 12px; bottom: 12px; background: var(--glass); }
 #povOpen[hidden] { display: none; }
+/* Only one right-hand pane at a time: while the node drawer is open, the page card and its reopen button step aside. */
+body.drawer-open #pageov, body.drawer-open #povOpen { display: none; }
+@media (max-width: 899px) { body.side #povOpen { display: none; } }
 /* the page's own panels fill the overlay instead of sitting to one side */
 #pageov main.page, #pageov main.page + .k-foot, #pageov .k-foot, #pageov .foot { margin-left: auto !important; margin-right: auto !important; }
-@media (min-width: 761px) { body.framed.ovopen { --po: calc(var(--ow) + 20px); } }
+@media (min-width: 761px) {
+  body.framed.ovopen { --po: calc(var(--ow) + 20px); }
+  body.framed.drawer-open { --po: 520px; }
+}
 /* phones: a bottom sheet over the lower part of the map */
 @media (max-width: 760px) {
   #pageov { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58vh; height: 58dvh; border-radius: 12px 12px 0 0; border-left: 0; border-right: 0; }

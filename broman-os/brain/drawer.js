@@ -120,7 +120,7 @@ window.AIODrawer=function(o){
       pick(0);
     }
     panes.forEach(function(q){body.appendChild(q[1])});
-    d.hidden=false;body.scrollTop=0;d.focus({preventScroll:true});
+    d.hidden=false;document.body.classList.add("drawer-open");if(o.onOpen)o.onOpen();body.scrollTop=0;d.focus({preventScroll:true});
   }
   function read(i,extra){
     const it=R[i];if(!it)return;
@@ -243,7 +243,7 @@ window.AIODrawer=function(o){
       if(o.onNote){const sb=el("button","btn","Show on the map");sb.type="button";sb.addEventListener("click",function(){o.onNote(id)});foot.appendChild(sb)}
     }).catch(function(){if(my!==token)return;art.textContent="";art.appendChild(el("p","none","This note could not be loaded."))});
   }
-  function close(){if(d.hidden)return;token++;d.hidden=true;if(o.onClose)o.onClose()}
+  function close(){if(d.hidden)return;token++;d.hidden=true;document.body.classList.remove("drawer-open");if(o.onClose)o.onClose()}
   return{card:card,read:read,doc:doc,note:note,isText:isText,close:close,el:d,readIndex:readIndex};
 };
 })();

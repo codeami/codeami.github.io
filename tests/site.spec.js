@@ -1495,3 +1495,81 @@ test('about page: hit-counting notice shows once a code is set', async ({ page }
   await expect(page.locator('[data-goatcounter-notice]')).toBeVisible();
   await expect(page.locator('[data-goatcounter-notice]')).toContainText('Visits are counted anonymously with GoatCounter');
 });
+
+test('right-side panes never overlap: drawer, page card, controls, reopen button, and mobile sheets keep one open at a time', async ({ page }) => {
+  const phone = test.info().project.name === 'mobile-390';
+  const overlapCount = () => page.evaluate(() => {
+    const rects = [];
+    const add = (name, el) => {
+      if (!el || el.hidden) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      rects.push({ name, x: r.left, y: r.top, r: r.right, b: r.bottom });
+    };
+    add('pageov', document.querySelector('#pageov'));
+    add('povOpen', document.querySelector('#povOpen'));
+    add('drawer', document.querySelector('#drawer'));
+    const sr = document.querySelector('#brainHost')?.shadowRoot;
+    if (sr) {
+      add('panel', sr.querySelector('#panel'));
+      add('wl', sr.querySelector('#wl'));
+      add('legend', sr.querySelector('#legend'));
+    }
+    const hits = [];
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i], b = rects[j];
+        const dx = Math.min(a.r, b.r) - Math.max(a.x, b.x);
+        const dy = Math.min(a.b, b.b) - Math.max(a.y, b.y);
+        if (dx > 1 && dy > 1) hits.push(`${a.name}<->${b.name}`);
+      }
+    }
+    return hits;
+  });
+
+  // Arena blog post: opening a node drawer hides the page card cleanly; closing restores it
+  await page.goto('/broman-os/arena.html');
+  await mapState(page);
+  expect(await overlapCount(), 'arena initial').toEqual([]);
+  await page.evaluate(() => { location.hash = '#giants'; });
+  await expect(page.locator('#drawer')).toBeVisible();
+  await expect(page.locator('#pageov')).toBeHidden();
+  expect(await overlapCount(), 'arena with drawer open').toEqual([]);
+  // Opening Controls closes the drawer instead of opening behind it
+  await page.locator('#tbDrop').click();
+  await page.locator('#tbSheet').getByRole('button', { name: 'All settings' }).click();
+  await expect(page.locator('#brainHost #panel')).toBeVisible();
+  await expect(page.locator('#drawer')).toBeHidden();
+  expect(await overlapCount(), 'controls after drawer').toEqual([]);
+
+  // On phone: expanding the page card closes Controls; opening Widgets folds the page card cleanly
+  if (phone) {
+    await page.getByRole('button', { name: 'Show the page' }).click();
+    await expect(page.locator('#pageov')).not.toHaveClass(/min/);
+    await expect(page.locator('#brainHost #panel')).toBeHidden();
+    expect(await overlapCount(), 'phone show page after controls').toEqual([]);
+    await page.locator('#tbDrop').click();
+    await page.locator('#tbSheet').getByRole('button', { name: 'Widgets', exact: true }).click();
+    await expect(page.locator('#brainHost #side')).toBeVisible();
+    await expect(page.locator('#tbSheet')).toBeHidden();
+    expect(await overlapCount(), 'phone widgets over pageov').toEqual([]);
+  } else {
+    // At 1440px, framed pages do not auto-open Controls on load; and closed pageov's reopen button hides while drawer is open
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/broman-os/index.html#giants');
+    await expect(page.locator('#drawer')).toBeVisible();
+    await expect(page.locator('#brainHost #panel')).toBeHidden();
+    await expect(page.locator('#pageov')).toBeHidden();
+    expect(await overlapCount(), '1440 broman-os with drawer').toEqual([]);
+    await page.locator('#drawer .dh .btn').click();
+    await expect(page.locator('#pageov')).toBeVisible();
+    await page.getByRole('button', { name: 'Close the page and show the whole map' }).click();
+    await expect(page.locator('#povOpen')).toBeVisible();
+    await page.evaluate(() => { location.hash = '#notes'; });
+    await expect(page.locator('#drawer')).toBeVisible();
+    await expect(page.locator('#povOpen')).toBeHidden();
+    expect(await overlapCount(), '1440 drawer with closed pageov').toEqual([]);
+  }
+});

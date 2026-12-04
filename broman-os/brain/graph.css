@@ -15,7 +15,7 @@ canvas.drag{cursor:grabbing}canvas.hit{cursor:pointer}
 .btn{background:var(--glass);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover,.btn:focus-visible{border-color:var(--accent);color:var(--accent)}
 .btn[aria-pressed=true],.btn.on{border-color:var(--accent);color:var(--accent)}
-#panel{position:fixed;right:16px;top:56px;width:250px;max-height:calc(100% - 76px);overflow:auto;background:var(--glass);border:1px solid var(--line);padding:12px;z-index:2;overscroll-behavior:contain}
+#panel{position:fixed;right:16px;top:56px;width:250px;max-width:calc(100vw - var(--lw,0px) - var(--po,0px) - 32px);max-height:calc(100% - 76px);overflow:auto;background:var(--glass);border:1px solid var(--line);padding:12px;z-index:2;overscroll-behavior:contain}
 #panel[hidden]{display:none}
 #panel h3{margin:12px 0 6px;font-size:10px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
 #panel h3:first-child{margin-top:0}
@@ -116,8 +116,8 @@ label.ck{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);f
 #tree [aria-current]>.tr:hover{background:var(--accent-dim)}
 #tree [aria-current]>.tr .lk{font-weight:700;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#tree .tw{transition:none}}
-@media (max-width:899px){:host(.framed) #side{top:max(52px,var(--tt,0px))}} /* the tree starts under the folded page card, with its trail in view */
-@media (max-width:760px){#legendBtn{bottom:calc(var(--ob,0px) + 64px)}#legend{bottom:calc(var(--ob,0px) + 104px)}}
+@media (max-width:899px){:host(.framed) #side{top:var(--tt,0px)}} /* the tree starts under the folded page card, with its trail in view */
+@media (max-width:760px){#legendBtn{bottom:calc(var(--ob,0px) + 64px)}#legend{bottom:calc(var(--ob,0px) + 104px)}:host(.framed) #legend{bottom:calc(var(--ob,0px) + 16px);max-height:calc(100% - var(--tt,0px) - 32px);overflow:auto}}
 @media (max-width:899px){#side{position:fixed;top:52px;left:0;right:0;bottom:0;overflow:auto;background:var(--panel);z-index:5;border-top:1px solid var(--line)}
   #wl,#wr{position:static;width:auto;border:0;overflow:visible}}
 @media (max-width:760px){.title{top:58px}}
@@ -138,7 +138,7 @@ label.ck{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);f
 .btn:focus-visible,.wd button.lk:focus-visible,#panel input:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 #side,.side-col{overscroll-behavior:contain}
 @media (max-width:760px){
-  #panel,:host(.framed) #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:58vh;max-height:58dvh;border-width:0;border-top:2px solid var(--accent);z-index:7}
+  #panel,:host(.framed) #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:58vh;max-height:58dvh;border-width:0;border-top:2px solid var(--accent);z-index:7}
   /* 44px hit areas on a phone (Vercel guidelines) */
   .btn{min-height:44px}
   #tree .tr{min-height:44px;align-items:center}
