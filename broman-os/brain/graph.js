@@ -110,7 +110,14 @@ function start(d,srcLabel){
   $("src").textContent="public data · "+srcLabel;
   window.AIO_READING=d.reading||[];
   // the "#map" entry opens the chart itself, so it is not a reading page in the drawer's "n of m" run
-  drawer=AIODrawer({reading:window.AIO_READING.filter(function(r){return r.url.indexOf("#map")<0}),onClose:function(){S.sel=null;S.fol=null;S.read=-1;applyFocus();dirty=true},
+  drawer=AIODrawer({reading:window.AIO_READING.filter(function(r){return r.url.indexOf("#map")<0}),
+    onOpen:function(){
+      tucked=false;
+      if(!$("panel").hidden)setPanel(false);
+      if(S.legend)setLegend(false);
+      if(window.innerWidth<900&&!$("side").hidden)setSides(false);
+    },
+    onClose:function(){tucked=false;S.sel=null;S.fol=null;S.read=-1;applyFocus();dirty=true},
     onNote:function(id){if(byId[id])openNode(byId[id])}}); // "Show on the map" in the note reader
   build(d);buildLegend();wire();renderSides();
   resize();setLayout(S.layout,true);mountTour();
@@ -146,6 +153,22 @@ const API={
   overlay:function(on){host.classList.toggle("ov",!!on);setTimeout(resize,0)},
   // a link to a note or text file of this site opens in the drawer's reader, rendered; true when it did
   note:function(url){if(!drawer||!drawer.isText(url))return false;drawer.note({href:url,label:decodeURIComponent(url.split("/").pop().replace(/\.\w+$/,"").replace(/-/g," "))});return true},
+  closeDrawer:function(){tucked=false;if(drawer&&!drawer.el.hidden)drawer.close()},
+  onPageOpen:function(){
+    tucked=false;
+    if(drawer&&!drawer.el.hidden)drawer.close();
+    if(window.innerWidth<=760){
+      panelFold=false;sideFold=false;legendFold=false;
+      if(!$("panel").hidden)setPanel(false);
+      if(!$("side").hidden)setSides(false);
+      if(S.legend)setLegend(false);
+    }else if(window.innerWidth<900){
+      sideFold=false;
+      if(!$("side").hidden)setSides(false);
+    }else if(window.innerWidth<1080&&!$("side").hidden&&!$("panel").hidden){
+      setPanel(false);
+    }
+  },
   // the site's one dropdown reads and drives the map's controls through these two
   get:function(){return{motion:!!S.motion,widgets:!$("side").hidden,legend:!!S.legend,layout:S.dim3?"3d":S.layout,menu:!$("panel").hidden}},
   act:function(name){
@@ -380,6 +403,7 @@ function resize(){
   W=cv.clientWidth||window.innerWidth;H=cv.clientHeight||window.innerHeight;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   if(g3&&S.dim3){const sz=g3Size();g3.width(sz[0]).height(sz[1])}
+  if(!$("panel").hidden&&!$("side").hidden&&(window.innerWidth<900||(window.innerWidth<1080&&document.body.classList.contains("ovopen"))))setPanel(false);
   if(!view.user)fitView();dirty=true;
 }
 
@@ -402,12 +426,11 @@ function wire(){
   $("collapse").addEventListener("click",function(){setAll(true)});
   $("menuBtn").addEventListener("click",function(){setPanel($("panel").hidden,true)});
   $("panelX").addEventListener("click",function(){setPanel(false,true)});
-  $("legendBtn").addEventListener("click",function(){
-    S.legend=!S.legend;$("legend").hidden=!S.legend;this.setAttribute("aria-expanded",S.legend)});
-  // the menu starts closed unless the map has room beside it (the Menu button or / or ⌘K opens it)
+  $("legendBtn").addEventListener("click",function(){setLegend(!S.legend)});
+  // the menu starts closed on framed pages (and narrow screens) until the reader opens it via the menu or / or ⌘K
   // a clean-start page (opts.landing) opens nothing by itself on a first visit: the controls and the tree come back only where the reader left them open, on a wide screen
   const lk=opts.landing&&window.innerWidth>=900?opts.landing.get():{};
-  if(opts.landing?!lk.controls:window.innerWidth<1400){$("panel").hidden=true;$("menuBtn").setAttribute("aria-expanded","false")}
+  if(opts.landing?!lk.controls:(FRAMED||window.innerWidth<1400)){$("panel").hidden=true;$("menuBtn").setAttribute("aria-expanded","false")}
   $("sideBtn").addEventListener("click",function(){setSides($("side").hidden);if(opts.landing)opts.landing.put({tree:!$("side").hidden})});
   setSides(opts.landing?!!lk.tree:window.innerWidth>=900&&!opts.explain); // the calm landing keeps the side lists behind Widgets
   window.addEventListener("resize",resize);
@@ -433,12 +456,21 @@ function wire(){
   });
   cv.tabIndex=0;
 }
-let tucked=false;
+let tucked=false,sideFold=false;
 function setSides(on){
-  // on a phone the tree is a full-width drawer and the card would cover it: the card steps aside, keeping its selection, and returns when the tree closes
-  if(window.innerWidth<900&&drawer){
-    if(on&&!drawer.el.hidden){drawer.el.hidden=true;tucked=true}
-    else if(!on&&tucked){drawer.el.hidden=false;tucked=false}
+  // on narrow screens the tree is a full-width drawer: competing sheets step aside cleanly and return when it closes
+  if(on){
+    if(window.innerWidth<900){
+      if(drawer&&!drawer.el.hidden){drawer.el.hidden=true;document.body.classList.remove("drawer-open");tucked=true}
+      if(!$("panel").hidden)setPanel(false);
+      if(S.legend)setLegend(false);
+      if(opts.overlayShown&&!sideFold){sideFold=true;opts.overlayShown(false)}
+    }else if(window.innerWidth<1080&&document.body.classList.contains("ovopen")&&!$("panel").hidden){
+      setPanel(false);
+    }
+  }else{
+    if(tucked&&drawer){drawer.el.hidden=false;document.body.classList.add("drawer-open");tucked=false}
+    if(sideFold){sideFold=false;if(opts.overlayShown&&(!drawer||drawer.el.hidden)&&$("panel").hidden&&!S.legend)opts.overlayShown(true)}
   }
   $("side").hidden=!on;document.body.classList.toggle("side",on);
   $("sideBtn").setAttribute("aria-expanded",on);resize();
@@ -732,15 +764,20 @@ function nodeCard(n){
 }
 /* ---------- chat bar: a scripted guided tour (tour.js), no model calls ---------- */
 /* The controls float over the map and never resize it. On a phone they are a sheet over its lower part, so the page card steps aside while they are open. */
-let panelFold=false;
+let panelFold=false,legendFold=false;
 function setPanel(on,user){
+  if(on){
+    if(drawer&&!drawer.el.hidden)drawer.close();
+    if(S.legend)setLegend(false);
+    if(!$("side").hidden&&(window.innerWidth<900||(window.innerWidth<1080&&document.body.classList.contains("ovopen"))))setSides(false);
+  }
   $("panel").hidden=!on;$("menuBtn").setAttribute("aria-expanded",on);
   if(user&&opts.landing)opts.landing.put({controls:on});
-  if(user&&window.innerWidth<=760){
+  if(window.innerWidth<=760){
     const folded=panelFold;
     if(opts.overlayShown){
       if(on&&!panelFold){panelFold=true;opts.overlayShown(false)}
-      else if(!on&&panelFold){panelFold=false;opts.overlayShown(true)}
+      else if(!on&&panelFold){panelFold=false;if((!drawer||drawer.el.hidden)&&$("side").hidden&&!S.legend)opts.overlayShown(true)}
     }
     if(on)INS.bottom=$("panel").offsetHeight; // the map centres above the sheet
     else if(!folded)INS.bottom=0;
@@ -750,7 +787,18 @@ function setPanel(on,user){
   else if(user){const o=document.getElementById("tbDrop")||$("menuBtn");if(o.offsetParent!==null)o.focus()} // focus goes back to what opened it
   dirty=true;
 }
-function setLegend(on){S.legend=on;$("legend").hidden=!on;$("legendBtn").setAttribute("aria-expanded",on)}
+function setLegend(on){
+  if(on){
+    if(!$("panel").hidden)setPanel(false);
+    if(window.innerWidth<1060&&drawer&&!drawer.el.hidden)drawer.close();
+    if(window.innerWidth<900&&!$("side").hidden)setSides(false);
+    if(window.innerWidth<=760&&opts.overlayShown&&!legendFold){legendFold=true;opts.overlayShown(false)}
+  }else if(legendFold){
+    legendFold=false;
+    if(opts.overlayShown&&(!drawer||drawer.el.hidden)&&$("panel").hidden&&$("side").hidden)opts.overlayShown(true);
+  }
+  S.legend=on;$("legend").hidden=!on;$("legendBtn").setAttribute("aria-expanded",on);
+}
 // @flow site/brain-map-tour (guided-tour)
 function mountTour(){
   if(!window.AIOTour)return;
@@ -911,7 +959,9 @@ function showCard(n,mx,my,pin,keepPos){
   c.style.display="block";
   if(!keepPos){
     const r=cv.getBoundingClientRect();mx+=r.left;my+=r.top;
-    const x=Math.min(mx+14,window.innerWidth-280),y=Math.min(my+14,window.innerHeight-110);
+    const ov=document.getElementById("pageov");
+    const rightGap=drawer&&!drawer.el.hidden?drawer.el.offsetWidth:(document.body.classList.contains("ovopen")&&ov?ov.offsetWidth+20:0);
+    const x=Math.min(mx+14,Math.max(8,window.innerWidth-rightGap-280)),y=Math.min(my+14,window.innerHeight-110);
     c.style.left=Math.max(8,x)+"px";c.style.top=Math.max(8,y)+"px";
   }
 }

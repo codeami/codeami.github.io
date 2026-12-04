@@ -40,7 +40,7 @@
   function chartAndCards() {
     const B = base + "brain/",nav = document.querySelector(".k-nav");let G = null;
     root.classList.add("brain"); document.body.classList.add("framed");
-    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = B + "frame.css"; document.head.appendChild(css);
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = B + "frame.css"; css.onload = function () { layout(); }; document.head.appendChild(css);
     function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     const ov = mk("section"); ov.id = "pageov"; ov.setAttribute("aria-label", "Page");
     const bar = mk("div", "pov-bar"), title = mk("span", "pov-t"), min = mk("button", "pov-btn"), x = mk("button", "pov-btn", "✕");
@@ -81,8 +81,8 @@
       else document.body.style.removeProperty("--tt");
       if (G) { G.overlay(state === "open" && !phone()); G.setInsets(state === "open" && phone() ? ov.offsetHeight : 0); }
     }
-    function set(s) { state = s; layout(); }
-    function choose(s) { set(s); if (landing) landing.put({ page: s }); }
+    function set(s) { state = s; if (s === "open" && G && G.onPageOpen) G.onPageOpen(); layout(); }
+    function choose(s) { held = null; set(s); if (landing) landing.put({ page: s }); }
     min.onclick = function () { choose(state === "min" ? "open" : "min"); };
     x.onclick = function () {
       choose("closed"); reopen.focus();
@@ -135,7 +135,7 @@
       if (G && G.note && G.note(u.href)) return true; // a note or text file of the map reads rendered in the card, never as a raw file
       // A link to the page the reader is already on never reloads it: it opens the card.
       // "#map" is a link to the map itself: fold the card so the whole chart shows
-      if (pathOf(u) === pathOf(location) && u.hash === "#map") { set("min"); return true; }
+      if (pathOf(u) === pathOf(location) && u.hash === "#map") { if (G && G.closeDrawer) G.closeDrawer(); set("min"); return true; }
       if (pathOf(u) === pathOf(location)) {
         if (u.hash) location.hash = u.hash; else { body.scrollTop = 0; window.dispatchEvent(new Event("samepage")); }
         set("open"); if (G) G.select(u.href);
@@ -203,8 +203,8 @@
         if (G) {
           r = section("Map");
           item(r, "Motion", function () { G.act("motion"); }, m.motion, true);
-          item(r, "Widgets", function () { G.act("widgets"); }, m.widgets, true);
-          item(r, "Legend", function () { G.act("legend"); }, m.legend, true);
+          item(r, "Widgets", function () { G.act("widgets"); }, m.widgets);
+          item(r, "Legend", function () { G.act("legend"); }, m.legend);
           item(r, "All settings", function () { G.act("menu"); }, m.menu); // the sheet closes, so the panel it opens is not hidden behind it
           r = section("Layout");
           [["rings", "Rings"], ["force", "Force"], ["circle", "Circle"], ["hex", "Hex"], ["3d", "3D"]].forEach(function (l) { item(r, l[1], function () { G.act(l[0]); }, m.layout === l[0], true); });
