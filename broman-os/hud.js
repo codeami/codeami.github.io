@@ -76,10 +76,14 @@
       min.textContent = state === "min" ? "▴ Show" : "▾ Minimise";
       min.setAttribute("aria-label", state === "min" ? "Show the page" : "Minimise the page to see the map");
       document.body.classList.toggle("ovopen", state === "open");
-      // a folded card sits over the map's top buttons: they step down below it
-      if (state === "min") document.body.style.setProperty("--tt", (ov.offsetHeight + 18) + "px");
-      else document.body.style.removeProperty("--tt");
-      if (G) { G.overlay(state === "open" && !phone()); G.setInsets(state === "open" && phone() ? ov.offsetHeight : 0); }
+      // a folded card sits over the map's top buttons: they step down below it.
+      // While the reading drawer hides the card it measures 0, so the last measure stands until the drawer closes.
+      const hiddenByDrawer = document.body.classList.contains("drawer-open");
+      if (!hiddenByDrawer) {
+        if (state === "min") document.body.style.setProperty("--tt", (ov.offsetHeight + 18) + "px");
+        else document.body.style.removeProperty("--tt");
+      }
+      if (G) { G.overlay(state === "open" && !phone()); if (!hiddenByDrawer) G.setInsets(state === "open" && phone() ? ov.offsetHeight : 0); }
     }
     function set(s) { state = s; if (s === "open" && G && G.onPageOpen) G.onPageOpen(); layout(); }
     function choose(s) { held = null; set(s); if (landing) landing.put({ page: s }); }
@@ -226,7 +230,7 @@
     dropdown();
     layout();
     load(["drawer.js", "tour.js", "graph.js"], function () {
-      G = window.AIOBrain({ base: B, framed: true, onPage: go, overlayShown: shown, landing: landing });
+      G = window.AIOBrain({ base: B, framed: true, onPage: go, overlayShown: shown, onDrawerClose: layout, landing: landing });
       G.select(location.href); layout();
       // the course page lights its lesson dots through this handle
       window.AIOMap = G; window.dispatchEvent(new Event("aiomap"));

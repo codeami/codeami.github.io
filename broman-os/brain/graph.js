@@ -117,7 +117,7 @@ function start(d,srcLabel){
       if(S.legend)setLegend(false);
       if(window.innerWidth<900&&!$("side").hidden)setSides(false);
     },
-    onClose:function(){tucked=false;S.sel=null;S.fol=null;S.read=-1;applyFocus();dirty=true},
+    onClose:function(){tucked=false;S.sel=null;S.fol=null;S.read=-1;applyFocus();dirty=true;if(opts.onDrawerClose)opts.onDrawerClose()},
     onNote:function(id){if(byId[id])openNode(byId[id])}}); // "Show on the map" in the note reader
   build(d);buildLegend();wire();renderSides();
   resize();setLayout(S.layout,true);mountTour();
@@ -461,7 +461,7 @@ function setSides(on){
   // on narrow screens the tree is a full-width drawer: competing sheets step aside cleanly and return when it closes
   if(on){
     if(window.innerWidth<900){
-      if(drawer&&!drawer.el.hidden){drawer.el.hidden=true;document.body.classList.remove("drawer-open");tucked=true}
+      if(drawer&&!drawer.el.hidden){drawer.el.hidden=true;document.body.classList.remove("drawer-open");tucked=true;if(opts.onDrawerClose)opts.onDrawerClose()}
       if(!$("panel").hidden)setPanel(false);
       if(S.legend)setLegend(false);
       if(opts.overlayShown&&!sideFold){sideFold=true;opts.overlayShown(false)}
