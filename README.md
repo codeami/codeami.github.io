@@ -15,7 +15,10 @@ The public pages. Five of them are the items of the one top bar (Meta-Factory, C
     About           about/index.html              who I am; cv.html is its child, the CV
     Work with me    work-with-me/index.html       how to ask for a factory; the contact is a mailto and LinkedIn
     Services        broman-os/services/index.html how a pilot runs (Diagnose, Prove, Run, with gates the client controls); public but not in the bar, linked from Work with me
-    Try             broman-os/try/index.html      the early-access waitlist page (form target set in broman-os/waitlist.config.js); public but not in the bar; no page links to it now, so it is opened by its address
+    Features        broman-os/features/index.html what Broman OS does (Broman Labs product page); public but not in the bar
+    Why             broman-os/why/index.html      where each tool fits, with one page per option under broman-os/why/ (openclaw, hermes-agent, open-webui, rakazo, deepseek-harness); public but not in the bar
+    Try             broman-os/try/index.html      the early-access waitlist page (form target set in broman-os/waitlist.config.js; sign-ups are stored in Google Forms and a Google Sheet; after a saved email it offers the trial zip when broman-os/try/broman-os-trial-0.1.0.zip exists); public but not in the bar
+    The three product pages share one footer (Features, Why Broman OS, Join the beta), also linked from the Meta-Factory page footer.
 
 Link-only pages (reachable, not in the bar or the map): the pipeline clip (`broman-os/pipeline/`, a scrubbed animated page that Home embeds) and the unlisted founder pilot start page (`broman-os/start/`, defaulting to the no-remote local install path using pinned `setup-v1.sh --claude-only` plus local Broman package install, in-app updates, and screen-share help, with the optional Tailscale remote-on/off path and waiver collapsed under a separate-amendment section; published with `SHA256SUMS` and `CHANGELOG.md`, `setup.sh` mirrors the latest; no page links to it; checked by `tests/setup-script.test.sh`). Redirect stubs, kept so old links work: `blog/index.html` goes to the post list; `intent/index.html` goes to the Meta-Factory page and keeps the `#how` and `#safety` anchors.
 

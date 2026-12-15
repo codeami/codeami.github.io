@@ -151,10 +151,13 @@ test('share.json: retired files are kept and every "into" target exists', () => 
 
 // ---- the section moved from /ai-life-os/ to /broman-os/: every old page forwards to its new page, and a #hash survives ----
 const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/')).map((r) => r.path);
+// The Broman OS product pages (Broman Labs): Features, Why Broman OS and one page per tool, Join the beta.
+// They carry their own bar (Features, Why Broman OS, Join the beta) and footer instead of the personal-site bar.
+const productPageList = ['broman-os/features/index.html', 'broman-os/why/index.html', 'broman-os/why/openclaw/index.html', 'broman-os/why/hermes-agent/index.html', 'broman-os/why/open-webui/index.html', 'broman-os/why/rakazo/index.html', 'broman-os/why/deepseek-harness/index.html', 'broman-os/try/index.html'];
 
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
-  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/start/index.html']);
+  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/start/index.html', ...productPageList]);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -551,7 +554,7 @@ test('landing: Me is a short block with the title, the About and CV links, and t
 // ---- one top bar on every page, and a last-line hand-off to the next page in the bar order ----
 // No skip list: every public page carries the bar. The one exception is blog/index.html, a redirect that never shows.
 const redirects = ['blog/index.html', 'intent/index.html']; // stubs that never show: the Blog list and Intent both moved
-const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f));
+const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f) && !productPageList.includes(f));
 const barItems = ['Meta-Factory', 'Case studies', 'Blog', 'About', 'Work with me'];
 const barPaths = ['/broman-os/index.html', '/case-studies/index.html', '/broman-os/blog/index.html', '/about/index.html', '/work-with-me/index.html'];
 
@@ -563,7 +566,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
 }));
 
 test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
-  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), and the old-address stubs
+  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length - productPageList.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), the old-address stubs, and the product pages
   for (const file of barPages()) {
     await page.goto(`/${file}`);
     const bar = page.locator('header.tb');
@@ -1125,10 +1128,10 @@ for (const url of ['/broman-os/index.html', '/broman-os/try/index.html']) {
   if (url.includes('/try/')) test(`${url}: waitlist block renders, shows "Opening soon" while the form is a placeholder`, async ({ page }) => {
     await page.goto(`${url}#join`);
     const block = page.locator('section.wl');
-    await expect(block.locator('h2')).toHaveText('Join early access');
+    await expect(block.locator('h2')).toHaveText('Join the beta');
     await expect(block.locator('input[type="email"]')).toBeVisible();
     await expect(block.locator('label', { hasText: 'What would you use it for?' })).toBeVisible();
-    await expect(block).toContainText('We email you once when your access is ready. Nothing else; unsubscribe any time.');
+    await expect(block).toContainText('We save your email and only write to you about Broman OS.');
     const btn = block.locator('button.wl-btn');
     await expect(btn).toHaveText('Opening soon');
     await expect(btn).toBeDisabled();
@@ -1145,10 +1148,82 @@ test('waitlist form: filled-in config points the form at the Google Form and swa
   await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
   await page.goto('/broman-os/try/index.html');
   const form = page.locator('form.wl-form');
-  await expect(form.locator('button.wl-btn')).toHaveText('Join early access');
+  await expect(form.locator('button.wl-btn')).toHaveText('Join the beta');
   await expect(form).toHaveAttribute('action', 'https://docs.google.com/forms/d/e/TEST/formResponse');
   await expect(form.locator('input[name="entry.1"]')).toHaveAttribute('type', 'email');
   await expect(form.locator('input[name="entry.2"]')).toHaveCount(1);
+});
+
+// ---- Broman Labs product pages ----
+test('product pages: one bar (Features, Why Broman OS, Join the beta) and one footer that reach every product page, with the face icon', async ({ page }) => {
+  expect(productPageList.every((f) => pages.includes(f)), 'every product page exists').toBe(true);
+  for (const file of productPageList) {
+    await page.goto(`/${file}`);
+    const bar = page.locator('header.lb');
+    await expect(bar, file).toHaveCount(1);
+    await expect(bar.locator('nav > a'), file).toHaveText(['Features', 'Why Broman OS', 'Join the beta']);
+    await expect(bar.locator('.p-brand'), file).toContainText('Broman OS');
+    await expect(bar.locator('.p-brand img'), file).toHaveAttribute('src', /kit\/face\.svg$/);
+    await expect(page.locator('link[rel="icon"]'), file).toHaveAttribute('href', /kit\/face\.svg$/);
+    const foot = page.locator('footer.lb-foot a');
+    await expect(foot, file).toHaveText(['Features', 'Why Broman OS', 'Join the beta']);
+    const paths = await foot.evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+    expect(paths, file).toEqual(['/broman-os/features/index.html', '/broman-os/why/index.html', '/broman-os/try/index.html']);
+    expect(await bar.evaluate((b) => b.scrollWidth <= b.clientWidth + 1), `${file}: bar fits the width`).toBe(true);
+  }
+});
+
+test('Features: the five ways of working, each stated as an outcome', async ({ page }) => {
+  await page.goto('/broman-os/features/index.html');
+  await expect(page.locator('h1')).toContainText('Put an AI crew to work');
+  await expect(page.locator('#ways ~ ul h3, #ways + ul h3')).toHaveText([
+    'Your secrets are never shared', 'Any AI providers', 'A council of models', 'Nothing happens without your yes', 'Tests checked by another model',
+  ]);
+});
+
+test('Why Broman OS: one comparison table and one short page for each tool, each page names its sources and links back', async ({ page }) => {
+  await page.goto('/broman-os/why/index.html');
+  const rows = page.locator('table.p-table tbody th a');
+  await expect(rows).toHaveText(['OpenClaw', 'Hermes Agent', 'Open WebUI', 'Rakazo', 'DeepSeek Harness', 'Broman OS']);
+  for (const slug of ['openclaw', 'hermes-agent', 'open-webui', 'rakazo', 'deepseek-harness']) {
+    await expect(page.locator(`a[href="${slug}/index.html"]`).first()).toBeVisible();
+    await page.goto(`/broman-os/why/${slug}/index.html`);
+    await expect(page.locator('.lb-src'), slug).toContainText('Sources:');
+    await expect(page.locator('.lb-src'), slug).toContainText('2026-11-26');
+    await expect(page.locator('.lb-back a'), slug).toHaveAttribute('href', '../index.html');
+    await page.goto('/broman-os/why/index.html');
+  }
+});
+
+test('waitlist: the saved message shows the download only when the trial zip is in the site', async ({ page }) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
+  await page.route('https://docs.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' }));
+  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.goto('/broman-os/try/index.html');
+  await page.locator('input[name="entry.1"]').fill('someone@example.com');
+  await page.locator('button.wl-btn').click();
+  const done = page.locator('.wl-done');
+  await expect(done).toContainText('Your email is saved. Thank you.');
+  await expect(done).toContainText('We will write to you when your access is ready.');
+  await expect(done.locator('a')).toHaveCount(0);
+});
+
+test('waitlist: when the trial zip is in the site, the saved message links it and shows its SHA-256', async ({ page }) => {
+  const hash = 'a'.repeat(64);
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
+  await page.route('https://docs.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' }));
+  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 200, contentType: 'application/zip', body: '' }));
+  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip.sha256', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: `${hash}  broman-os-trial-0.1.0.zip\n` }));
+  await page.goto('/broman-os/try/index.html');
+  await page.locator('input[name="entry.1"]').fill('someone@example.com');
+  await page.locator('button.wl-btn').click();
+  const done = page.locator('.wl-done');
+  await expect(done).toContainText('Your email is saved. Thank you.');
+  const link = done.locator('a');
+  await expect(link).toHaveText('Download Broman OS (trial)');
+  expect(new URL(await link.evaluate((a) => a.href)).pathname).toBe('/broman-os/try/broman-os-trial-0.1.0.zip');
+  await expect(done.locator('code')).toHaveText(`SHA-256: ${hash}`);
+  await expect(done).not.toContainText('We will write to you when your access is ready.');
 });
 
 test('broman-os pages: no price, plan or free/pro wording', () => {
