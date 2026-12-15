@@ -151,9 +151,9 @@ test('share.json: retired files are kept and every "into" target exists', () => 
 
 // ---- the section moved from /ai-life-os/ to /broman-os/: every old page forwards to its new page, and a #hash survives ----
 const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/')).map((r) => r.path);
-// The Broman OS product pages (Broman Labs): Features, Why Broman OS and one page per tool, Join the beta, Terms, Privacy.
+// The Broman OS product pages (Broman Labs): Features, Why Broman OS and one page per tool, Join the beta.
 // They carry their own bar (Features, Why Broman OS, Join the beta) and footer instead of the personal-site bar.
-const productPageList = ['broman-os/features/index.html', 'broman-os/why/index.html', 'broman-os/why/openclaw/index.html', 'broman-os/why/hermes-agent/index.html', 'broman-os/why/open-webui/index.html', 'broman-os/why/rakazo/index.html', 'broman-os/why/deepseek-harness/index.html', 'broman-os/try/index.html', 'broman-os/terms/index.html', 'broman-os/privacy/index.html'];
+const productPageList = ['broman-os/features/index.html', 'broman-os/why/index.html', 'broman-os/why/openclaw/index.html', 'broman-os/why/hermes-agent/index.html', 'broman-os/why/open-webui/index.html', 'broman-os/why/rakazo/index.html', 'broman-os/why/deepseek-harness/index.html', 'broman-os/try/index.html'];
 
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
@@ -1166,9 +1166,9 @@ test('product pages: one bar (Features, Why Broman OS, Join the beta) and one fo
     await expect(bar.locator('.p-brand img'), file).toHaveAttribute('src', /kit\/face\.svg$/);
     await expect(page.locator('link[rel="icon"]'), file).toHaveAttribute('href', /kit\/face\.svg$/);
     const foot = page.locator('footer.lb-foot a');
-    await expect(foot, file).toHaveText(['Features', 'Why Broman OS', 'Join the beta', 'Terms', 'Privacy']);
+    await expect(foot, file).toHaveText(['Features', 'Why Broman OS', 'Join the beta']);
     const paths = await foot.evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-    expect(paths, file).toEqual(['/broman-os/features/index.html', '/broman-os/why/index.html', '/broman-os/try/index.html', '/broman-os/terms/index.html', '/broman-os/privacy/index.html']);
+    expect(paths, file).toEqual(['/broman-os/features/index.html', '/broman-os/why/index.html', '/broman-os/try/index.html']);
     expect(await bar.evaluate((b) => b.scrollWidth <= b.clientWidth + 1), `${file}: bar fits the width`).toBe(true);
   }
 });
@@ -1195,14 +1195,6 @@ test('Why Broman OS: one comparison table and one short page for each tool, each
   }
 });
 
-test('Terms and Privacy: marked as drafts under legal review, with the open fields still in brackets', async ({ page }) => {
-  for (const file of ['broman-os/terms/index.html', 'broman-os/privacy/index.html']) {
-    await page.goto(`/${file}`);
-    await expect(page.locator('.lb-draft'), file).toContainText('Draft - under legal review');
-    expect(await page.locator('article code', { hasText: /^\[/ }).count(), `${file}: open fields`).toBeGreaterThan(3);
-  }
-});
-
 test('waitlist: the saved message shows the download only when the trial zip is in the site', async ({ page }) => {
   await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
   await page.route('https://docs.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' }));
@@ -1216,9 +1208,26 @@ test('waitlist: the saved message shows the download only when the trial zip is 
   await expect(done.locator('a')).toHaveCount(0);
 });
 
+test('waitlist: when the trial zip is in the site, the saved message links it and shows its SHA-256', async ({ page }) => {
+  const hash = 'a'.repeat(64);
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
+  await page.route('https://docs.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' }));
+  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 200, contentType: 'application/zip', body: '' }));
+  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip.sha256', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: `${hash}  broman-os-trial-0.1.0.zip\n` }));
+  await page.goto('/broman-os/try/index.html');
+  await page.locator('input[name="entry.1"]').fill('someone@example.com');
+  await page.locator('button.wl-btn').click();
+  const done = page.locator('.wl-done');
+  await expect(done).toContainText('Your email is saved. Thank you.');
+  const link = done.locator('a');
+  await expect(link).toHaveText('Download Broman OS (trial)');
+  expect(new URL(await link.evaluate((a) => a.href)).pathname).toBe('/broman-os/try/broman-os-trial-0.1.0.zip');
+  await expect(done.locator('code')).toHaveText(`SHA-256: ${hash}`);
+  await expect(done).not.toContainText('We will write to you when your access is ready.');
+});
+
 test('broman-os pages: no price, plan or free/pro wording', () => {
-  // Terms and Privacy are the legal drafts: they name the AI providers' own tiers (Pro, Free) and billing words, in the lawyer's wording.
-  const files = pages.filter((f) => f.startsWith('broman-os/') && !/^broman-os\/(blog|course|tour|terms|privacy)\//.test(f) && f !== 'broman-os/arena.html');
+  const files = pages.filter((f) => f.startsWith('broman-os/') && !/^broman-os\/(blog|course|tour)\//.test(f) && f !== 'broman-os/arena.html');
   expect(files).toContain('broman-os/try/index.html');
   const bad = /\$\s?\d|\bpric(e|es|ing)\b|\bfree\b|\bpro\b|\bpremium\b|\bsubscription\b|\bper month\b|\bcountdown\b|\bonly \d+ (spots|places|seats)\b/i;
   for (const f of files) {

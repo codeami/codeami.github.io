@@ -1,4 +1,4 @@
-/* Broman Labs product pages: Features, Why Broman OS (and one page per alternative), Terms, Privacy, Join the beta.
+/* Broman Labs product pages: Features, Why Broman OS (and one page per alternative), Join the beta.
    Link after hud.css, kit/kit.css and panel.css. Role tokens only (all three skins read); spacing steps 3, 6, 12, 16, 24. */
 .p-nav.lb { flex-wrap: wrap; gap: 4px var(--s-lg); }
 .p-nav.lb nav { align-items: center; }
@@ -33,7 +33,6 @@
 .lb-prose li { margin-bottom: var(--s-sm); }
 .lb-prose a, .lb-lead a { color: var(--accent); }
 .lb-prose code { font-size: .92em; overflow-wrap: anywhere; }
-.lb-draft { margin: 0 0 var(--s-lg); padding: var(--s-md) var(--s-lg); background: var(--accent-dim); border: 1px solid var(--accent); border-radius: 8px; color: var(--ink); font-weight: 600; }
 .lb-scroll { overflow-x: auto; margin: 0 0 var(--s-lg); }
 .lb-scroll .p-table { min-width: 36rem; table-layout: auto; }
 .lb-scroll .p-table tbody th { font: 600 14px/1.4 var(--f-body, inherit); font-variant: normal; letter-spacing: 0; color: var(--ink); white-space: nowrap; border-top: 1px solid var(--line); }

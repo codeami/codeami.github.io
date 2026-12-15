@@ -19,8 +19,6 @@
   {"path": "broman-os/why/open-webui/index.html", "level": "public"},
   {"path": "broman-os/why/rakazo/index.html", "level": "public"},
   {"path": "broman-os/why/deepseek-harness/index.html", "level": "public"},
-  {"path": "broman-os/terms/index.html", "level": "public"},
-  {"path": "broman-os/privacy/index.html", "level": "public"},
   {"path": "broman-os/start/index.html", "level": "link-only"},
   {"path": "broman-os/pipeline/index.html", "level": "link-only"},
   {"path": "broman-os/blog/index.html", "level": "public"},
