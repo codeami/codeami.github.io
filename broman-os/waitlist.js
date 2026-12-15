@@ -8,7 +8,7 @@
   const done = form.querySelector('.wl-done');
   const btn = form.querySelector('.wl-btn');
   const ZIP = 'broman-os-trial-0.1.0.zip';
-  const ready =[cfg.action, cfg.emailEntry, cfg.useEntry].every((v) => v && !v.includes('PLACEHOLDER'));
+  const ready = [cfg.action, cfg.emailEntry, cfg.useEntry].every((v) => v && !v.includes('PLACEHOLDER'));
 
   if (!ready) {
     btn.textContent = 'Opening soon';
