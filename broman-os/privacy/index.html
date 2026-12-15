@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script src="../skin.js"></script>
+<title>Privacy and Data Note · Broman OS</title>
+<meta name="description" content="Draft privacy and data note for Broman OS and Bromni: what is read, where your data lives and how to leave. Under legal review.">
+<link rel="stylesheet" href="../hud.css">
+<link rel="icon" href="../kit/face.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../panel.css">
+<link rel="stylesheet" href="../labs.css">
+</head>
+<body>
+<header class="p-nav lb">
+  <a class="p-brand" href="../features/index.html"><img src="../kit/face.svg" alt=""><span>Broman OS</span> <span class="lb-by">by Broman Labs</span></a>
+  <nav aria-label="Broman OS"><a href="../features/index.html">Features</a><a href="../why/index.html">Why Broman OS</a><a class="lb-join" href="../try/index.html#join">Join the beta</a><button class="theme" id="theme" type="button"></button></nav>
+</header>
+<main class="p-page">
+
+<header class="p-head">
+<p class="p-kicker"><span>Privacy</span><span>Broman OS</span></p>
+<h1 class="p-title">Privacy and Data Note: Broman OS and Bromni</h1>
+</header>
+
+<p class="lb-draft" role="note">Draft - under legal review. This note is not final and is not legal advice. Bracketed items are still to be filled in.</p>
+
+<article class="lb-prose">
+<p><strong>Effective Date:</strong> <code>[DD Month YYYY]</code><br><strong>Version:</strong> <code>0.1-draft</code></p>
+
+<p>This Privacy and Data Note explains, in plain English, what Broman OS and Bromni read, where your data lives, what third-party AI model providers see, and how you can revoke access or delete everything in 5 minutes.</p>
+<p>The provider is either <code>[PROVIDER FULL LEGAL NAME]</code>, operating as <code>[TRADE NAME — Broman OS]</code>, <code>[PROVIDER ADDRESS, INDIA]</code> (an individual or sole proprietor now), or <code>[COMPANY LEGAL NAME] Private Limited</code> (or <code>[LLP LEGAL NAME] LLP</code>), CIN/LLPIN <code>[CIN / LLPIN]</code>, <code>[REGISTERED OFFICE ADDRESS, INDIA]</code> (an incorporated company later). One will be chosen before this note is published.</p>
+
+<h2>1. The Short Version (5 Promises)</h2>
+<ol>
+<li><strong>Your files stay on your Mac.</strong> We do not run a cloud database that copies or stores your business files.</li>
+<li><strong>Read-only &amp; logged.</strong> Broman OS reads only the folders you explicitly pick, and logs every read in a plain text file (<code>reads.log</code>) you can inspect anytime.</li>
+<li><strong>Hard-blocked sensitive areas.</strong> Passwords, browser cookies, email bodies, banking records, personal IDs, and personal chat apps are blocked by rule.</li>
+<li><strong>Your AI accounts are yours.</strong> When AI models process a prompt, it runs through <strong>your own</strong> Claude, Gemini, or Apollo accounts — never through our shared account.</li>
+<li><strong>5-minute exit.</strong> You can revoke remote access with one click and uninstall Broman OS cleanly in about 5 minutes.</li>
+</ol>
+
+<h2>2. What Is Read vs. What Is Never Touched</h2>
+<h3>A. What Broman OS Reads (Only What You Allow)</h3>
+<ul>
+<li><strong>Chosen Project Folders:</strong> Only the specific local folder(s) you explicitly select during setup (for example, your relaunch notes, product sheets, or exported CSVs). Files are indexed read-only; nothing is silently moved or deleted.</li>
+<li><strong>Public News &amp; Web Sources:</strong> Public RSS feeds, regulatory notices, and <code>robots.txt</code>-permitted public brand websites you choose to watch.</li>
+<li><strong>Items You Send Directly:</strong> Links, voice notes, text messages, or official exports (such as your own LinkedIn <code>Connections.csv</code> / <code>Shares.csv</code>) that you deliberately drop into Bromni Direct or your <code>library/</code> folder.</li>
+<li><strong>Minimal Signup &amp; Billing Data Collected by Us:</strong> Only your name, email address, phone number, business/brand name (optional), and payment/invoice details needed to onboard you, provide support, and comply with Indian tax law.</li>
+</ul>
+<h3>B. What Is NEVER Touched (Hard Deny List)</h3>
+<p>Blocked by local configuration rules so even an accidental click cannot read them:</p>
+<ul>
+<li><strong>Credentials &amp; Secrets:</strong> Password managers, system Keychain, browser profiles and saved logins/cookies, SSH keys, and <code>.env</code> / API secret files.</li>
+<li><strong>Private Email &amp; Personal Chats:</strong> Raw email databases/inboxes (unless you explicitly connect Gmail Drafts inside your own Claude account), WhatsApp, iMessage, and personal chat apps.</li>
+<li><strong>Financial &amp; Identity Documents:</strong> Bank statements, tax/accounting logins, Aadhaar, PAN copies, passports, medical records, and unrelated personal/family folders.</li>
+<li><strong>Unapproved Folders:</strong> Any folder outside your explicitly approved list.</li>
+</ul>
+
+<h2>3. Where Your Data Lives</h2>
+<div class="lb-scroll">
+<table class="p-table">
+<thead><tr><th scope="col">Data type</th><th scope="col">Where it lives</th><th scope="col">Does the Provider have a copy?</th></tr></thead>
+<tbody>
+<tr><th scope="row">Your files, library index, drafts, <code>reads.log</code></th><td>Locally on <strong>your MacBook Air</strong> (<code>~/BromanOS</code> and your chosen folders)</td><td><strong>No.</strong> Never uploaded to any Provider server.</td></tr>
+<tr><th scope="row">Remote access tunnel (during setup/patches)</th><td>Encrypted peer-to-peer over <strong>your own Tailscale tailnet</strong></td><td><strong>No stored files.</strong> You revoke the node share right after each session.</td></tr>
+<tr><th scope="row">Signup, agreement &amp; invoice records</th><td>Provider's private accounting/client records</td><td><strong>Yes</strong> — only name, email, phone, signed agreement, and invoice/payment reference.</td></tr>
+<tr><th scope="row">Support messages you send us</th><td>Email / messaging thread you use to contact us</td><td><strong>Yes</strong> — deleted on request within 7 business days after termination (except billing records kept for Indian tax law).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>4. What Third-Party AI Model Providers See (Your Accounts Are Your Own)</h2>
+<p>Broman OS routes work through <strong>your own third-party accounts</strong> so you keep direct control:</p>
+<div class="lb-scroll">
+<table class="p-table">
+<thead><tr><th scope="col">Provider / service</th><th scope="col">What sees your data</th><th scope="col">Built-in privacy guardrail</th></tr></thead>
+<tbody>
+<tr><th scope="row">Anthropic (Claude / Claude Code), your own Claude Pro account</th><td>Receives only the specific prompts and file excerpts needed for private analysis, drafts, or spreadsheet tasks you initiate.</td><td>You sign into the unmodified official Claude binary with <strong>your own account</strong> and keep <strong>AI model training OFF</strong> in your Claude settings.</td></tr>
+<tr><th scope="row">Google (Gemini Free API / Google AI), public research leg</th><td><strong>Public web queries and public news summaries ONLY.</strong></td><td>Hard privacy gate: <strong>private business files, recipes, pricing, and contact lists are NEVER sent to Gemini Free.</strong></td></tr>
+<tr><th scope="row">Apollo.io, optional Simple Reporting Scout, your own account</th><td>Only the specific target search queries or approved contacts you choose to enrich via Apollo's official OAuth MCP connector.</td><td>Uses <strong>your own brand work-email account</strong> with AI model training OFF. We <strong>never</strong> bulk-upload your private contact list into Apollo.</td></tr>
+<tr><th scope="row">Tailscale, your own Personal Free account</th><td>Encrypted network metadata required to connect your phone to your MacBook Air (and temporary setup share when you enable it).</td><td>Peer-to-peer encrypted; you control and revoke access in one click.</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Cross-Border Transfer Note (DPDP Act, Section 16):</em> Cloud AI providers you connect (such as Anthropic and Google) process prompts on servers outside India (including the United States). Under Section 16 of India's DPDP Act, 2023, cross-border transfers are permitted except to countries restricted by the Central Government. Your use of those third-party services is governed directly by your own terms and privacy settings with each vendor.</p>
+
+<h2>5. India Legal Alignment (DPDP Act, 2023 &amp; IT Act, 2000)</h2>
+<ul>
+<li><strong>Roles under the DPDP Act, 2023:</strong>
+<ul>
+<li>For your own business files, contacts, and third-party personal data on your MacBook Air, <strong>you are the Data Fiduciary</strong> (you decide what is read and why). We act only on your supervised instructions during setup/patch windows and do not store your files.</li>
+<li>For your signup, contact, and billing details (name, email, phone, invoice details), <strong>we are the Data Fiduciary</strong> and use them solely to deliver the Service, provide support, and maintain tax/accounting records.</li>
+</ul></li>
+<li><strong>Consent (DPDP Section 6):</strong> Consent for signup and setup is clear, specific, informed, and given by an affirmative checkbox or signature — and is just as easy to withdraw.</li>
+<li><strong>Security Safeguards (DPDP Section 8(5) &amp; IT Act Section 43A/72A):</strong> Local-first architecture, hard-deny rules, live <code>reads.log</code>, revocable single-node Tailscale sharing, and zero credential storage.</li>
+<li><strong>Breach Notice (DPDP Section 8(6)):</strong> If we ever become aware of any unauthorized access or personal-data breach affecting data we handle for you, we will notify you <strong>the same day</strong> (within 24 hours) with full facts so you can take action and make any required statutory notifications.</li>
+<li><strong>Statutory Note on Phased Rollout:</strong> India's DPDP Rules, 2025 were notified on November 13, 2025 with phased enforcement through May 2027. We design to the full standard from day one. <em>(Statutory wording and Grievance Officer details are under legal review.)</em></li>
+</ul>
+
+<h2>6. How to Revoke Access, Export, or Delete Everything</h2>
+<p>You can exercise your rights (access, correction, withdrawal of consent, erasure, and grievance redressal) at any time:</p>
+<ol>
+<li><strong>Revoke Remote Access (Instant — 10 seconds):</strong> Open your Tailscale admin console or app → select your MacBook Air → click <strong>Revoke share</strong> for Provider.</li>
+<li><strong>Stop AI Connectors (1 minute):</strong> Turn off or disconnect Apollo / Google connectors inside your own Claude settings.</li>
+<li><strong>Remove Broman OS Completely (5 minutes):</strong> Save your copy of <code>reads.log</code> and any reports you want to keep; close Broman OS and delete the <code>~/BromanOS</code> folder. Nothing remains running in the background.</li>
+<li><strong>Delete Our Records of You:</strong> Email <code>[GRIEVANCE / SUPPORT EMAIL]</code> asking us to erase your contact and support records. We will delete them and confirm in writing within <strong>7 business days</strong>, retaining only invoices/payment records we are legally required to keep under Indian tax law (typically up to 8 years under the Income-tax Act).</li>
+</ol>
+
+<h2>7. Grievance &amp; Privacy Contact</h2>
+<ul>
+<li><strong>Name / Role:</strong> <code>[PROVIDER NAME / GRIEVANCE OFFICER — update upon incorporation]</code></li>
+<li><strong>Email:</strong> <code>[PRIVACY / SUPPORT EMAIL]</code></li>
+<li><strong>Address:</strong> <code>[PROVIDER REGISTERED ADDRESS, INDIA]</code></li>
+<li><strong>Response Time:</strong> Acknowledgement within <strong>48 hours</strong>; resolution within <strong>15 days</strong> (and well inside statutory DPDP timelines).</li>
+</ul>
+</article>
+
+</main>
+<footer class="p-foot lb-foot"><p>Broman OS by Broman Labs</p><ul><li><a href="../features/index.html">Features</a></li><li><a href="../why/index.html">Why Broman OS</a></li><li><a href="../try/index.html#join">Join the beta</a></li><li><a href="../terms/index.html">Terms</a></li><li><a href="index.html" aria-current="page">Privacy</a></li></ul></footer>
+</body>
+</html>
