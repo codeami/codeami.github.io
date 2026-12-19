@@ -3,7 +3,7 @@ const { readdirSync, readFileSync, existsSync, statSync, mkdtempSync, cpSync, wr
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { tmpdir } = require('node:os');
-const { join, dirname, extname, relative, sep } = require('node:path');
+const { join, dirname, extname, relative, sep, posix } = require('node:path');
 const { root, pages, templates } = require('./pages');
 
 const origin = 'http://127.0.0.1:4173';
@@ -12,7 +12,57 @@ const mission = 'A software factory made of AI helpers, shown open: what it does
 // Overflow that exists today and is waiting for a page fix. Delete the entry when the page is fixed.
 const knownOverflow = {};
 
-for (const file of pages) {
+// Opt-in quick mode (CHANGED_ONLY=1): screenshot only HTML pages changed since origin/main
+// plus uncommitted changes. Any shared site asset edit or git error falls back to all pages.
+function selectScreenshotPages(allPages) {
+  if (process.env.CHANGED_ONLY !== '1') return allPages;
+
+  const runGit = (args) => execFileSync(
+    'git',
+    ['-c', 'safe.directory=*', ...args],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  let changed;
+  try {
+    let base = 'origin/main';
+    try {
+      runGit(['rev-parse', '--verify', base]);
+    } catch {
+      base = 'main';
+      runGit(['rev-parse', '--verify', base]);
+    }
+    const splitZ = (out) => out.split('\0').filter(Boolean);
+    changed = [
+      ...splitZ(runGit(['diff', '-z', '--name-only', `${base}...HEAD`])),
+      ...splitZ(runGit(['diff', '-z', '--name-only', 'HEAD'])),
+      ...splitZ(runGit(['ls-files', '-z', '--others', '--exclude-standard'])),
+    ];
+  } catch {
+    return allPages;
+  }
+
+  const isSharedSiteAsset = (f) => {
+    if (f.startsWith('tests/') || f.startsWith('playwright.config')) return false;
+    return /\.(css|js|mjs|svg|png|webp|jpe?g|woff2?|ttf)$/i.test(f)
+      || f === 'share.json'
+      || f === 'broman-os/brain/brain-data.json';
+  };
+
+  if (changed.some(isSharedSiteAsset)) return allPages;
+
+  const pageSet = new Set(allPages);
+  const picked = new Set(changed.filter((f) => pageSet.has(f)));
+  const embeds = (file) => [...readFileSync(join(root, file), 'utf8').matchAll(/<iframe[^>]*\ssrc="([^"?#]+)/gi)]
+    .map((m) => {
+      const target = posix.join(posix.dirname(file), m[1]);
+      return target.endsWith('/') ? `${target}index.html` : target;
+    });
+  return allPages.filter((f) => picked.has(f) || embeds(f).some((t) => picked.has(t)));
+}
+
+const screenshotPages = selectScreenshotPages(pages);
+
+for (const file of screenshotPages) {
   test(`${file}: loads clean, fits the width, matches the baseline`, async ({ page }) => {
     const problems = [];
     page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));

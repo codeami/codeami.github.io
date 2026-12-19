@@ -5,6 +5,7 @@
   "scripts": {
     "lint": "npx -y oxlint@1.95.0",
     "test": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test",
+    "test:changed": "gitdir=$(git rev-parse --path-format=absolute --git-common-dir) && docker run --rm --ipc=host -e CHANGED_ONLY=1 -v \"$PWD\":/work -v \"$gitdir\":\"$gitdir\" -w /work mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test",
     "test:update": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test --update-snapshots",
     "test:host": "playwright test"
   },
