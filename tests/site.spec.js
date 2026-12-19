@@ -3,7 +3,7 @@ const { readdirSync, readFileSync, existsSync, statSync, mkdtempSync, cpSync, wr
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { tmpdir } = require('node:os');
-const { join, dirname, extname, relative, sep } = require('node:path');
+const { join, dirname, extname, relative, sep, posix } = require('node:path');
 const { root, pages, templates } = require('./pages');
 
 const origin = 'http://127.0.0.1:4173';
@@ -15,36 +15,30 @@ const knownOverflow = {};
 // Opt-in quick mode (CHANGED_ONLY=1): screenshot only HTML pages changed since origin/main
 // plus uncommitted changes. Any shared site asset edit or git error falls back to all pages.
 function selectScreenshotPages(allPages) {
-  if (!['1', 'true'].includes(String(process.env.CHANGED_ONLY || '').toLowerCase())) return allPages;
+  if (process.env.CHANGED_ONLY !== '1') return allPages;
 
+  const runGit = (args) => execFileSync(
+    'git',
+    ['-c', 'safe.directory=*', '-c', 'core.quotepath=false', ...args],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
   let changed;
-  if (process.env.CHANGED_FILES !== undefined) {
-    const raw = process.env.CHANGED_FILES.split(/\r?\n/).map((f) => f.trim()).filter(Boolean);
-    if (raw.includes('__GIT_ERROR__')) return allPages;
-    changed = raw;
-  } else {
-    const runGit = (args) => execFileSync(
-      'git',
-      ['-c', 'safe.directory=*', '-c', 'core.quotepath=false', ...args],
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    );
+  try {
+    let base = 'origin/main';
     try {
-      let base = 'origin/main';
-      try {
-        runGit(['rev-parse', '--verify', base]);
-      } catch {
-        base = 'main';
-        runGit(['rev-parse', '--verify', base]);
-      }
-      const splitZ = (out) => out.split('\0').filter(Boolean);
-      changed = [
-        ...splitZ(runGit(['diff', '-z', '--name-only', `${base}...HEAD`])),
-        ...splitZ(runGit(['diff', '-z', '--name-only', 'HEAD'])),
-        ...splitZ(runGit(['ls-files', '-z', '--others', '--exclude-standard'])),
-      ];
+      runGit(['rev-parse', '--verify', base]);
     } catch {
-      return allPages;
+      base = 'main';
+      runGit(['rev-parse', '--verify', base]);
     }
+    const splitZ = (out) => out.split('\0').filter(Boolean);
+    changed = [
+      ...splitZ(runGit(['diff', '-z', '--name-only', `${base}...HEAD`])),
+      ...splitZ(runGit(['diff', '-z', '--name-only', 'HEAD'])),
+      ...splitZ(runGit(['ls-files', '-z', '--others', '--exclude-standard'])),
+    ];
+  } catch {
+    return allPages;
   }
 
   const normalized = changed.map((f) => f.replace(/\\/g, '/').replace(/^\.\//, ''));
@@ -59,7 +53,12 @@ function selectScreenshotPages(allPages) {
 
   const pageSet = new Set(allPages);
   const picked = new Set(normalized.filter((f) => pageSet.has(f)));
-  return allPages.filter((f) => picked.has(f));
+  const embeds = (file) => [...readFileSync(join(root, file), 'utf8').matchAll(/<iframe[^>]*\ssrc="([^"?#]+)/gi)]
+    .map((m) => {
+      const target = posix.join(posix.dirname(file), m[1]);
+      return target.endsWith('/') ? `${target}index.html` : target;
+    });
+  return allPages.filter((f) => picked.has(f) || embeds(f).some((t) => picked.has(t)));
 }
 
 const screenshotPages = selectScreenshotPages(pages);
