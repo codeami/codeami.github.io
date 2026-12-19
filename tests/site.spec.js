@@ -19,7 +19,7 @@ function selectScreenshotPages(allPages) {
 
   const runGit = (args) => execFileSync(
     'git',
-    ['-c', 'safe.directory=*', '-c', 'core.quotepath=false', ...args],
+    ['-c', 'safe.directory=*', ...args],
     { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
   let changed;
@@ -41,7 +41,6 @@ function selectScreenshotPages(allPages) {
     return allPages;
   }
 
-  const normalized = changed.map((f) => f.replace(/\\/g, '/').replace(/^\.\//, ''));
   const isSharedSiteAsset = (f) => {
     if (f.startsWith('tests/') || f.startsWith('playwright.config')) return false;
     return /\.(css|js|mjs|svg|png|webp|jpe?g|woff2?|ttf)$/i.test(f)
@@ -49,10 +48,10 @@ function selectScreenshotPages(allPages) {
       || f === 'broman-os/brain/brain-data.json';
   };
 
-  if (normalized.some(isSharedSiteAsset)) return allPages;
+  if (changed.some(isSharedSiteAsset)) return allPages;
 
   const pageSet = new Set(allPages);
-  const picked = new Set(normalized.filter((f) => pageSet.has(f)));
+  const picked = new Set(changed.filter((f) => pageSet.has(f)));
   const embeds = (file) => [...readFileSync(join(root, file), 'utf8').matchAll(/<iframe[^>]*\ssrc="([^"?#]+)/gi)]
     .map((m) => {
       const target = posix.join(posix.dirname(file), m[1]);
