@@ -44,7 +44,8 @@ The Blog posts and `broman-os/arena.html` are built from the owner's private dra
 End-to-end tests (Playwright, in `tests/`) walk the repo for every HTML page, so new pages are covered without a list. Each page is opened at 390px and 1280px and must: load with no console errors, failed requests or broken internal links; not scroll sideways; and match its committed screenshot in `tests/__screenshots__/` (1 in 1000 pixels may differ; the live chart canvas is masked). One more test checks that no published file holds a loopback, tailnet or home-directory address (the patterns are in `tests/site.spec.js`). Another fails when a page or brain data file uses wording that undersells the work (the phrase list is in the same file). Build templates (files with `%%PLACEHOLDER%%`) are not pages and are skipped.
 
     npm ci
-    npm test              # run everything (needs Docker)
+    npm test              # run everything (needs Docker); do this before publishing
+    npm run test:changed  # while working: screenshot only changed pages (rules in VERIFY.md)
     npm run test:update   # on purpose: rewrite the baseline screenshots, then commit them
     npm run lint          # oxlint; rules in .oxlintrc.json (no var, prefer const, strict equality, no unused variables); CI runs it before the tests
 
