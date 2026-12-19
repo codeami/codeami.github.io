@@ -17,6 +17,8 @@ Browser: `chrome-devtools-axi` (Chromium). It has no coordinate click, so it cli
 
 Automated suite, for the checks that need no eyes: `npm ci`, then `npm run test:host` (Chromium, no Docker). On a Mac its screenshot checks always fail, because the baselines are Linux ones; the load, console, link and sideways-scroll checks stay valid. `npm test` (Docker) matches CI.
 
+Use `npm run test:changed` (or `CHANGED_ONLY=1 npm run test:host`) while work is in progress to screenshot only HTML pages changed since `origin/main` (shared CSS, JS, or asset changes fall back to all pages); run `npm test` for the full suite before publishing.
+
 Browser matrix: Chromium always. WebKit for motion- or layout-heavy pages (the map, the pipeline clip) only when `~/Library/Caches/ms-playwright` holds a `webkit-*` folder; on 2026-11-23 it held only Chromium, so WebKit was not run. If it is missing, say "WebKit not run" in your report. Do not claim it.
 
 ## Drive

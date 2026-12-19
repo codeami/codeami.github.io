@@ -5,6 +5,7 @@
   "scripts": {
     "lint": "npx -y oxlint@1.95.0",
     "test": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test",
+    "test:changed": "CHANGED_FILES=$(base=$(git rev-parse --verify -q origin/main >/dev/null 2>&1 && echo origin/main || echo main) && git -c core.quotepath=false diff --name-only \"$base...HEAD\" && git -c core.quotepath=false diff --name-only HEAD && git -c core.quotepath=false ls-files --others --exclude-standard || printf '__GIT_ERROR__\\n') docker run --rm --ipc=host -e CHANGED_ONLY=1 -e CHANGED_FILES -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test",
     "test:update": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test --update-snapshots",
     "test:host": "playwright test"
   },
