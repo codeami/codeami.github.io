@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="purpose" content="Series post 1 (harness fundamentals). Built on the radar post's panel layout.">
+<title>A model alone is not enough: the harness does the rest</title>
+<meta name="description" content="A model only reads words and writes words. Everything that makes it useful sits around it: rules, notes, tools, checks and a person's yes. That wrapping is the harness.">
+<meta property="og:title" content="A model alone is not enough: the harness does the rest">
+<meta property="og:type" content="article">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-2: #eef2f6;
+  --fg: #14171a;
+  --muted: #525c66;
+  --line: #d6dde4;
+  --accent: #1858a8;
+  --accent-soft: #e7f0fb;
+  --adopt-bg: #e3f5ec;
+  --adopt-fg: #13613c;
+  --trial-bg: #e7f0fb;
+  --trial-fg: #154d96;
+  --assess-bg: #fef4dc;
+  --assess-fg: #825600;
+  --hold-bg: #fbe9e7;
+  --hold-fg: #93271e;
+  --owner-bg: #fff8e6;
+  --owner-border: #d99b00;
+  --owner-fg: #5c4000;
+  --svg-card: #ffffff;
+  --svg-head: #eef2f6;
+  --svg-stroke: #3b4856;
+  --svg-edge: #5a6877;
+  /* Radar SVG tokens */
+  --ink: #14171a;
+  --mut: #525c66;
+  --soft: #eef2f6;
+  --hair: #cfd7e0;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216;
+    --surface: #171c22;
+    --surface-2: #1f262e;
+    --fg: #edf1f5;
+    --muted: #a4b0bc;
+    --line: #2d3640;
+    --accent: #7ab3ff;
+    --accent-soft: #1a2a40;
+    --adopt-bg: #123324;
+    --adopt-fg: #7ce2af;
+    --trial-bg: #172b45;
+    --trial-fg: #8fc0ff;
+    --assess-bg: #36290c;
+    --assess-fg: #ffd166;
+    --hold-bg: #3b1917;
+    --hold-fg: #ff9b93;
+    --owner-bg: #2e240b;
+    --owner-border: #e0a81b;
+    --owner-fg: #ffe08a;
+    --svg-card: #171c22;
+    --svg-head: #222a33;
+    --svg-stroke: #8a99a8;
+    --svg-edge: #9aa8b6;
+    --ink: #edf1f5;
+    --mut: #a4b0bc;
+    --soft: #1f262e;
+    --hair: #33404d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1216;
+  --surface: #171c22;
+  --surface-2: #1f262e;
+  --fg: #edf1f5;
+  --muted: #a4b0bc;
+  --line: #2d3640;
+  --accent: #7ab3ff;
+  --accent-soft: #1a2a40;
+  --adopt-bg: #123324;
+  --adopt-fg: #7ce2af;
+  --trial-bg: #172b45;
+  --trial-fg: #8fc0ff;
+  --assess-bg: #36290c;
+  --assess-fg: #ffd166;
+  --hold-bg: #3b1917;
+  --hold-fg: #ff9b93;
+  --owner-bg: #2e240b;
+  --owner-border: #e0a81b;
+  --owner-fg: #ffe08a;
+  --svg-card: #171c22;
+  --svg-head: #222a33;
+  --svg-stroke: #8a99a8;
+  --svg-edge: #9aa8b6;
+  --ink: #edf1f5;
+  --mut: #a4b0bc;
+  --soft: #1f262e;
+  --hair: #33404d;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body { max-width: 100%; overflow-x: hidden; }
+main { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { opacity: 0.85; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+blockquote.poem {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 6px 6px 0;
+  font-style: italic;
+  font-size: 15px;
+}
+blockquote.poem cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+blockquote.owner-quote {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--owner-border);
+  border-radius: 6px;
+}
+blockquote.owner-quote p {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  color: var(--fg);
+}
+.quote-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.quote-src { font-size: 13px; color: var(--muted); }
+.ok-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--owner-bg);
+  color: var(--owner-fg);
+  border: 1px solid var(--owner-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+header.post-head {
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+}
+.head-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.theme-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-2); }
+
+h1 {
+  font-size: clamp(1.72rem, 4.7vw, 2.35rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 12px 0 8px;
+}
+h1 mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.subtitle {
+  color: var(--muted);
+  font-style: italic;
+  margin: 0 0 12px;
+  font-size: 1.03rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: var(--muted);
+}
+.meta { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+
+nav.index {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+}
+nav.index h2 {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+nav.index ol { margin: 0; padding-left: 20px; }
+nav.index li { margin: 3px 0; }
+
+section.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 0 0 22px;
+  background: var(--bg);
+}
+section.panel h2 {
+  font-size: 1.32rem;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+section.panel h2 .pnum {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+section.panel h3 {
+  font-size: 1.03rem;
+  margin: 18px 0 8px;
+  color: var(--fg);
+}
+section.panel p { margin: 0 0 11px; }
+section.panel ul, section.panel ol { margin: 0 0 12px; padding-left: 22px; }
+section.panel li { margin-bottom: 5px; }
+
+.principle, .box-rough {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+.principle { border-left: 3.5px solid var(--accent); }
+.test-line {
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 2.5px solid var(--line);
+  padding-left: 10px;
+  margin: 8px 0 12px;
+}
+.test-line strong { color: var(--fg); font-family: var(--font-mono); font-size: 12.5px; }
+
+.sec-refs {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.sec-refs strong {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg);
+  margin-right: 4px;
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.pillar-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 13px;
+}
+.pillar-card > strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.pillar-card p { font-size: 14.5px; margin: 0; color: var(--muted); }
+
+.w5-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.w5-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 13.5px;
+}
+.w5-card strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+/* Visual comparison galleries */
+.vis-exp {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.vis-exp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.shot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.shot-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+figure.shot {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+figure.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+figure.shot figcaption {
+  padding: 7px 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+figure.shot figcaption strong { color: var(--fg); }
+
+figure.fig-box {
+  margin: 14px 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+figure.fig-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+figure.fig-box figcaption {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 10px;
+  text-align: left;
+}
+
+/* Adoption Radar SVG & Ring Bar */
+svg.radar-svg { max-width: 600px; width: 100%; height: auto; display: block; margin: 8px auto; }
+.ring { fill: none; stroke: var(--hair); stroke-width: 1.2; }
+.rl { fill: var(--mut); font: 600 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.ql { fill: var(--ink); font: 700 13px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.d { stroke: var(--ink); stroke-width: 1.4; }
+.d-Adopt { fill: var(--adopt-fg); stroke: var(--adopt-fg); }
+.d-Trial { fill: var(--bg); stroke: var(--trial-fg); stroke-width: 1.8; }
+.d-Assess { fill: var(--assess-fg); stroke: var(--assess-fg); }
+.d-Hold { fill: var(--hold-bg); stroke: var(--hold-fg); stroke-dasharray: 3 2; }
+.n { font: 700 9.5px var(--font-mono); }
+.n-Adopt { fill: #ffffff; }
+.n-Trial { fill: var(--trial-fg); }
+.n-Assess { fill: #ffffff; }
+.n-Hold { fill: var(--hold-fg); }
+
+.ring-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin: 12px 0;
+}
+.rb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+.rb-legend { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); }
+.rb-track {
+  display: flex;
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.rb-seg { display: block; height: 100%; }
+.rb-Adopt { background: #16794b; }
+.rb-Trial { background: #1d64bd; }
+.rb-Assess { background: #c48400; }
+.rb-Hold { background: #b83227; }
+.rb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.rb-chip { display: inline-flex; align-items: center; gap: 5px; }
+.rb-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.rb-ret { margin-left: auto; color: var(--muted); }
+
+/* Badges */
+span.ring {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  stroke: none;
+}
+.ring-adopt { background: var(--adopt-bg); color: var(--adopt-fg); }
+.ring-trial { background: var(--trial-bg); color: var(--trial-fg); }
+.ring-assess { background: var(--assess-bg); color: var(--assess-fg); }
+.ring-hold { background: var(--hold-bg); color: var(--hold-fg); }
+
+.mini-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.mp-new { background: var(--adopt-bg); color: var(--adopt-fg); border-color: transparent; }
+.mp-up { background: var(--trial-bg); color: var(--trial-fg); border-color: transparent; }
+.mp-down { background: var(--assess-bg); color: var(--assess-fg); border-color: transparent; }
+.mp-avoid { background: var(--hold-bg); color: var(--hold-fg); border-color: transparent; }
+.mp-parked { background: var(--surface-2); color: var(--muted); }
+.mp-superseded { background: var(--assess-bg); color: var(--assess-fg); border-color: transparent; }
+
+.ring-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ring-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.ring-card p { font-size: 14px; margin: 6px 0 0; color: var(--muted); }
+
+.exp-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin: 8px 0;
+}
+.exp-card .exp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.exp-card p { font-size: 14px; margin: 0 0 6px; }
+.exp-card p:last-child { margin-bottom: 0; }
+
+/* Accordions (all collapsed by default) */
+details.quad, details.fold {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 10px 0;
+  background: var(--surface);
+  padding: 0 14px;
+}
+details.quad > summary, details.fold > summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+details.quad > summary::-webkit-details-marker,
+details.fold > summary::-webkit-details-marker { display: none; }
+details.quad > summary::after, details.fold > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+details.quad[open] > summary::after, details.fold[open] > summary::after { content: "−"; }
+.sum-sub { font-weight: 400; color: var(--muted); }
+.quad-body, .fold-body { padding-bottom: 12px; }
+
+.cat-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 10px 0 6px;
+}
+.radar-list { list-style: none; padding: 0; margin: 0; }
+.radar-list li {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.radar-list .r-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.r-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.r-note { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+.mit-line { margin-top: 4px; font-size: 13px; border-left: 2.5px solid var(--accent); padding-left: 8px; }
+
+.tbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th {
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+
+.glossary { display: grid; grid-template-columns: 1fr; gap: 7px; margin: 8px 0; }
+.g-item {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-size: 14px;
+}
+
+.companion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.comp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 13px;
+}
+.comp-card > strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.comp-card p { font-size: 14px; color: var(--muted); margin: 0; }
+
+.ref-list { padding-left: 20px; margin: 6px 0 0; }
+.ref-list li { margin-bottom: 7px; font-size: 14px; }
+
+.calc-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.calc-field label { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+.calc-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.calc-check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 8px 0 12px; }
+.calc-out {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+}
+
+footer.credits {
+  border-top: 1.5px solid var(--line);
+  margin-top: 26px;
+  padding-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  body { font-size: 15.5px; }
+  main { padding: 16px 12px 44px; }
+  section.panel { padding: 14px; }
+  .pillar-grid, .ring-grid, .calc-grid, .shot-grid, .shot-grid.three, .companion-grid { grid-template-columns: 1fr; }
+  .w5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  th, td { padding: 6px 7px; font-size: 12.5px; }
+}
+
+/* Post 1 additions: narrow figures that stay readable on a phone, tokens only */
+figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.fig-t { fill: var(--fg); font-family: var(--font-sans); font-size: 13px; font-weight: 700; }
+.fig-s { fill: var(--muted); font-family: var(--font-sans); font-size: 11.5px; }
+.fig-h { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+.cmp-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 8px 0 0; font-size: 14.5px; }
+.cmp-row span { display: block; }
+.cmp-row b { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-weight: 700; }
+</style>
+<link rel="stylesheet" href="../topbar.css">
+</head>
+<body>
+<header class="p-nav tb">
+  <a class="p-brand tb-brand" href="../../index.html"><img src="../kit/bosun.svg" alt=""><span>Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+  <nav class="tb-links" id="tb-links" aria-label="Site"><a href="../index.html">Meta-Factory</a><a href="../../case-studies/index.html">Case studies</a><a href="index.html" aria-current="page">Blog</a><a href="../../about/index.html">About</a><a href="../../work-with-me/index.html">Work with me</a></nav></header>
+<main>
+
+<header class="post-head">
+  <div class="head-bar">
+    <div class="kicker">Broman Labs · Harness, step by step · Post 1 of 4</div>
+    <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dark mode</button>
+  </div>
+
+  <h1>A model alone is not enough: <mark>the harness</mark> does the rest</h1>
+  <p class="subtitle">An AI model only reads words and writes words. Everything that makes it useful sits around it. That wrapping has a name, and it decides how good your AI feels.</p>
+
+  <div class="chips" aria-label="Post tags">
+    <span class="chip">Harness basics</span>
+    <span class="chip">For beginners</span>
+    <span class="chip">Models and tools</span>
+    <span class="chip">Start here</span>
+  </div>
+  <div class="meta">Ashish Raina, Broman Labs · Series: Harness, step by step (post 1 of 4) · Power card: none · 20 Dec 2026 · About 8 min read</div>
+  <div class="principle" id="journey" style="margin-top:12px"><strong>The story behind this series.</strong> I am an IT manager moving from a service job to co-founder. I am building my own AI setup as I go. This series shares each step, in plain words. Post 1 starts where I started: why a model alone was not enough.</div>
+</header>
+
+<nav class="index" aria-label="Panel index">
+  <h2>In this post (7 panels)</h2>
+  <ol>
+    <li><a href="#panel-1">The problem: the same AI, a good day and a bad day</a></li>
+    <li><a href="#panel-2">The idea: the engine is not the car</a></li>
+    <li><a href="#panel-3">Five things a model cannot do alone</a></li>
+    <li><a href="#panel-4">Two rings: the maker's harness and yours</a></li>
+    <li><a href="#panel-5">What I see, and a test you can run</a></li>
+    <li><a href="#panel-6">Why it matters, and what comes next</a></li>
+    <li><a href="#panel-7">Try it yourself</a></li>
+  </ol>
+</nav>
+
+<!-- PANEL 1 -->
+<section class="panel" id="panel-1">
+  <h2><span class="pnum">1</span>The problem: the same AI, a good day and a bad day</h2>
+  <p>You ask an AI for help. The first answer is sharp. You feel you have found a clever assistant.</p>
+  <p>An hour later it forgets what you told it. Tomorrow it has never heard of you. Sooner or later you hit one of these:</p>
+  <ul>
+    <li><strong>It forgets.</strong> Every new chat starts blank. You explain yourself again.</li>
+    <li><strong>It sounds sure and is wrong.</strong> The answer reads well. A fact in it is made up.</li>
+    <li><strong>It talks about doing a thing and does not do it.</strong> It tells you how to fix the file. It never touches the file.</li>
+    <li><strong>Switch the app and it feels like a different person.</strong> Same company, same name, different results.</li>
+  </ul>
+  <p>Most people blame the model. They wait for the next, bigger one.</p>
+  <p>I think that is only half the story. The other half is everything wrapped around the model. That wrapping has a name: the <strong>harness</strong>. This series is about it, one step at a time. This is step one.</p>
+</section>
+
+<!-- PANEL 2 -->
+<section class="panel" id="panel-2">
+  <h2><span class="pnum">2</span>The idea: the engine is not the car</h2>
+  <p>A car engine on a workbench cannot take you to the shop. It makes noise. You also need wheels, a steering wheel, brakes, a fuel line and a seat belt.</p>
+  <p>The engine is the <strong>model</strong>. The rest of the car is the <strong>harness</strong>.</p>
+
+  <div class="principle">
+    <strong>The idea in one sentence:</strong> A model is only as good as the harness around it. The harness is everything that is not the model. That means five parts: the rules you give it, the notes it can reopen, the tools it can use, the checks it must pass, and a person who says yes before anything risky.
+  </div>
+
+  <figure class="fig-box" id="fig-model-vs-harness">
+    <svg class="narrow" viewBox="0 0 360 430" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg">
+      <title id="f1-t">A model alone, and the same model inside a harness</title>
+      <desc id="f1-d">Top: a model alone only reads words and writes words. Bottom: the same model surrounded by five harness parts: instructions, memory, tools, checks, and your yes.</desc>
+
+      <text class="fig-h" x="10" y="18">A MODEL ALONE</text>
+      <g id="f1-alone"><title>The model alone: reads words, writes words</title>
+        <rect x="100" y="28" width="160" height="52" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+        <text class="fig-t" x="180" y="50" text-anchor="middle">Model</text>
+        <text class="fig-s" x="180" y="68" text-anchor="middle">reads words, writes words</text>
+      </g>
+      <text class="fig-s" x="180" y="102" text-anchor="middle">No memory. No hands. No second look.</text>
+
+      <line x1="10" y1="122" x2="350" y2="122" stroke="var(--line)" stroke-width="1"/>
+
+      <text class="fig-h" x="10" y="144">THE SAME MODEL, WITH A HARNESS</text>
+      <rect id="f1-frame" x="10" y="154" width="340" height="266" rx="12" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text class="fig-h" x="22" y="172" style="fill:var(--accent)">HARNESS</text>
+
+      <g id="f1-instr"><title>Instructions: your rules, up front</title>
+        <rect x="24" y="182" width="150" height="48" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+        <text class="fig-t" x="99" y="202" text-anchor="middle">Instructions</text>
+        <text class="fig-s" x="99" y="219" text-anchor="middle">your rules, up front</text>
+      </g>
+      <g id="f1-mem"><title>Memory: notes it can reopen</title>
+        <rect x="186" y="182" width="150" height="48" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+        <text class="fig-t" x="261" y="202" text-anchor="middle">Memory</text>
+        <text class="fig-s" x="261" y="219" text-anchor="middle">notes it can reopen</text>
+      </g>
+
+      <g id="f1-model"><title>The model, now at the centre</title>
+        <rect x="100" y="246" width="160" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text class="fig-t" x="180" y="270" text-anchor="middle" style="fill:var(--accent)">Model</text>
+        <text class="fig-s" x="180" y="288" text-anchor="middle">the engine</text>
+      </g>
+      <line x1="99" y1="230" x2="140" y2="246" stroke="var(--svg-edge)" stroke-width="1.4"/>
+      <line x1="261" y1="230" x2="220" y2="246" stroke="var(--svg-edge)" stroke-width="1.4"/>
+      <line x1="140" y1="302" x2="99" y2="318" stroke="var(--svg-edge)" stroke-width="1.4"/>
+      <line x1="220" y1="302" x2="261" y2="318" stroke="var(--svg-edge)" stroke-width="1.4"/>
+
+      <g id="f1-tools"><title>Tools: hands, such as files and search</title>
+        <rect x="24" y="318" width="150" height="48" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+        <text class="fig-t" x="99" y="338" text-anchor="middle">Tools</text>
+        <text class="fig-s" x="99" y="355" text-anchor="middle">hands: files, search</text>
+      </g>
+      <g id="f1-checks"><title>Checks: a test before it counts as done</title>
+        <rect x="186" y="318" width="150" height="48" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+        <text class="fig-t" x="261" y="338" text-anchor="middle">Checks</text>
+        <text class="fig-s" x="261" y="355" text-anchor="middle">a test before "done"</text>
+      </g>
+      <g id="f1-yes"><title>Your yes: it asks before anything risky</title>
+        <rect x="70" y="376" width="220" height="34" rx="8" fill="var(--owner-bg)" stroke="var(--owner-border)" stroke-width="1.5"/>
+        <text class="fig-t" x="180" y="398" text-anchor="middle" style="fill:var(--owner-fg)">Your yes, when it matters</text>
+      </g>
+    </svg>
+    <figcaption><strong>Figure 1.</strong> One model, twice. On top, alone. Below, the same model inside a harness of five parts.</figcaption>
+  </figure>
+
+  <details class="fold" id="words">
+    <summary><span>Words in this post <small class="sum-sub">each with an everyday picture</small></span></summary>
+    <div class="fold-body">
+      <div class="glossary">
+        <div class="g-item"><strong>Model:</strong> the part that reads words and writes words. Claude, GPT and Gemini are models. Picture a very well-read friend who can only talk.</div>
+        <div class="g-item"><strong>Provider:</strong> the company that sells a model. Anthropic, OpenAI and Google are providers.</div>
+        <div class="g-item"><strong>Harness:</strong> everything around the model. The car around the engine. The kitchen around the cook.</div>
+        <div class="g-item"><strong>Prompt:</strong> what you type to the model. A note you hand to your friend.</div>
+        <div class="g-item"><strong>Context:</strong> what the model can see right now. Picture a desk. Only the papers on the desk count. When the chat ends, the desk is cleared.</div>
+        <div class="g-item"><strong>Tool:</strong> a button the model is allowed to press, such as "open this file" or "search the web". You hand your friend a phone and a pen.</div>
+        <div class="g-item"><strong>Agent:</strong> a model that keeps working with tools until the job is done. A helper who goes, looks, tries, comes back, and tries again.</div>
+        <div class="g-item"><strong>Check:</strong> a test that must pass before the work counts. A proofreader before you send the letter.</div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- PANEL 3 -->
+<section class="panel" id="panel-3">
+  <h2><span class="pnum">3</span>Five things a model cannot do alone</h2>
+  <p>Take the model away from everything else and five gaps show up. Each gap is filled by one part of the harness.</p>
+
+  <div class="pillar-grid">
+    <div class="pillar-card">
+      <strong>1. Remember</strong>
+      <p>Alone, a model starts blank in every chat. A harness gives it notes to read at the start and a place to write new ones. Picture a note on the fridge.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>2. Know your rules</strong>
+      <p>Alone, it guesses what you want. A harness loads a short rules file first. Picture the card you leave for a house sitter: feed the cat, never open the back door.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>3. Act</strong>
+      <p>Alone, it can only write words. A harness gives it tools: open a file, search, run a program. Your friend can now do the job, not just describe it.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>4. Check itself</strong>
+      <p>Alone, it sounds equally sure when it is right and when it is wrong. A harness adds a test that must pass, or a second reader. Picture a proofreader.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>5. Know when to ask</strong>
+      <p>Alone, it has no sense of what is risky. A harness stops before it sends, deletes or pays, and asks you. Picture the bank that wants a second signature on a big cheque.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>Put it in a loop</strong>
+      <p>Try, check, fix, try again, until the check passes. A model with tools, working in that loop, is what people call an <em>agent</em>.</p>
+    </div>
+  </div>
+
+  <div class="test-line"><strong>Test:</strong> Open the settings of the AI app you use. Look for "memory", "custom instructions" and a list of tools or connectors. Each one you find is a harness part that someone built for you.</div>
+</section>
+
+<!-- PANEL 4 -->
+<section class="panel" id="panel-4">
+  <h2><span class="pnum">4</span>Two rings: the maker's harness and yours</h2>
+  <p>The word "harness" is used in two ways. It helps to see both.</p>
+  <p>When you use an app such as Claude Code, ChatGPT or Codex, the app is itself a harness. Its maker built it around a model. I call that the <strong>inner harness</strong>. It changes when the maker ships an update, and you do not control it.</p>
+  <p>Then there is what you add on top. Your rules file. Your notes. Your own checks. Your list of what it may do without asking. I call that the <strong>outer harness</strong>. It is the ring you control.</p>
+
+  <figure class="fig-box" id="fig-rings">
+    <svg class="narrow" viewBox="0 0 360 330" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg">
+      <title id="f2-t">Three rings: the model, the maker's harness, and your harness</title>
+      <desc id="f2-d">Nested boxes. In the centre, the model. Around it, the inner harness built by the maker of the app. Around that, the outer harness that you add.</desc>
+      <g id="f2-outer"><title>Outer harness: yours</title>
+        <rect x="10" y="10" width="340" height="310" rx="14" fill="var(--owner-bg)" stroke="var(--owner-border)" stroke-width="1.6"/>
+        <text class="fig-t" x="26" y="34" style="fill:var(--owner-fg)">Outer harness: yours</text>
+        <text class="fig-s" x="26" y="51" style="fill:var(--owner-fg)">your rules, notes, checks, limits</text>
+        <text class="fig-s" x="180" y="306" text-anchor="middle" style="fill:var(--owner-fg)">You control this ring</text>
+      </g>
+      <g id="f2-inner"><title>Inner harness: the app maker's</title>
+        <rect x="40" y="68" width="280" height="214" rx="12" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+        <text class="fig-t" x="56" y="92">Inner harness: the maker's</text>
+        <text class="fig-s" x="56" y="109">the app: its loop, tools and screens</text>
+      </g>
+      <g id="f2-model"><title>The model</title>
+        <rect x="90" y="150" width="180" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text class="fig-t" x="180" y="192" text-anchor="middle" style="fill:var(--accent)">Model</text>
+        <text class="fig-s" x="180" y="211" text-anchor="middle">the engine</text>
+      </g>
+    </svg>
+    <figcaption><strong>Figure 2.</strong> The model sits in the middle. The maker's app is the middle ring. Your own harness is the outer ring.</figcaption>
+  </figure>
+
+  <p>This matters later. If your rules and notes live in the outer ring, you can take them with you when you change apps. If they live only inside one app, you start over.</p>
+  <p>That is the idea behind the third post in this series.</p>
+
+  <div class="sec-refs"><strong>Where this comes from:</strong> Birgitta Boeckeler and Chris Ford, Thoughtworks, "Harness engineering beyond skills" (video, 24 April 2026). My note of it is still unreviewed. · <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Anthropic, Building effective agents (2024)</a>: a model plus retrieval, tools and memory is the basic building block.</div>
+</section>
+
+<!-- PANEL 5 -->
+<section class="panel" id="panel-5">
+  <h2><span class="pnum">5</span>What I see, and a test you can run</h2>
+  <div class="box-rough"><strong>No benchmark here.</strong> This post is an argument, not a measurement. I did not run a controlled test for it. A later post in the series scores real harnesses on real tasks.</div>
+  <p>What I have is what I see every day in my own setup. Every AI tool I use loads one short rules file first. A small hook stops one risky habit before it runs. A gate checks the work before anything is pushed out.</p>
+  <p>None of these makes the model smarter. They make the same model more useful and safer. My reading: most of the gap people feel between "smart" and "useful" is harness, not model. I have no number for it.</p>
+
+  <h3>A five-minute test</h3>
+  <p>Do it with any AI app. The model stays the same. Only the harness changes.</p>
+  <div class="pillar-grid">
+    <div class="pillar-card">
+      <strong>Round A: bare</strong>
+      <p>Ask: "Help me plan next week." Read the answer. Keep it.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>Round B: with a small harness</strong>
+      <p>Paste six short lines first. Say who you are and what you work on. Give your rules and what "done" means. Say what it must ask first and what it must never do. Ask the same question. Then add: "Check your answer against my list."</p>
+    </div>
+  </div>
+  <div class="test-line"><strong>Test:</strong> Put round A and round B side by side. Which one would you rather receive? If it is B, you have just seen what a harness does. Six lines of text were the whole difference.</div>
+</section>
+
+<!-- PANEL 6 -->
+<section class="panel" id="panel-6">
+  <h2><span class="pnum">6</span>Why it matters, and what comes next</h2>
+  <p>Models change every few months. If you only chase the better model, you start again each time. The harness is the part that stays. It is also the part that is yours.</p>
+  <p>Writing your rules down has a second benefit. You find out what you really want from the AI. Many people have never put that into words. A new user who does this once gets better answers from day one.</p>
+  <p>Here is the plan for the four posts.</p>
+
+  <div class="companion-grid">
+    <div class="comp-card"><strong>1. Harness fundamentals (you are here)</strong><p>A model alone is not enough. It is only as good as the harness around it.</p></div>
+    <div class="comp-card"><strong>2. How to build a harness</strong><p>The five parts, one at a time, built in the smallest working way.</p></div>
+    <div class="comp-card"><strong>3. One harness for any provider and any machine</strong><p>Your harness written down as plain files, so it works with any model and on any computer.</p></div>
+    <div class="comp-card"><strong>4. The Arena: scoring harnesses</strong><p>With the parts and the plan in hand, we score real harnesses against each other.</p></div>
+  </div>
+</section>
+
+<!-- PANEL 7 -->
+<section class="panel" id="panel-7">
+  <h2><span class="pnum">7</span>Try it yourself</h2>
+  <ol>
+    <li><strong>Write six lines.</strong> Who you are. What you work on. Your rules. What "done" means. What it must ask first. What it must never do. Save them in a note.</li>
+    <li><strong>Paste them at the top of your next chat.</strong> Then ask for your task. Add: "Check your answer against my list."</li>
+    <li><strong>Pick one risky act</strong>, such as sending a message or deleting a file. Tell the AI it must ask you before it does that. You have just built the "know when to ask" part.</li>
+  </ol>
+  <div class="box-rough"><strong>Open questions.</strong> 1. This is an argument, not a measured result. 2. Many apps now have built-in memory. That blurs the line between "model" and "harness", and I draw it in one place among several. 3. The inner and outer ring split comes from one talk, and my note of it is unreviewed.</div>
+</section>
+
+<footer class="credits">
+  <details class="fold">
+    <summary><span>Credits &amp; sources <small class="sum-sub">figures and references</small></span></summary>
+    <div class="fold-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Asset or source</th><th>Made by</th><th>Licence / permission</th><th>Proof</th><th>Checked</th></tr></thead>
+          <tbody>
+            <tr><td>Figure 1: a model alone, and with a harness</td><td>Broman Labs (drawn for this post)</td><td>Own work</td><td>Inline SVG in this page</td><td>2026-12-19</td></tr>
+            <tr><td>Figure 2: three rings</td><td>Broman Labs (drawn for this post)</td><td>Own work</td><td>Inline SVG in this page</td><td>2026-12-19</td></tr>
+            <tr><td>Building effective agents (2024)</td><td>Anthropic</td><td>Linked reference only</td><td><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">anthropic.com/research/building-effective-agents</a></td><td>Link copied from the radar post; page not re-opened for this post</td></tr>
+            <tr><td>Harness engineering beyond skills (video, 24 April 2026)</td><td>Birgitta Boeckeler and Chris Ford, Thoughtworks</td><td>Linked reference only</td><td>From my own note, status unreviewed</td><td>Video not re-opened for this post</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</footer>
+
+<p class="meta">Series: Harness, step by step · <a href="how-to-build-a-harness.html">Next, post 2: How to build a harness →</a> · <a href="index.html">All posts</a></p>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  function applyTheme(mode) {
+    root.setAttribute("data-theme", mode);
+    if (btn) {
+      btn.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+      btn.setAttribute("aria-pressed", String(mode === "dark"));
+    }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
+  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("broman-theme", next); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

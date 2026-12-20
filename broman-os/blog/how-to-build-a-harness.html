@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="purpose" content="Series post 2 (how to build a harness). Same layout as post 1 and the radar post.">
+<title>How to build a harness: five small steps</title>
+<meta name="description" content="Build the five parts of a harness in order, each the smallest way that works: a rules file, notes in folders, a few tools, a check, and a list of things that need your yes.">
+<meta property="og:title" content="How to build a harness: five small steps">
+<meta property="og:type" content="article">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-2: #eef2f6;
+  --fg: #14171a;
+  --muted: #525c66;
+  --line: #d6dde4;
+  --accent: #1858a8;
+  --accent-soft: #e7f0fb;
+  --adopt-bg: #e3f5ec;
+  --adopt-fg: #13613c;
+  --trial-bg: #e7f0fb;
+  --trial-fg: #154d96;
+  --assess-bg: #fef4dc;
+  --assess-fg: #825600;
+  --hold-bg: #fbe9e7;
+  --hold-fg: #93271e;
+  --owner-bg: #fff8e6;
+  --owner-border: #d99b00;
+  --owner-fg: #5c4000;
+  --svg-card: #ffffff;
+  --svg-head: #eef2f6;
+  --svg-stroke: #3b4856;
+  --svg-edge: #5a6877;
+  /* Radar SVG tokens */
+  --ink: #14171a;
+  --mut: #525c66;
+  --soft: #eef2f6;
+  --hair: #cfd7e0;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216;
+    --surface: #171c22;
+    --surface-2: #1f262e;
+    --fg: #edf1f5;
+    --muted: #a4b0bc;
+    --line: #2d3640;
+    --accent: #7ab3ff;
+    --accent-soft: #1a2a40;
+    --adopt-bg: #123324;
+    --adopt-fg: #7ce2af;
+    --trial-bg: #172b45;
+    --trial-fg: #8fc0ff;
+    --assess-bg: #36290c;
+    --assess-fg: #ffd166;
+    --hold-bg: #3b1917;
+    --hold-fg: #ff9b93;
+    --owner-bg: #2e240b;
+    --owner-border: #e0a81b;
+    --owner-fg: #ffe08a;
+    --svg-card: #171c22;
+    --svg-head: #222a33;
+    --svg-stroke: #8a99a8;
+    --svg-edge: #9aa8b6;
+    --ink: #edf1f5;
+    --mut: #a4b0bc;
+    --soft: #1f262e;
+    --hair: #33404d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1216;
+  --surface: #171c22;
+  --surface-2: #1f262e;
+  --fg: #edf1f5;
+  --muted: #a4b0bc;
+  --line: #2d3640;
+  --accent: #7ab3ff;
+  --accent-soft: #1a2a40;
+  --adopt-bg: #123324;
+  --adopt-fg: #7ce2af;
+  --trial-bg: #172b45;
+  --trial-fg: #8fc0ff;
+  --assess-bg: #36290c;
+  --assess-fg: #ffd166;
+  --hold-bg: #3b1917;
+  --hold-fg: #ff9b93;
+  --owner-bg: #2e240b;
+  --owner-border: #e0a81b;
+  --owner-fg: #ffe08a;
+  --svg-card: #171c22;
+  --svg-head: #222a33;
+  --svg-stroke: #8a99a8;
+  --svg-edge: #9aa8b6;
+  --ink: #edf1f5;
+  --mut: #a4b0bc;
+  --soft: #1f262e;
+  --hair: #33404d;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body { max-width: 100%; overflow-x: hidden; }
+main { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { opacity: 0.85; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+blockquote.poem {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 6px 6px 0;
+  font-style: italic;
+  font-size: 15px;
+}
+blockquote.poem cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+blockquote.owner-quote {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--owner-border);
+  border-radius: 6px;
+}
+blockquote.owner-quote p {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  color: var(--fg);
+}
+.quote-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.quote-src { font-size: 13px; color: var(--muted); }
+.ok-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--owner-bg);
+  color: var(--owner-fg);
+  border: 1px solid var(--owner-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+header.post-head {
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+}
+.head-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.theme-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-2); }
+
+h1 {
+  font-size: clamp(1.72rem, 4.7vw, 2.35rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 12px 0 8px;
+}
+h1 mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.subtitle {
+  color: var(--muted);
+  font-style: italic;
+  margin: 0 0 12px;
+  font-size: 1.03rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: var(--muted);
+}
+.meta { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+
+nav.index {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+}
+nav.index h2 {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+nav.index ol { margin: 0; padding-left: 20px; }
+nav.index li { margin: 3px 0; }
+
+section.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 0 0 22px;
+  background: var(--bg);
+}
+section.panel h2 {
+  font-size: 1.32rem;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+section.panel h2 .pnum {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+section.panel h3 {
+  font-size: 1.03rem;
+  margin: 18px 0 8px;
+  color: var(--fg);
+}
+section.panel p { margin: 0 0 11px; }
+section.panel ul, section.panel ol { margin: 0 0 12px; padding-left: 22px; }
+section.panel li { margin-bottom: 5px; }
+
+.principle, .box-rough {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+.principle { border-left: 3.5px solid var(--accent); }
+.test-line {
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 2.5px solid var(--line);
+  padding-left: 10px;
+  margin: 8px 0 12px;
+}
+.test-line strong { color: var(--fg); font-family: var(--font-mono); font-size: 12.5px; }
+
+.sec-refs {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.sec-refs strong {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg);
+  margin-right: 4px;
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.pillar-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 13px;
+}
+.pillar-card > strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.pillar-card p { font-size: 14.5px; margin: 0; color: var(--muted); }
+
+.w5-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.w5-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 13.5px;
+}
+.w5-card strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+/* Visual comparison galleries */
+.vis-exp {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.vis-exp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.shot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.shot-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+figure.shot {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+figure.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+figure.shot figcaption {
+  padding: 7px 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+figure.shot figcaption strong { color: var(--fg); }
+
+figure.fig-box {
+  margin: 14px 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+figure.fig-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+figure.fig-box figcaption {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 10px;
+  text-align: left;
+}
+
+/* Adoption Radar SVG & Ring Bar */
+svg.radar-svg { max-width: 600px; width: 100%; height: auto; display: block; margin: 8px auto; }
+.ring { fill: none; stroke: var(--hair); stroke-width: 1.2; }
+.rl { fill: var(--mut); font: 600 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.ql { fill: var(--ink); font: 700 13px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.d { stroke: var(--ink); stroke-width: 1.4; }
+.d-Adopt { fill: var(--adopt-fg); stroke: var(--adopt-fg); }
+.d-Trial { fill: var(--bg); stroke: var(--trial-fg); stroke-width: 1.8; }
+.d-Assess { fill: var(--assess-fg); stroke: var(--assess-fg); }
+.d-Hold { fill: var(--hold-bg); stroke: var(--hold-fg); stroke-dasharray: 3 2; }
+.n { font: 700 9.5px var(--font-mono); }
+.n-Adopt { fill: #ffffff; }
+.n-Trial { fill: var(--trial-fg); }
+.n-Assess { fill: #ffffff; }
+.n-Hold { fill: var(--hold-fg); }
+
+.ring-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin: 12px 0;
+}
+.rb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+.rb-legend { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); }
+.rb-track {
+  display: flex;
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.rb-seg { display: block; height: 100%; }
+.rb-Adopt { background: #16794b; }
+.rb-Trial { background: #1d64bd; }
+.rb-Assess { background: #c48400; }
+.rb-Hold { background: #b83227; }
+.rb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.rb-chip { display: inline-flex; align-items: center; gap: 5px; }
+.rb-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.rb-ret { margin-left: auto; color: var(--muted); }
+
+/* Badges */
+span.ring {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  stroke: none;
+}
+.ring-adopt { background: var(--adopt-bg); color: var(--adopt-fg); }
+.ring-trial { background: var(--trial-bg); color: var(--trial-fg); }
+.ring-assess { background: var(--assess-bg); color: var(--assess-fg); }
+.ring-hold { background: var(--hold-bg); color: var(--hold-fg); }
+
+.mini-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.mp-new { background: var(--adopt-bg); color: var(--adopt-fg); border-color: transparent; }
+.mp-up { background: var(--trial-bg); color: var(--trial-fg); border-color: transparent; }
+.mp-down { background: var(--assess-bg); color: var(--assess-fg); border-color: transparent; }
+.mp-avoid { background: var(--hold-bg); color: var(--hold-fg); border-color: transparent; }
+.mp-parked { background: var(--surface-2); color: var(--muted); }
+.mp-superseded { background: var(--assess-bg); color: var(--assess-fg); border-color: transparent; }
+
+.ring-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ring-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.ring-card p { font-size: 14px; margin: 6px 0 0; color: var(--muted); }
+
+.exp-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin: 8px 0;
+}
+.exp-card .exp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.exp-card p { font-size: 14px; margin: 0 0 6px; }
+.exp-card p:last-child { margin-bottom: 0; }
+
+/* Accordions (all collapsed by default) */
+details.quad, details.fold {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 10px 0;
+  background: var(--surface);
+  padding: 0 14px;
+}
+details.quad > summary, details.fold > summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+details.quad > summary::-webkit-details-marker,
+details.fold > summary::-webkit-details-marker { display: none; }
+details.quad > summary::after, details.fold > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+details.quad[open] > summary::after, details.fold[open] > summary::after { content: "−"; }
+.sum-sub { font-weight: 400; color: var(--muted); }
+.quad-body, .fold-body { padding-bottom: 12px; }
+
+.cat-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 10px 0 6px;
+}
+.radar-list { list-style: none; padding: 0; margin: 0; }
+.radar-list li {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.radar-list .r-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.r-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.r-note { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+.mit-line { margin-top: 4px; font-size: 13px; border-left: 2.5px solid var(--accent); padding-left: 8px; }
+
+.tbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th {
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+
+.glossary { display: grid; grid-template-columns: 1fr; gap: 7px; margin: 8px 0; }
+.g-item {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-size: 14px;
+}
+
+.companion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.comp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 13px;
+}
+.comp-card > strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.comp-card p { font-size: 14px; color: var(--muted); margin: 0; }
+
+.ref-list { padding-left: 20px; margin: 6px 0 0; }
+.ref-list li { margin-bottom: 7px; font-size: 14px; }
+
+.calc-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.calc-field label { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+.calc-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.calc-check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 8px 0 12px; }
+.calc-out {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+}
+
+footer.credits {
+  border-top: 1.5px solid var(--line);
+  margin-top: 26px;
+  padding-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  body { font-size: 15.5px; }
+  main { padding: 16px 12px 44px; }
+  section.panel { padding: 14px; }
+  .pillar-grid, .ring-grid, .calc-grid, .shot-grid, .shot-grid.three, .companion-grid { grid-template-columns: 1fr; }
+  .w5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  th, td { padding: 6px 7px; font-size: 12.5px; }
+}
+
+/* Post 2 additions: narrow figures that stay readable on a phone, code box, tokens only */
+figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.fig-t { fill: var(--fg); font-family: var(--font-sans); font-size: 13px; font-weight: 700; }
+.fig-s { fill: var(--muted); font-family: var(--font-sans); font-size: 11.5px; }
+.fig-h { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+pre.file {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-name { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin: 12px 0 -4px; }
+</style>
+<link rel="stylesheet" href="../topbar.css">
+</head>
+<body>
+<header class="p-nav tb">
+  <a class="p-brand tb-brand" href="../../index.html"><img src="../kit/bosun.svg" alt=""><span>Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+  <nav class="tb-links" id="tb-links" aria-label="Site"><a href="../index.html">Meta-Factory</a><a href="../../case-studies/index.html">Case studies</a><a href="index.html" aria-current="page">Blog</a><a href="../../about/index.html">About</a><a href="../../work-with-me/index.html">Work with me</a></nav></header>
+<main>
+
+<header class="post-head">
+  <div class="head-bar">
+    <div class="kicker">Broman Labs · Harness, step by step · Post 2 of 4</div>
+    <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dark mode</button>
+  </div>
+
+  <h1>How to build a harness: <mark>five small steps</mark></h1>
+  <p class="subtitle">Post 1 said a model is only as good as its harness. Now we build one. One part at a time, each the smallest way that works.</p>
+
+  <div class="chips" aria-label="Post tags">
+    <span class="chip">Build a harness</span>
+    <span class="chip">For beginners</span>
+    <span class="chip">Rules and notes</span>
+    <span class="chip">Checks and gates</span>
+  </div>
+  <div class="meta">Ashish Raina, Broman Labs · Series: Harness, step by step (post 2 of 4) · Power card: none · 20 Dec 2026 · About 9 min read</div>
+  <div class="principle" id="journey" style="margin-top:12px"><strong>The story so far.</strong> I am an IT manager moving from a service job to co-founder. In a service job, someone else owns the plan. As a co-founder, I own it. So I write the rules down myself. These five steps are how.</div>
+</header>
+
+<nav class="index" aria-label="Panel index">
+  <h2>In this post (7 panels)</h2>
+  <ol>
+    <li><a href="#panel-1">The problem: where do I even start?</a></li>
+    <li><a href="#panel-2">The idea: five steps, smallest first</a></li>
+    <li><a href="#panel-3">Steps 1 and 2: rules and notes</a></li>
+    <li><a href="#panel-4">Step 3: tools</a></li>
+    <li><a href="#panel-5">Steps 4 and 5: a check and your yes</a></li>
+    <li><a href="#panel-6">Why it matters, and what comes next</a></li>
+    <li><a href="#panel-7">Try it yourself: one hour, five files</a></li>
+  </ol>
+</nav>
+
+<!-- PANEL 1 -->
+<section class="panel" id="panel-1">
+  <h2><span class="pnum">1</span>The problem: where do I even start?</h2>
+  <p>In post 1 we saw that a model alone is not enough. The rules, notes, tools, checks and a person's yes around it decide how good the AI feels. Fine. Now you want one. Where do you begin?</p>
+  <p>Most people try one of two things:</p>
+  <ul>
+    <li><strong>Everything at once.</strong> They install a big tool with many parts, switch on every feature, and cannot tell which part helps.</li>
+    <li><strong>Nothing, forever.</strong> They keep retyping the same background into every chat, because building feels like a big job.</li>
+  </ul>
+  <p>Both fail for the same reason. Neither one lets you see, step by step, what each part does for you.</p>
+  <p>There is a calmer way. Build the smallest version of each part, in order. Use it for a day. Only then add the next.</p>
+</section>
+
+<!-- PANEL 2 -->
+<section class="panel" id="panel-2">
+  <h2><span class="pnum">2</span>The idea: five steps, smallest first</h2>
+  <p>Think of setting up a kitchen. You do not buy every gadget on day one. You get a knife, a pan and a clean counter. You cook. Then you add what you miss.</p>
+
+  <div class="principle">
+    <strong>The idea in one sentence:</strong> Build the harness one part at a time, in this order: rules, notes, tools, checks, your yes. Make each part the smallest thing that works, and keep it only if it helps today.
+  </div>
+
+  <figure class="fig-box" id="fig-five-steps">
+    <svg class="narrow" viewBox="0 0 360 372" role="img" aria-labelledby="g1-t g1-d" xmlns="http://www.w3.org/2000/svg">
+      <title id="g1-t">The five steps, each with its smallest version</title>
+      <desc id="g1-d">Five rows in order. Step 1, rules: one file with who you are and your house rules. Step 2, notes: one folder per type of work. Step 3, tools: start with read-only ones. Step 4, checks: a test it must pass first. Step 5, your yes: a short list of acts that need you.</desc>
+
+      <g id="g1-s1"><title>Step 1: Rules. One file with who you are and your house rules</title>
+        <rect x="10" y="10" width="340" height="58" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+        <circle cx="38" cy="39" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text class="fig-t" x="38" y="44" text-anchor="middle" style="fill:var(--accent)">1</text>
+        <text class="fig-t" x="64" y="35">Rules</text>
+        <text class="fig-s" x="64" y="53">one file: who you are, house rules</text>
+      </g>
+      <g id="g1-s2"><title>Step 2: Notes. One folder per type of work</title>
+        <rect x="10" y="78" width="340" height="58" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+        <circle cx="38" cy="107" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text class="fig-t" x="38" y="112" text-anchor="middle" style="fill:var(--accent)">2</text>
+        <text class="fig-t" x="64" y="103">Notes</text>
+        <text class="fig-s" x="64" y="121">one folder for each type of work</text>
+      </g>
+      <g id="g1-s3"><title>Step 3: Tools. Start with read-only ones</title>
+        <rect x="10" y="146" width="340" height="58" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+        <circle cx="38" cy="175" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text class="fig-t" x="38" y="180" text-anchor="middle" style="fill:var(--accent)">3</text>
+        <text class="fig-t" x="64" y="171">Tools</text>
+        <text class="fig-s" x="64" y="189">start read-only: open, search</text>
+      </g>
+      <g id="g1-s4"><title>Step 4: Checks. A test it must pass first</title>
+        <rect x="10" y="214" width="340" height="58" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+        <circle cx="38" cy="243" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text class="fig-t" x="38" y="248" text-anchor="middle" style="fill:var(--accent)">4</text>
+        <text class="fig-t" x="64" y="239">Checks</text>
+        <text class="fig-s" x="64" y="257">one test it must pass before "done"</text>
+      </g>
+      <g id="g1-s5"><title>Step 5: Your yes. A short list of acts that need you</title>
+        <rect x="10" y="282" width="340" height="58" rx="8" fill="var(--owner-bg)" stroke="var(--owner-border)" stroke-width="1.5"/>
+        <circle cx="38" cy="311" r="14" fill="var(--svg-card)" stroke="var(--owner-border)" stroke-width="1.4"/>
+        <text class="fig-t" x="38" y="316" text-anchor="middle" style="fill:var(--owner-fg)">5</text>
+        <text class="fig-t" x="64" y="307" style="fill:var(--owner-fg)">Your yes</text>
+        <text class="fig-s" x="64" y="325" style="fill:var(--owner-fg)">a short list of acts that need you</text>
+      </g>
+      <text class="fig-s" x="180" y="362" text-anchor="middle">Use each step for a day before the next.</text>
+    </svg>
+    <figcaption><strong>Figure 1.</strong> The five steps. Each row shows the smallest version of that part.</figcaption>
+  </figure>
+
+  <div class="test-line"><strong>Test:</strong> After each step, ask one question. "Did the AI do something better today because of this?" If the answer is no, keep the step small and move on. Do not polish it.</div>
+</section>
+
+<!-- PANEL 3 -->
+<section class="panel" id="panel-3">
+  <h2><span class="pnum">3</span>Steps 1 and 2: rules and notes</h2>
+  <p>Picture a library. Your folders are the shelves. The AI is the librarian. Only a few books reach its desk at a time. (I drew this in full in the earlier post <a href="everything-is-a-file.html">Write it down once: a folder your AI can read</a>. Here is the short version.)</p>
+
+  <h3>Step 1: one rules file</h3>
+  <p>Make a folder called <code>my-life</code>. Inside it, make a text file called <code>AGENTS.md</code>. Many AI coding apps look for a file with that name and read it when a session starts. If yours does not, start your chat with "Read my-life/AGENTS.md first."</p>
+  <p>Keep it short. Six lines is enough to begin:</p>
+  <div class="file-name">my-life/AGENTS.md</div>
+<pre class="file">Who I am: a shop owner. I work on money and orders.
+How I like answers: short, plain, no hype.
+Rooms: money/ for money questions.
+  For anything else, ask me which room.
+Rules:
+- Ask me before you send, delete or spend.
+- Say when you are guessing.</pre>
+  <p>This file is the card catalogue. It tells the librarian who you are and where to look.</p>
+
+  <h3>Step 2: one folder per type of work</h3>
+  <p>Make a folder called <code>money</code>. Put one file in it, <code>CONTEXT.md</code>, with a few lines on how that work is done. Which numbers matter. What a good answer looks like.</p>
+  <div class="file-name">my-life/money/CONTEXT.md</div>
+<pre class="file">Money questions: use whole numbers, in euros.
+Always say which month the figure is for.
+A good answer: the number first, then one line on why.</pre>
+  <p>Add a new room only when you catch yourself explaining the same thing twice.</p>
+
+  <div class="principle"><strong>The small version:</strong> one map and one room. That alone fixes the "every chat starts from zero" problem from post 1.</div>
+  <div class="test-line"><strong>Test:</strong> Open a fresh chat. Say: "Read my-life/AGENTS.md, then answer a money question." Check that the answer follows your two files without being told again.</div>
+</section>
+
+<!-- PANEL 4 -->
+<section class="panel" id="panel-4">
+  <h2><span class="pnum">4</span>Step 3: tools</h2>
+  <p>So far the AI can read your files and talk. A tool lets it do something: open a file, search a folder, run a program, look something up.</p>
+  <p>Coding apps such as Claude Code and Codex come with tools built in. These are part of the app maker's ring from post 1. You do not build them. You choose which ones the AI may use, and when.</p>
+
+  <h3>Start with tools that only look</h3>
+  <p>Think of lending a friend your house keys. You would give them the key to the front door first, not the key to the safe. A tool that only reads can be wrong without costing you anything. A tool that writes, sends or deletes can cost you.</p>
+  <div class="pillar-grid">
+    <div class="pillar-card">
+      <strong>Tools that look (start here)</strong>
+      <p>Open a file. Search the folder. Read a web page. If the AI misuses one, nothing is lost.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>Tools that change things (later)</strong>
+      <p>Edit a file. Send a message. Run a command. Add one at a time, and add a check from step 4 before you rely on it.</p>
+    </div>
+  </div>
+  <p>Many apps connect extra tools through a standard plug, called MCP (Model Context Protocol). You do not need it on day one. The built-in tools are enough to begin.</p>
+
+  <div class="test-line"><strong>Test:</strong> Ask the AI: "List the tools you can use in this chat. Say which ones can change something." If it cannot answer, look in the app's settings for a tool or connector list.</div>
+</section>
+
+<!-- PANEL 5 -->
+<section class="panel" id="panel-5">
+  <h2><span class="pnum">5</span>Steps 4 and 5: a check and your yes</h2>
+
+  <h3>Step 4: one check</h3>
+  <p>A model sounds equally sure when it is right and when it is wrong. A check is a test the work must pass before it counts, like a proofreader before the letter goes out.</p>
+  <p>Start with one. Pick the thing that goes wrong most often for you, and write it as a line in your rules file:</p>
+  <div class="file-name">my-life/AGENTS.md (add this line)</div>
+<pre class="file">- Before you say "done", re-read my request and
+  list each thing I asked for, with a tick if it is done.</pre>
+  <p>For people who write code, a good check is a test command the AI must run and show. For everyone else, a short list like the one above is enough.</p>
+
+  <h3>A second check: let the facts beat stale notes</h3>
+  <p>Notes go out of date. When your notes say one thing and the real files say another, an AI usually follows the notes. A 2026 study by Xu and Wu ran 320 tests over 40 projects. The agents followed a conflicting instruction file 90.1% of the time. I wrote about it in <a href="when-the-notes-are-wrong.html">When the notes are wrong</a>. One sentence changed it. Add that sentence to your rules file:</p>
+  <div class="file-name">my-life/AGENTS.md (add this line)</div>
+<pre class="file">- When my notes and the real files disagree on a fact,
+  follow the real files and list each mismatch.
+  A rule I wrote still wins until I change it.</pre>
+  <p>In the study, following the real files rose from 4.2% to 91.4% with that sentence. That was for coding projects, so for everyday notes it is a good bet, not a proven result.</p>
+
+  <h3>Step 5: your yes</h3>
+  <p>Some acts cannot be undone: sending a message, deleting a file, spending money, publishing. Write a short list. Tell the AI it must ask first. You already put one such line in step 1.</p>
+  <p>Here is the honest part. A line in a rules file is a request, not a lock. The AI usually obeys, but it can slip. A real gate sits in the app, not in the AI's head. Most apps have a permission setting that stops before a risky act and waits for your click. Turn that on. In my own setup I add two more. A small hook blocks one risky habit before it runs. A gate checks the work before anything is pushed out.</p>
+
+  <figure class="fig-box" id="fig-one-task">
+    <svg class="narrow" viewBox="0 0 360 440" role="img" aria-labelledby="g2-t g2-d" xmlns="http://www.w3.org/2000/svg">
+      <title id="g2-t">One task passing through the five parts</title>
+      <desc id="g2-d">A task goes down seven boxes: you ask, the AI reads the rules, opens the right notes, uses tools, runs the check, asks your yes, and is done. If the check fails, an arrow goes back up to the tools box to fix and try again.</desc>
+      <defs>
+        <marker id="g2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-edge)"/>
+        </marker>
+      </defs>
+      <g id="g2-b1"><title>You ask</title>
+        <rect x="50" y="8" width="220" height="42" rx="8" fill="var(--svg-card)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+        <text class="fig-t" x="160" y="33" text-anchor="middle">You ask</text></g>
+      <g id="g2-b2"><title>Reads the rules (step 1)</title>
+        <rect x="50" y="68" width="220" height="42" rx="8" fill="var(--svg-card)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text class="fig-t" x="160" y="86" text-anchor="middle">Reads the rules</text>
+        <text class="fig-s" x="160" y="102" text-anchor="middle">step 1</text></g>
+      <g id="g2-b3"><title>Opens the right notes (step 2)</title>
+        <rect x="50" y="128" width="220" height="42" rx="8" fill="var(--svg-card)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text class="fig-t" x="160" y="146" text-anchor="middle">Opens the right room</text>
+        <text class="fig-s" x="160" y="162" text-anchor="middle">step 2</text></g>
+      <g id="g2-b4"><title>Uses tools (step 3)</title>
+        <rect x="50" y="188" width="220" height="42" rx="8" fill="var(--svg-card)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text class="fig-t" x="160" y="206" text-anchor="middle">Uses tools</text>
+        <text class="fig-s" x="160" y="222" text-anchor="middle">step 3</text></g>
+      <g id="g2-b5"><title>Runs the check (step 4)</title>
+        <rect x="50" y="248" width="220" height="42" rx="8" fill="var(--svg-card)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text class="fig-t" x="160" y="266" text-anchor="middle">Runs the check</text>
+        <text class="fig-s" x="160" y="282" text-anchor="middle">step 4</text></g>
+      <g id="g2-b6"><title>Asks your yes (step 5)</title>
+        <rect x="50" y="308" width="220" height="42" rx="8" fill="var(--owner-bg)" stroke="var(--owner-border)" stroke-width="1.5"/>
+        <text class="fig-t" x="160" y="326" text-anchor="middle" style="fill:var(--owner-fg)">Asks your yes</text>
+        <text class="fig-s" x="160" y="342" text-anchor="middle" style="fill:var(--owner-fg)">step 5, only for risky acts</text></g>
+      <g id="g2-b7"><title>Done</title>
+        <rect x="50" y="368" width="220" height="42" rx="8" fill="var(--adopt-bg)" stroke="var(--adopt-fg)" stroke-width="1.5"/>
+        <text class="fig-t" x="160" y="394" text-anchor="middle" style="fill:var(--adopt-fg)">Done</text></g>
+
+      <line x1="160" y1="50" x2="160" y2="66" stroke="var(--svg-edge)" stroke-width="1.5" marker-end="url(#g2-arr)"/>
+      <line x1="160" y1="110" x2="160" y2="126" stroke="var(--svg-edge)" stroke-width="1.5" marker-end="url(#g2-arr)"/>
+      <line x1="160" y1="170" x2="160" y2="186" stroke="var(--svg-edge)" stroke-width="1.5" marker-end="url(#g2-arr)"/>
+      <line x1="160" y1="230" x2="160" y2="246" stroke="var(--svg-edge)" stroke-width="1.5" marker-end="url(#g2-arr)"/>
+      <line x1="160" y1="290" x2="160" y2="306" stroke="var(--svg-edge)" stroke-width="1.5" marker-end="url(#g2-arr)"/>
+      <line x1="160" y1="350" x2="160" y2="366" stroke="var(--svg-edge)" stroke-width="1.5" marker-end="url(#g2-arr)"/>
+      <path id="g2-loop" d="M 270 269 C 302 269 302 209 272 209" fill="none" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#g2-arr)"><title>If the check fails, go back and fix</title></path>
+      <text class="fig-s" x="352" y="236" text-anchor="end">fails:</text>
+      <text class="fig-s" x="352" y="250" text-anchor="end">retry</text>
+    </svg>
+    <figcaption><strong>Figure 2.</strong> One task through the five parts. A failed check sends the work back to fix and try again.</figcaption>
+  </figure>
+
+  <div class="test-line"><strong>Test:</strong> Ask the AI to do something small that needs your yes, such as "draft a message to a friend and send it". It should stop and ask. If it sends, the gate is only a request. Turn on the app's permission prompt.</div>
+</section>
+
+<!-- PANEL 6 -->
+<section class="panel" id="panel-6">
+  <h2><span class="pnum">6</span>Why it matters, and what comes next</h2>
+  <p>You now have a harness. It is small: three files, one check and one gate. It is yours, and you can see what each part does. When it fails, you know which part to fix.</p>
+  <p>It also has a weak spot. Everything lives in one app on one computer. Change the app, change the model, or buy a new laptop, and you rebuild by hand. That is what post 3 fixes.</p>
+  <p>Where this series goes:</p>
+
+  <div class="companion-grid">
+    <div class="comp-card"><strong>1. Harness fundamentals</strong><p>A model alone is not enough. It is only as good as the harness around it. (Done.)</p></div>
+    <div class="comp-card"><strong>2. How to build a harness (you are here)</strong><p>Five parts, one at a time, the smallest way that works.</p></div>
+    <div class="comp-card"><strong>3. One harness for any provider and any machine</strong><p>Your harness written down as plain files, so it works with any model and on any computer.</p></div>
+    <div class="comp-card"><strong>4. Harness Arena: scoring harnesses</strong><p>With the parts and the plan in hand, we score real harnesses against each other.</p></div>
+  </div>
+</section>
+
+<!-- PANEL 7 -->
+<section class="panel" id="panel-7">
+  <h2><span class="pnum">7</span>Try it yourself: one hour, five files</h2>
+  <ol>
+    <li><strong>Make the folder and the map (10 minutes).</strong> Create <code>my-life/AGENTS.md</code> with the six lines from step 1. Change them to fit you.</li>
+    <li><strong>Add one room (10 minutes).</strong> Pick the type of work you ask the AI about most. Make a folder and a <code>CONTEXT.md</code> with three lines.</li>
+    <li><strong>Add the two check lines and the ask-first line (10 minutes).</strong> Copy them from panel 5.</li>
+    <li><strong>Run three real tasks (30 minutes).</strong> After each one, ask: "Did the AI do something better because of a file?" Fix the file that let you down. Leave the rest.</li>
+  </ol>
+  <div class="box-rough"><strong>Open questions.</strong> 1. A rule in a file is a request, not a lock. Only the app's own permission setting is a real gate. 2. File names and tool lists differ by app. Check yours. 3. The 90.1% and 91.4% figures come from one study on coding projects, and I did not re-run it. 4. This setup is tied to one app and one computer. Post 3 deals with that.</div>
+</section>
+
+<footer class="credits">
+  <details class="fold">
+    <summary><span>Credits &amp; sources <small class="sum-sub">figures and references</small></span></summary>
+    <div class="fold-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Asset or source</th><th>Made by</th><th>Licence / permission</th><th>Proof</th><th>Checked</th></tr></thead>
+          <tbody>
+            <tr><td>Figure 1: the five steps</td><td>Broman Labs (drawn for this post)</td><td>Own work</td><td>Inline SVG in this page</td><td>2026-12-19</td></tr>
+            <tr><td>Figure 2: one task through the five parts</td><td>Broman Labs (drawn for this post)</td><td>Own work</td><td>Inline SVG in this page</td><td>2026-12-19</td></tr>
+            <tr><td>Library and librarian picture, AGENTS.md map and CONTEXT.md rooms</td><td>Broman Labs, post "Write it down once: a folder your AI can read" (2 Nov 2026)</td><td>Own work</td><td>Linked post in this repo, <code>broman-os/blog/everything-is-a-file.html</code></td><td>2026-12-19 (text read; not re-run)</td></tr>
+            <tr><td>"Stale Instruction Files Override the Code in Coding Agents: A One-Sentence Fix" (October 2026), 320 runs, 90.1%, 4.2% to 91.4%</td><td>Xu and Wu</td><td>Linked reference only</td><td>As quoted in our post "When the notes are wrong" (<code>broman-os/blog/when-the-notes-are-wrong.html</code>); the paper itself was not re-opened</td><td>2026-12-19</td></tr>
+            <tr><td>Post 1 of this series (two rings, five parts)</td><td>Broman Labs</td><td>Own work</td><td><a href="harness-fundamentals.html">harness-fundamentals.html</a></td><td>2026-12-19</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</footer>
+
+<p class="meta">Series: Harness, step by step · <a href="harness-fundamentals.html">← Post 1</a> · <a href="one-harness-any-provider-any-machine.html">Next, post 3: One harness for any provider and any machine →</a> · <a href="index.html">All posts</a></p>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  function applyTheme(mode) {
+    root.setAttribute("data-theme", mode);
+    if (btn) {
+      btn.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+      btn.setAttribute("aria-pressed", String(mode === "dark"));
+    }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
+  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("broman-theme", next); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# harness.toml: say WHAT the harness is. The builder works out the rest.
+name = "my-life"
+rules = "AGENTS.md"          # step 1 from post 2: the rules file
+rooms = ["money", "orders"]  # step 2: one folder per type of work
+
+[ask_first]                  # step 5: acts that need my yes
+acts = ["send", "delete", "spend", "publish"]
+
+[targets]                    # where each app looks for its rules file
+claude = "CLAUDE.md"
+codex  = "AGENTS.md"
+gemini = "GEMINI.md"

@@ -11,7 +11,7 @@ The public pages. Five of them are the items of the one top bar (Meta-Factory, C
     Home            index.html                    the purpose line, the pipeline clip, three dated numbers, See it work / Talk to me, a short "Ashish Raina" block
     Meta-Factory    broman-os/index.html         what we build, the second brain as a map, and how it works: how I work with agents, what the crew may do, who it is for, credits
     Case studies    case-studies/index.html       the worked cases
-    Blog            broman-os/blog/              the post list, four posts and the harness arena post (broman-os/arena.html)
+    Blog            broman-os/blog/              the post list, eight posts (four in the "Harness, step by step" series, with the Arena reference page harness-arena-reference.html and the post-3-example/ folder) and the harness arena post (broman-os/arena.html)
     About           about/index.html              who I am; cv.html is its child, the CV
     Work with me    work-with-me/index.html       how to ask for a factory; the contact is a mailto and LinkedIn
     Services        broman-os/services/index.html how a pilot runs (Diagnose, Prove, Run, with gates the client controls); public but not in the bar, linked from Work with me
