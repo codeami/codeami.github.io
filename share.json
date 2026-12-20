@@ -12,6 +12,7 @@
   {"path": "broman-os/arena.html", "level": "public"},
   {"path": "broman-os/services/index.html", "level": "public"},
   {"path": "broman-os/try/index.html", "level": "public"},
+  {"path": "broman-os/join/index.html", "level": "public"},
   {"path": "broman-os/features/index.html", "level": "public"},
   {"path": "broman-os/why/index.html", "level": "public"},
   {"path": "broman-os/why/openclaw/index.html", "level": "public"},

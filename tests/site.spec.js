@@ -208,7 +208,7 @@ const productPageList = ['broman-os/features/index.html', 'broman-os/why/index.h
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
   const harnessSeries = ['harness-fundamentals', 'how-to-build-a-harness', 'one-harness-any-provider-any-machine', 'harness-arena', 'harness-arena-reference'].map((s) => `broman-os/blog/${s}.html`);
-  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/start/index.html', ...productPageList, ...harnessSeries]);
+  const bornAfterMove = new Set(['broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', ...productPageList, ...harnessSeries]);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -1698,4 +1698,44 @@ test('right-side panes never overlap: drawer, page card, controls, reopen button
     await expect(page.locator('#povOpen')).toBeHidden();
     expect(await overlapCount(), '1440 drawer with closed pageov').toEqual([]);
   }
+});
+
+// ---- join page: teaser waitlist, three steps one at a time, one row per step to the Google Form ----
+test('join page: preview mode sends nothing, shows one step at a time, no download', async ({ page }) => {
+  const sent = [];
+  page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
+  await page.goto('/broman-os/join/index.html');
+  await expect(page.locator('#mode')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/download|installer/i);
+  await expect(page.locator('.j-step:visible')).toHaveCount(1);
+  await page.fill('#f1 [name=name]', 'Asha');
+  await page.fill('#f1 [name=email]', 'asha@example.com');
+  await page.click('#f1 button');
+  await expect(page.locator('#s2')).toBeVisible();
+  await page.click('[data-q=where] button >> nth=0');
+  await page.click('#f2 button[type=submit]');
+  await expect(page.locator('#c2')).toBeVisible();
+  await page.click('#to3');
+  for (let i = 0; i < 6; i++) {
+    await page.click('#o3 button >> nth=0');
+    if (i === 0) await page.click('#next3');
+  }
+  await expect(page.locator('#c3')).toBeVisible();
+  expect(sent, 'nothing is sent in preview').toEqual([]);
+});
+
+test('join page: with a filled-in config each step posts one row keyed by email', async ({ page }) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2', nameEntry: 'entry.3', stepEntry: 'entry.4', answersEntry: 'entry.5' };" }));
+  const rows = [];
+  await page.route('https://docs.google.com/**', (r) => { rows.push(r.request().postData()); r.fulfill({ status: 200, body: '' }); });
+  await page.goto('/broman-os/join/index.html');
+  await expect(page.locator('#mode')).toBeHidden();
+  await page.fill('#f1 [name=name]', 'Asha');
+  await page.fill('#f1 [name=email]', 'asha@example.com');
+  await page.click('#f1 button');
+  await page.click('#f2 button[type=submit]');
+  await expect.poll(() => rows.length).toBe(2);
+  expect(rows[0]).toContain('entry.1=asha%40example.com');
+  expect(rows[0]).toContain('entry.4=1-join');
+  expect(rows[1]).toContain('entry.4=2-your-2027');
 });

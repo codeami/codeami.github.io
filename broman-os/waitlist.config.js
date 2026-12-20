@@ -6,4 +6,8 @@ window.BROMAN_WAITLIST = {
   action: 'https://docs.google.com/forms/d/e/PLACEHOLDER-GOOGLE-FORM-ID/formResponse', // PLACEHOLDER
   emailEntry: 'entry.PLACEHOLDER-EMAIL', // PLACEHOLDER
   useEntry: 'entry.PLACEHOLDER-USE', // PLACEHOLDER
+  // The join page (broman-os/join/) also needs these three short-answer questions in the same Form.
+  nameEntry: 'entry.PLACEHOLDER-NAME', // PLACEHOLDER
+  stepEntry: 'entry.PLACEHOLDER-STEP', // PLACEHOLDER
+  answersEntry: 'entry.PLACEHOLDER-ANSWERS', // PLACEHOLDER
 };
