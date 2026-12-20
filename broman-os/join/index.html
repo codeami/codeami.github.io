@@ -16,7 +16,7 @@
 <header class="j-top"><a class="j-brand" href="../index.html"><img src="../kit/face.svg" alt="" width="28" height="28"><span>Broman <small>by Broman Labs</small></span></a><span id="mode" class="j-mode" hidden>Preview: nothing is sent</span></header>
 
 <main class="j-main">
-<ol class="j-steps" aria-label="Steps"><li data-n="1" aria-current="step">Join</li><li data-n="2">Your 2027</li><li data-n="3">AI Wrapped 2026</li></ol>
+<ol class="j-steps" aria-label="Steps"><li data-n="1" aria-current="step">Join</li><li data-n="2">Your 2027</li><li data-n="3">AI Wrapped 2026</li><li data-n="4">Second brain</li></ol>
 
 <section id="s1" class="j-step" aria-labelledby="h1">
 <h1 id="h1">Join the waitlist</h1>
@@ -56,8 +56,20 @@
 </div>
 <div id="r3" hidden>
 <canvas id="c3" width="1080" height="1350" role="img" aria-label="Your AI Wrapped 2026 card"></canvas>
-<p class="j-row"><button class="j-btn" type="button" data-save="c3">Save as image</button><button class="j-btn alt" type="button" data-share="c3">Share</button></p>
+<p class="j-row"><button class="j-btn" type="button" data-save="c3">Save as image</button><button class="j-btn alt" type="button" data-share="c3">Share</button><button class="j-btn alt" type="button" id="to4">Next: your second brain</button></p>
 </div>
+</section>
+
+<section id="s4" class="j-step" aria-labelledby="h4" hidden>
+<h1 id="h4" tabindex="-1">Your second brain, half built</h1>
+<p class="j-lead">Your answers become a small graph. The more you tell us, the more it grows.</p>
+<label>People who matter to you <small>(optional, up to 10, separated by commas)</small><input id="ppl" autocomplete="off" maxlength="200"></label>
+<div class="j-brain">
+<svg id="g4" viewBox="0 0 400 400" role="img" aria-label="Your second brain as a graph of nodes"></svg>
+<div class="j-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle id="rg" cx="50" cy="50" r="44" class="fg" transform="rotate(-90 50 50)"/></svg><span id="nc" aria-live="polite">0</span></div>
+</div>
+<p id="m4" class="j-lead" role="status"></p>
+<p class="j-row"><button class="j-btn alt" type="button" id="back4">Back</button><button class="j-btn" type="button" id="send4">Send my graph</button></p>
 </section>
 
 <aside class="j-tease" aria-label="What is next"><strong>We are building.</strong> Live on 4 January 2027. Next: Broman keeps an eye on your goals.</aside>

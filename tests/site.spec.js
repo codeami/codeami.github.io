@@ -1721,6 +1721,11 @@ test('join page: preview mode sends nothing, shows one step at a time, no downlo
     if (i === 0) await page.click('#next3');
   }
   await expect(page.locator('#c3')).toBeVisible();
+  await page.click('#to4');
+  await page.fill('#ppl', 'Mira, Dev');
+  await expect(page.locator('#nc')).not.toHaveText('0');
+  await expect(page.locator('#m4')).toContainText('of 50 nodes');
+  await page.click('#send4');
   expect(sent, 'nothing is sent in preview').toEqual([]);
 });
 

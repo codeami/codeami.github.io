@@ -21,7 +21,7 @@
   };
 
   function show(n) {
-    [1, 2, 3].forEach((i) => { $('#s' + i).hidden = i !== n; });
+    [1, 2, 3, 4].forEach((i) => { $('#s' + i).hidden = i !== n; });
     document.querySelectorAll('.j-steps li').forEach((li) => {
       const i = +li.dataset.n;
       li.classList.toggle('done', i < n);
@@ -108,6 +108,60 @@
   }
   $('#next3').addEventListener('click', advance);
   $('#back3').addEventListener('click', () => { if (qi > 0) ask(qi - 1); else show(2); });
+
+  // ---- Step 4: second brain ----
+  const THRESH = 50; // nodes that count as "half built"
+  const STOP = new Set('with that this have from your what when will want would could should about into them they there their more some than then also just like make being very much over only year'.split(' '));
+  const words = (s) => [...new Set(String(s || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4 && !STOP.has(w)))].slice(0, 6);
+  const peopleList = () => $('#ppl').value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10);
+  function hubs() {
+    const ans = (v) => (v ? [v] : []);
+    return [
+      ['Goals', [...ans(goals.want), ...ans(goals.work), ...words(goals.want), ...words(goals.work)]],
+      ['Passions', [...ans(goals.passion), ...words(goals.passion)]],
+      ['Tools', wrapped.tools || []],
+      ['Habits', [wrapped.often, wrapped.for, wrapped.best, wrapped.saved, wrapped.wish].filter(Boolean)],
+      ['People', peopleList()],
+      ['Me', [goals.where, goals.how].filter(Boolean)],
+    ];
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); Object.keys(a).forEach((k) => e.setAttribute(k, a[k])); p.appendChild(e); return e; };
+  let nodes = 0;
+  function drawBrain() {
+    const g = $('#g4'); g.textContent = '';
+    let left = THRESH - 1; // the centre node is one
+    const hs = hubs(); nodes = 1;
+    el('circle', { cx: 200, cy: 200, r: 14, class: 'n root' }, g);
+    hs.forEach(([label, leaves], i) => {
+      const a = (i / hs.length) * 2 * Math.PI - Math.PI / 2;
+      const hx = 200 + 85 * Math.cos(a), hy = 200 + 85 * Math.sin(a);
+      if (left < 1) return;
+      left--; nodes++;
+      el('line', { x1: 200, y1: 200, x2: hx, y2: hy, class: 'e' }, g);
+      const take = leaves.slice(0, left); left -= take.length; nodes += take.length;
+      take.forEach((t, j) => {
+        const b = a + (j - (take.length - 1) / 2) * 0.32, r = 150 + (j % 2) * 22;
+        const x = 200 + r * Math.cos(b), y = 200 + r * Math.sin(b);
+        el('line', { x1: hx, y1: hy, x2: x, y2: y, class: 'e' }, g);
+        el('title', {}, el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 6, class: 'n' }, g)).textContent = t;
+      });
+      el('circle', { cx: hx.toFixed(1), cy: hy.toFixed(1), r: 9, class: 'n hub' }, g);
+      el('text', { x: (200 + 58 * Math.cos(a)).toFixed(1), y: (200 + 58 * Math.sin(a) + 4).toFixed(1), 'text-anchor': 'middle', class: 't' }, g).textContent = label;
+    });
+    $('#nc').textContent = nodes;
+    $('#rg').style.strokeDashoffset = String(276.46 * (1 - Math.min(1, nodes / THRESH)));
+    $('#m4').textContent = nodes >= THRESH
+      ? 'Half built. Finish it on your own machine from 4 January.'
+      : nodes + ' of ' + THRESH + ' nodes. Add people or more detail to grow it.';
+  }
+  $('#ppl').addEventListener('input', drawBrain);
+  $('#to4').addEventListener('click', () => { show(4); drawBrain(); });
+  $('#back4').addEventListener('click', () => show(3));
+  $('#send4').addEventListener('click', () => {
+    send('4-second-brain', { nodes, threshold: THRESH, people: peopleList() });
+    $('#send4').disabled = true; $('#send4').textContent = ready ? 'Sent' : 'Preview: not sent';
+  });
 
   // ---- Cards (canvas 1080x1350, colours read from the page tokens) ----
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();

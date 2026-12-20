@@ -34,5 +34,20 @@ canvas { display: block; width: 100%; max-width: 26rem; height: auto; aspect-rat
 .j-mail { color: var(--ink); font-family: var(--f-ui); }
 .j-by { font-style: italic; }
 h1:focus { outline: none; }
+label small { font-weight: 400; color: var(--mute); }
+.j-brain { position: relative; max-width: 26rem; margin: var(--s-lg) 0; }
+#g4 { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+#g4 .e { stroke: var(--line-2); stroke-width: 1.5; }
+#g4 .n { fill: var(--accent); }
+#g4 .hub { fill: var(--ink); }
+#g4 .root { fill: var(--accent); stroke: var(--ink); stroke-width: 3; }
+#g4 .t { fill: var(--mute); font: 11px var(--f-ui); }
+.j-ring { position: absolute; top: var(--s-md); right: var(--s-md); width: 72px; height: 72px; display: grid; place-items: center; }
+.j-ring svg { position: absolute; inset: 0; }
+.j-ring circle { fill: none; stroke-width: 8; }
+.j-ring .bg { stroke: var(--line-2); }
+.j-ring .fg { stroke: var(--accent); stroke-dasharray: 276.46; stroke-dashoffset: 276.46; transition: stroke-dashoffset .4s; }
+.j-ring span { font: 700 1.1rem var(--f-ui); }
+@media (prefers-reduced-motion: reduce) { .j-ring .fg { transition: none; } }
 [hidden] { display: none !important; }
 @media (max-width: 480px) { h1 { font-size: 1.6rem; } .j-btn { flex: 1 1 100%; } }
