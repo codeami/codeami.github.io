@@ -953,7 +953,7 @@ out of date: build/gemini/GEMINI.md
     </div>
   </div>
 
-  <div class="box-rough"><strong>Read this as a working sketch.</strong> I ran the builder and the drift check. I did not test how each app reads its file. File names are the usual ones for Claude Code, Codex and Gemini CLI as I know them. Check yours.</div>
+  <div class="box-rough"><strong>Read this as a working sketch.</strong> I ran the builder and the drift check. How each app reads its file is the app's own job. File names are the usual ones for Claude Code, Codex and Gemini CLI as I know them. Check yours.</div>
   <div class="test-line"><strong>Test:</strong> Open a chat in each app. Ask: "What is the first rule in your rules file?" If it names the first rule, the file was found.</div>
 </section>
 
@@ -981,7 +981,7 @@ out of date: build/gemini/GEMINI.md
     <li><strong>Add the builder</strong> from panel 4. Run it. Look in the <code>build/</code> folder.</li>
     <li><strong>Copy each built file</strong> to the place its app reads. Then run <code>--check</code> now and then, and after every edit.</li>
   </ol>
-  <div class="box-rough"><strong>What's still rough.</strong> 1. The builder copies files. A link would avoid the copy step, and the earlier post uses links. I chose copies because they work the same on every computer. 2. It handles rules and the ask-first list only. Tools, models and logins stay in each app. 3. I tested the build and the drift check, not how each app reads its file. 4. It needs Python 3.11 or newer.</div>
+  <div class="box-rough"><strong>Open questions.</strong> 1. The builder copies files. A link would avoid the copy step, and the earlier post uses links. I chose copies because they work the same on every computer. 2. It handles rules and the ask-first list only. Tools, models and logins stay in each app. 3. I tested the build and the drift check, not how each app reads its file. 4. It needs Python 3.11 or newer.</div>
 </section>
 
 <footer class="credits">
