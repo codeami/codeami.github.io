@@ -8,7 +8,7 @@
 <meta name="description" content="Hermes, OpenClaw, Claude Duet, Meta Muse and Grok Bot compared on lock-in, model routing, memory, gates and cost, plus one head-to-head test, then twelve setups scored on harness parts and a personal Adopt, Trial, Assess, Hold radar.">
 <link rel="stylesheet" href="hud.css">
 <script src="article.js"></script>
-<link rel="icon" href="kit/face.svg" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E2233'/%3E%3Cg fill='none' stroke='%233CC6CF' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='5' y='5' width='22' height='22'/%3E%3Crect x='11' y='11' width='10' height='10' stroke-width='1.8'/%3E%3Cpath d='M5 5L11 11M27 5L21 11M5 27L11 21M27 27L21 21'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="article.css">
 <link rel="stylesheet" href="topbar.css">
@@ -105,6 +105,8 @@ details.more{font-size:.88rem;margin:1em 0}
 .gloss dd{margin:0;display:inline}
 .gloss dl div{line-height:1.45}
 .note-hint{font-size:.86rem;color:var(--muted)}
+.k-mark{color:var(--accent)}
+.k-mark .mark-bg{fill:var(--panel);stroke:var(--line);stroke-width:1}
 svg a{cursor:pointer}
 svg a:hover .box,svg a:focus .box{stroke-width:2.6}
 svg a:hover .ring,svg a:focus .ring{stroke-width:2.4}
@@ -142,7 +144,7 @@ svg .arrowhead.me{fill:var(--accent)}
 </head>
 <body>
 <header class="k-nav tb">
-  <a class="k-home tb-brand" href="../index.html"><img class="k-mark" src="kit/face.svg" alt=""><span class="k-logo">Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+  <a class="k-home tb-brand" href="../index.html"><svg class="k-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect class="mark-bg" x="0.5" y="0.5" width="31" height="31" rx="7.5"/><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="5" width="22" height="22"/><rect x="11" y="11" width="10" height="10" stroke-width="1.8"/><path d="M5 5L11 11M27 5L21 11M5 27L11 21M27 27L21 21"/></g></svg><span class="k-logo">Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
   <nav class="tb-links" id="tb-links" aria-label="Site"><a href="index.html">Meta-Factory</a><a href="../case-studies/index.html" aria-current="page">Case studies</a><a href="blog/index.html">Blog</a><a href="../about/index.html">About</a><a href="../work-with-me/index.html">Work with me</a><button class="theme" id="theme" type="button">Night</button></nav>
 </header>
 <main class="page">
