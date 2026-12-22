@@ -605,7 +605,8 @@ test('landing: Me is a short block with the title, the About and CV links, and t
 // ---- one top bar on every page, and a last-line hand-off to the next page in the bar order ----
 // No skip list: every public page carries the bar. The one exception is blog/index.html, a redirect that never shows.
 const redirects = ['blog/index.html', 'intent/index.html']; // stubs that never show: the Blog list and Intent both moved
-const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f) && !productPageList.includes(f));
+const standalonePages = ['broman-os/join/index.html']; // standalone Broman Labs teaser waitlist with its own minimal header
+const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f) && !productPageList.includes(f) && !standalonePages.includes(f));
 const barItems = ['Meta-Factory', 'Case studies', 'Blog', 'About', 'Work with me'];
 const barPaths = ['/broman-os/index.html', '/case-studies/index.html', '/broman-os/blog/index.html', '/about/index.html', '/work-with-me/index.html'];
 
@@ -617,7 +618,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
 }));
 
 test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
-  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length - productPageList.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), the old-address stubs, and the product pages
+  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length - productPageList.length - standalonePages.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), the old-address stubs, the product pages, and standalone Broman Labs pages
   for (const file of barPages()) {
     await page.goto(`/${file}`);
     const bar = page.locator('header.tb');
@@ -1700,11 +1701,12 @@ test('right-side panes never overlap: drawer, page card, controls, reopen button
   }
 });
 
-// ---- join page: teaser waitlist, three steps one at a time, one row per step to the Google Form ----
+// ---- join page: teaser waitlist, four steps one at a time, one row per step to the Google Form ----
 test('join page: preview mode sends nothing, shows one step at a time, no download', async ({ page }) => {
   const sent = [];
   page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
   await page.goto('/broman-os/join/index.html');
+  await expect(page.locator('header.j-top a.j-brand')).toHaveAttribute('href', '../index.html');
   await expect(page.locator('#mode')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/download|installer/i);
   await expect(page.locator('.j-step:visible')).toHaveCount(1);

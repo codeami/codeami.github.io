@@ -1,5 +1,5 @@
 // @flow site/join-teaser (waitlist)
-// Three steps, one at a time. Every step posts one row (email, name, step, answers) to the Google Form
+// Four steps, one at a time. Every step posts one row (email, name, step, answers) to the Google Form
 // named in ../waitlist.config.js. While any value there holds PLACEHOLDER, nothing is sent and the page says "preview".
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
