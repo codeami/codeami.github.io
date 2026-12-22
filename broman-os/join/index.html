@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Join the waitlist · Broman Labs</title>
+<meta name="description" content="Join the Broman waitlist, set your goals for 2027 and make your AI Wrapped 2026 card. Live on 4 January 2027.">
+<meta name="purpose" content="Teaser waitlist: join, goals for 2027, AI Wrapped 2026 card, and half-built second brain graph. Posts each step to the Google Form in waitlist.config.js.">
+<script>document.documentElement.dataset.skin = matchMedia('(prefers-color-scheme: light)').matches ? 'calm' : 'hud';</script>
+<link rel="stylesheet" href="../kit/tokens.css">
+<link rel="stylesheet" href="join.css">
+<link rel="icon" href="../kit/face.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="j-top"><a class="j-brand" href="../index.html"><img src="../kit/face.svg" alt="" width="28" height="28"><span>Broman <small>by Broman Labs</small></span></a><span id="mode" class="j-mode" hidden>Preview: nothing is sent</span></header>
+
+<main class="j-main">
+<ol class="j-steps" aria-label="Steps"><li data-n="1" aria-current="step">Join</li><li data-n="2">Your 2027</li><li data-n="3">AI Wrapped 2026</li><li data-n="4">Second brain</li></ol>
+
+<section id="s1" class="j-step" aria-labelledby="h1">
+<h1 id="h1">Join the waitlist</h1>
+<p class="j-lead">We are building Broman. Register, and you are first in line when it goes live on 4 January 2027.</p>
+<form id="f1" novalidate>
+<label>First name<input name="name" required autocomplete="given-name" maxlength="60"></label>
+<label>Email<input name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
+<p class="j-err" id="e1" role="alert" hidden></p>
+<button class="j-btn" type="submit">Join the waitlist</button>
+</form>
+</section>
+
+<section id="s2" class="j-step" aria-labelledby="h2" hidden>
+<h1 id="h2" tabindex="-1">Your 2027</h1>
+<p class="j-lead">Five short questions. Your answers become a goals card.</p>
+<form id="f2">
+<fieldset><legend>1. Where are you right now?</legend><div class="j-chips" data-q="where"></div></fieldset>
+<fieldset><legend>2. How are you?</legend><div class="j-chips" data-q="how"></div></fieldset>
+<label>3. What do you want to do in 2027?<input name="want" maxlength="90"></label>
+<label>4. One work goal<input name="work" maxlength="90"></label>
+<label>5. One passion goal<input name="passion" maxlength="90"></label>
+<button class="j-btn" type="submit">Make my goals card</button>
+</form>
+<div id="r2" hidden>
+<canvas id="c2" width="1080" height="1350" role="img" aria-label="Your goals card for 2027"></canvas>
+<p class="j-row"><button class="j-btn" type="button" data-save="c2">Save as image</button><button class="j-btn alt" type="button" data-share="c2">Share</button><button class="j-btn alt" type="button" id="to3">Next: AI Wrapped 2026</button></p>
+</div>
+</section>
+
+<section id="s3" class="j-step" aria-labelledby="h3" hidden>
+<h1 id="h3" tabindex="-1">Your AI Wrapped 2026</h1>
+<div id="q3">
+<p class="j-count" id="n3"></p>
+<h2 id="t3"></h2>
+<div class="j-chips" id="o3"></div>
+<p class="j-row"><button class="j-btn alt" type="button" id="back3">Back</button><button class="j-btn" type="button" id="next3" hidden>Next</button></p>
+</div>
+<div id="r3" hidden>
+<canvas id="c3" width="1080" height="1350" role="img" aria-label="Your AI Wrapped 2026 card"></canvas>
+<p class="j-row"><button class="j-btn" type="button" data-save="c3">Save as image</button><button class="j-btn alt" type="button" data-share="c3">Share</button><button class="j-btn alt" type="button" id="to4">Next: your second brain</button></p>
+</div>
+</section>
+
+<section id="s4" class="j-step" aria-labelledby="h4" hidden>
+<h1 id="h4" tabindex="-1">Your second brain, half built</h1>
+<p class="j-lead">Your answers become a small graph. The more you tell us, the more it grows.</p>
+<label>People who matter to you <small>(optional, up to 10, separated by commas)</small><input id="ppl" autocomplete="off" maxlength="200"></label>
+<div class="j-brain">
+<svg id="g4" viewBox="0 0 400 400" role="img" aria-label="Your second brain as a graph of nodes"></svg>
+<div class="j-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle id="rg" cx="50" cy="50" r="44" class="fg" transform="rotate(-90 50 50)"/></svg><span id="nc" aria-live="polite">0</span></div>
+</div>
+<p id="m4" class="j-lead" role="status"></p>
+<p class="j-row"><button class="j-btn alt" type="button" id="back4">Back</button><button class="j-btn" type="button" id="send4">Send my graph</button></p>
+</section>
+
+<aside class="j-tease" aria-label="What is next"><strong>We are building.</strong> Live on 4 January 2027. Next: Broman keeps an eye on your goals.</aside>
+
+<section class="j-priv" aria-labelledby="hp">
+<h2 id="hp">Privacy</h2>
+<p>We store your email, first name and answers. They sit in a Google Sheet that only the Broman Labs team can open. We never sell them. To have them deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
+<p class="j-by">Ashish Raina, Broman Labs</p>
+</section>
+</main>
+<script src="../waitlist.config.js"></script>
+<script src="join.js"></script>
+</body>
+</html>
