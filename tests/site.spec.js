@@ -1726,7 +1726,7 @@ test('join page: preview mode sends nothing, shows one step at a time, no downlo
   await page.click('#to4');
   await page.fill('#ppl', 'Mira, Dev');
   await expect(page.locator('#nc')).not.toHaveText('0');
-  await expect(page.locator('#m4')).toContainText('of 50 nodes');
+  await expect(page.locator('#m4')).toContainText('of 20 nodes');
   await page.click('#send4');
   expect(sent, 'nothing is sent in preview').toEqual([]);
 });
@@ -1745,4 +1745,31 @@ test('join page: with a filled-in config each step posts one row keyed by email'
   expect(rows[0]).toContain('entry.1=asha%40example.com');
   expect(rows[0]).toContain('entry.4=1-join');
   expect(rows[1]).toContain('entry.4=2-your-2027');
+});
+
+test('join page: a typical run reaches half built and step 4 posts the people count, never the names', async ({ page }) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2', nameEntry: 'entry.3', stepEntry: 'entry.4', answersEntry: 'entry.5' };" }));
+  const rows = [];
+  await page.route('https://docs.google.com/**', (r) => { rows.push(new URLSearchParams(r.request().postData())); r.fulfill({ status: 200, body: '' }); });
+  await page.goto('/broman-os/join/index.html');
+  await page.fill('#f1 [name=name]', 'Asha');
+  await page.fill('#f1 [name=email]', 'asha@example.com');
+  await page.click('#f1 button');
+  await page.click('[data-q=where] button >> nth=0');
+  await page.click('[data-q=how] button >> nth=0');
+  await page.fill('#f2 [name=want]', 'Run a half marathon');
+  await page.click('#f2 button[type=submit]');
+  await page.click('#to3');
+  await page.click('#o3 button >> nth=0');
+  await page.click('#o3 button >> nth=1');
+  await page.click('#next3');
+  for (let i = 0; i < 5; i++) await page.click('#o3 button >> nth=0');
+  await page.click('#to4');
+  await page.fill('#ppl', 'Mira, Dev');
+  await expect(page.locator('#m4')).toHaveText('Half built. Finish it on your own machine from 4 January.');
+  await page.click('#send4');
+  await expect.poll(() => rows.length).toBe(4);
+  const step4 = rows.find((p) => p.get('entry.4') === '4-second-brain');
+  expect(JSON.parse(step4.get('entry.5'))).toEqual({ nodes: 20, threshold: 20, peopleCount: 2 });
+  expect(step4.toString()).not.toMatch(/Mira|Dev/);
 });

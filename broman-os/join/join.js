@@ -110,7 +110,7 @@
   $('#back3').addEventListener('click', () => { if (qi > 0) ask(qi - 1); else show(2); });
 
   // ---- Step 4: second brain ----
-  const THRESH = 50; // nodes that count as "half built"
+  const THRESH = 20; // nodes that count as "half built"
   const STOP = new Set('with that this have from your what when will want would could should about into them they there their more some than then also just like make being very much over only year'.split(' '));
   const words = (s) => [...new Set(String(s || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4 && !STOP.has(w)))].slice(0, 6);
   const peopleList = () => $('#ppl').value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10);
@@ -159,7 +159,7 @@
   $('#to4').addEventListener('click', () => { show(4); drawBrain(); });
   $('#back4').addEventListener('click', () => show(3));
   $('#send4').addEventListener('click', () => {
-    send('4-second-brain', { nodes, threshold: THRESH, people: peopleList() });
+    send('4-second-brain', { nodes, threshold: THRESH, peopleCount: peopleList().length });
     $('#send4').disabled = true; $('#send4').textContent = ready ? 'Sent' : 'Preview: not sent';
   });
 
