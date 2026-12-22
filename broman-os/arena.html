@@ -8,11 +8,69 @@
 <meta name="description" content="Hermes, OpenClaw, Claude Duet, Meta Muse and Grok Bot compared on lock-in, model routing, memory, gates and cost, plus one head-to-head test, then twelve setups scored on harness parts and a personal Adopt, Trial, Assess, Hold radar.">
 <link rel="stylesheet" href="hud.css">
 <script src="article.js"></script>
-<link rel="icon" href="kit/bosun.svg" type="image/svg+xml">
+<link rel="icon" href="kit/face.svg" type="image/svg+xml">
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="article.css">
 <link rel="stylesheet" href="topbar.css">
 <style>
+/* Day and night mode via prefers-color-scheme using projects/broman-os/DESIGN.md colour tokens
+   (Harbor Signal dark/light). Applies to default/HUD skin and inline SVG text; explicit Matrix/Calm picks stay intact. */
+:root, html:root[data-skin="hud"] {
+  color-scheme: dark;
+  --bg: #0A121A;
+  --paper: #0A121A;
+  --panel: #0F1A24;
+  --surface: #0F1A24;
+  --glass: rgba(15, 26, 36, .92);
+  --sunk: #15232F;
+  --line: #26394A;
+  --line-2: #1A2935;
+  --ink: #E8EFF3;
+  --mute: #94A7B5;
+  --muted: #94A7B5;
+  --accent: #3CC6CF;
+  --accent-text: #5FD3DB;
+  --on-accent: #06222A;
+  --accent-dim: rgba(60, 198, 207, .13);
+  --accent-soft: rgba(60, 198, 207, .13);
+  --ok: #5BD08F;
+  --ok-soft: rgba(91, 208, 143, .13);
+  --warn: #FF9F5A;
+  --warn-soft: rgba(255, 159, 90, .13);
+  --bad: #FF7BA5;
+  --bad-soft: rgba(255, 123, 165, .13);
+  --pop: #FFC531;
+  --on-pop: #0E2233;
+}
+@media (prefers-color-scheme: light) {
+  :root, html:root[data-skin="hud"] {
+    color-scheme: light;
+    --bg: #FFFFFF;
+    --paper: #FFFFFF;
+    --panel: #F2F6F8;
+    --surface: #F2F6F8;
+    --glass: rgba(255, 255, 255, .94);
+    --sunk: #E7EEF2;
+    --line: #C2D1DC;
+    --line-2: #DCE5EC;
+    --ink: #0E2233;
+    --mute: #4A5F70;
+    --muted: #4A5F70;
+    --accent: #0B6670;
+    --accent-text: #0B6670;
+    --on-accent: #FFFFFF;
+    --accent-dim: rgba(11, 102, 112, .09);
+    --accent-soft: rgba(11, 102, 112, .09);
+    --ok: #1E6E46;
+    --ok-soft: rgba(30, 110, 70, .10);
+    --warn: #A34A06;
+    --warn-soft: rgba(163, 74, 6, .10);
+    --bad: #B0174F;
+    --bad-soft: rgba(176, 23, 79, .09);
+    --pop: #FFC531;
+    --on-pop: #0E2233;
+  }
+}
 td:first-child{min-width:120px}
 @media (min-width:640px){td:first-child{min-width:180px}}
 #radar-table td:first-child{min-width:0;width:2.2em}
@@ -84,7 +142,7 @@ svg .arrowhead.me{fill:var(--accent)}
 </head>
 <body>
 <header class="k-nav tb">
-  <a class="k-home tb-brand" href="../index.html"><img class="k-mark" src="kit/bosun.svg" alt=""><span class="k-logo">Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+  <a class="k-home tb-brand" href="../index.html"><img class="k-mark" src="kit/face.svg" alt=""><span class="k-logo">Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
   <nav class="tb-links" id="tb-links" aria-label="Site"><a href="index.html">Meta-Factory</a><a href="../case-studies/index.html" aria-current="page">Case studies</a><a href="blog/index.html">Blog</a><a href="../about/index.html">About</a><a href="../work-with-me/index.html">Work with me</a><button class="theme" id="theme" type="button">Night</button></nav>
 </header>
 <main class="page">
@@ -92,7 +150,7 @@ svg .arrowhead.me{fill:var(--accent)}
 <p class="k-kicker"><a href="blog/index.html">Blog</a> · Safe AI crews</p>
 <h1 class="k-title">Hermes vs OpenClaw vs Claude Duet, Muse and Grok Bot: an AI agent arena</h1>
 <p class="k-dek">Six ways to run AI agents, scored on what matters day to day: can you pick the model, does it check its work, and who holds the merge. Below that, twelve setups scored on twelve harness parts, and my own radar.</p>
-<p class="k-meta"><span>Ashish Raina</span><time datetime="2026-11-18">18 Nov 2026</time><span>22 min read</span></p>
+<p class="k-meta"><span>Ashish Raina</span><time datetime="2026-11-18">18 Nov 2026</time><span>Last checked: <time datetime="2026-12-22">2026-12-22</time></span><span>22 min read</span></p>
 <p><a href="#full-table">Skip to the full scoring table and radar</a></p>
 
 <div class="callout" id="result"><strong>The result in five lines.</strong><br>
