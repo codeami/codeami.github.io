@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="article.css">
 <link rel="stylesheet" href="topbar.css">
 <style>
-/* Day and night mode via prefers-color-scheme using projects/broman-os/DESIGN.md colour tokens
+/* Day and night mode via prefers-color-scheme using Broman DESIGN.md colour tokens
    (Harbor Signal dark/light). Applies to default/HUD skin and inline SVG text; explicit Matrix/Calm picks stay intact. */
-:root, html:root[data-skin="hud"] {
+:root:not([data-skin]), html:root[data-skin="hud"] {
   color-scheme: dark;
   --bg: #0A121A;
   --paper: #0A121A;
@@ -43,7 +43,7 @@
   --on-pop: #0E2233;
 }
 @media (prefers-color-scheme: light) {
-  :root, html:root[data-skin="hud"] {
+  :root:not([data-skin]), html:root[data-skin="hud"] {
     color-scheme: light;
     --bg: #FFFFFF;
     --paper: #FFFFFF;
