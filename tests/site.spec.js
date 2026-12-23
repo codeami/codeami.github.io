@@ -200,7 +200,7 @@ test('share.json: retired files are kept and every "into" target exists', () => 
 });
 
 // ---- the section moved from /ai-life-os/ to /broman-os/: every old page forwards to its new page, and a #hash survives ----
-const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/')).map((r) => r.path);
+const movedPages = share.filter((r) => r.path.startsWith('ai-life-os/') && r.level !== 'retired').map((r) => r.path);
 // The Broman OS product pages (Broman Labs): Features, Why Broman OS and one page per tool, Join the beta.
 // They carry their own bar (Features, Why Broman OS, Join the beta) and footer instead of the personal-site bar.
 const productPageList = ['broman-os/features/index.html', 'broman-os/why/index.html', 'broman-os/why/openclaw/index.html', 'broman-os/why/hermes-agent/index.html', 'broman-os/why/open-webui/index.html', 'broman-os/why/rakazo/index.html', 'broman-os/why/deepseek-harness/index.html', 'broman-os/try/index.html'];
@@ -224,6 +224,41 @@ test('old address: every page that was under /ai-life-os/ has a stub that lands 
   }
   await page.goto('/ai-life-os/index.html#safety');
   await page.waitForURL(/\/broman-os\/index\.html#safety$/);
+});
+
+test('retired old posts: the four dead post stubs redirect to the blog index', async ({ page }) => {
+  const retiredPosts = [
+    'ai-life-os/blog/guides-and-sensors.html',
+    'ai-life-os/blog/how-it-fits-together.html',
+    'ai-life-os/blog/progress-three-weeks.html',
+    'ai-life-os/blog/rules-from-chat-history.html',
+  ];
+  expect(retired.map((r) => r.path).sort()).toEqual([...retiredPosts].sort());
+  await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
+  for (const stub of retiredPosts) {
+    await page.goto(`/${stub}`);
+    await page.waitForURL(/\/broman-os\/blog\/index\.html$/);
+  }
+});
+
+test('consistent job title and old-post bylines across the site', async ({ page }) => {
+  const stale = [];
+  for (const file of pages) {
+    const html = readFileSync(join(root, file), 'utf8');
+    if (/\bIT manager\b/i.test(html) || /program manager turned AI-crew operator/i.test(html)) {
+      stale.push(file);
+    }
+  }
+  expect(stale, 'no stale IT manager or AI-crew operator wording').toEqual([]);
+
+  for (const slug of ['everything-is-a-file', 'second-brain-page', 'one-harness-for-every-agent', 'when-the-notes-are-wrong']) {
+    await page.goto(`/broman-os/blog/${slug}.html`);
+    await expect(page.locator('.p-byline')).toContainText('Ashish Raina, Broman Labs');
+    await expect(page.locator('.p-head .p-words')).toContainText('technical program manager turned co-founder');
+  }
+  await page.goto('/broman-os/arena.html');
+  await expect(page.locator('.k-meta')).toContainText('Ashish Raina, Broman Labs');
+  await expect(page.locator('.k-article')).toContainText('technical program manager turned co-founder');
 });
 
 test('share.json: no chart node points at a page that is not public', () => {
@@ -618,7 +653,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
 }));
 
 test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
-  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length - productPageList.length - standalonePages.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), the old-address stubs, the product pages, and standalone Broman Labs pages
+  expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length - retired.length - productPageList.length - standalonePages.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), the old-address stubs, the retired post stubs, the product pages, and standalone Broman Labs pages
   for (const file of barPages()) {
     await page.goto(`/${file}`);
     const bar = page.locator('header.tb');

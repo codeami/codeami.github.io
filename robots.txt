@@ -1,1 +1,5 @@
 User-agent: *
+Disallow: /ai-life-os/blog/guides-and-sensors.html
+Disallow: /ai-life-os/blog/how-it-fits-together.html
+Disallow: /ai-life-os/blog/progress-three-weeks.html
+Disallow: /ai-life-os/blog/rules-from-chat-history.html
