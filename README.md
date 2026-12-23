@@ -38,7 +38,7 @@ The layout is Chart & Cards. The chart is the second brain, a live map (`broman-
 
 The chart's data, `broman-os/brain/brain-data.json`, is built from public files only (the approved notes in `notes.js`, `brain/src/extra.json`, `brain/src/site.json`, and the Blog list): `python3 -I broman-os/brain/build_data.py`. A link to a page that is not in the repo is dropped from the data.
 
-The Blog posts and `broman-os/arena.html` are built from the owner's private drafts by a script kept outside this repo. `broman-os/blog/index.html` and the four public posts (`everything-is-a-file`, `second-brain-page`, `one-harness-for-every-agent`, `when-the-notes-are-wrong`) are the exception: they use the calm panel post layout (`broman-os/panel.css`, described in `DESIGN.md`), and the index groups them by series. A post is a problem and its fix: the problem, the solution with its evidence, then the gaps that are still open.
+The Blog posts are built from the owner's private drafts by a script kept outside this repo. `broman-os/blog/index.html` and the four public posts (`everything-is-a-file`, `second-brain-page`, `one-harness-for-every-agent`, `when-the-notes-are-wrong`) are the exception: they use the calm panel post layout (`broman-os/panel.css`, described in `DESIGN.md`), and the index groups them by series. `broman-os/arena.html` is maintained directly in this repo. A post is a problem and its fix: the problem, the solution with its evidence, then the gaps that are still open.
 
 ## Tests
 
