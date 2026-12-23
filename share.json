@@ -40,6 +40,10 @@
   {"path": "ai-life-os/blog/everything-is-a-file.html", "level": "link-only"},
   {"path": "ai-life-os/blog/one-harness-for-every-agent.html", "level": "link-only"},
   {"path": "ai-life-os/blog/second-brain-page.html", "level": "link-only"},
-  {"path": "ai-life-os/blog/when-the-notes-are-wrong.html", "level": "link-only"}
+  {"path": "ai-life-os/blog/when-the-notes-are-wrong.html", "level": "link-only"},
+  {"path": "ai-life-os/blog/guides-and-sensors.html", "level": "retired", "into": "broman-os/blog/index.html", "label": "Guides, sensors, and the rules I'm still begging for", "why": "Retired post; stub points to the blog index.", "since": "2026-11-18"},
+  {"path": "ai-life-os/blog/how-it-fits-together.html", "level": "retired", "into": "broman-os/blog/index.html", "label": "One captain, many crews, one chart room", "why": "Retired post; stub points to the blog index.", "since": "2026-11-18"},
+  {"path": "ai-life-os/blog/progress-three-weeks.html", "level": "retired", "into": "broman-os/blog/index.html", "label": "Three weeks in: what I built, what I checked, what is still open", "why": "Retired post; stub points to the blog index.", "since": "2026-11-18"},
+  {"path": "ai-life-os/blog/rules-from-chat-history.html", "level": "retired", "into": "broman-os/blog/index.html", "label": "Your corrections are your next rules", "why": "Retired post; stub points to the blog index.", "since": "2026-11-18"}
  ]
 }
