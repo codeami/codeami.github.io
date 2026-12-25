@@ -73,6 +73,7 @@ function brainPick(id) { if (window.BrainPick) window.BrainPick(id); }
     var lab = document.getElementById("brain-labels"); if (lab) lab.hidden = !on3d;
     var hb = document.getElementById("hub-bromni"); if (hb) hb.hidden = !on3d;
     var lv = document.querySelector(".hud-levels"); if (lv) lv.hidden = !on3d;
+    var sp = document.querySelector(".brain-speed"); if (sp) sp.hidden = !on3d;
     var tg = document.querySelector(".brain-toggle"); if (tg) tg.hidden = root.classList.contains("no-webgl");
     var lgd = document.getElementById("brain-legend"); if (lgd) lgd.hidden = m !== "3d";
     if (m === "2d") build2d();

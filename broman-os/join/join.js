@@ -218,7 +218,7 @@
     $('#nc').textContent = nodes;
     $('#rg').style.strokeDashoffset = String(276.46 * (1 - Math.min(1, nodes / THRESH)));
     $('#m4').textContent = nodes >= THRESH
-      ? 'Half built. Finish it on your own machine from 4 January.'
+      ? 'Half built. Early access opening soon: finish it on your own machine.'
       : nodes + ' of ' + THRESH + ' nodes. Add people or more detail to grow it.';
   }
   $('#ppl').addEventListener('input', drawBrain);

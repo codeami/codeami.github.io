@@ -1926,7 +1926,7 @@ test('join page: a typical run reaches half built and sends nothing after the em
   for (let i = 0; i < 5; i++) await page.click('#o3 button >> nth=0');
   await page.click('#to4');
   await page.fill('#ppl', 'Mira, Dev');
-  await expect(page.locator('#m4')).toHaveText('Half built. Finish it on your own machine from 4 January.');
+  await expect(page.locator('#m4')).toHaveText('Half built. Early access opening soon: finish it on your own machine.');
   await page.click('#send4');
   await expect(page.locator('#send4')).toHaveText('Sent');
   expect(posts, 'only step 1 posted').toHaveLength(1);
@@ -2030,7 +2030,7 @@ test('home page: when the star map never loads, the hub button and the map-only 
   await expect(page.locator('.brain-toggle')).toBeHidden();
   await expect(page.locator('#brain-hud .hud-levels')).toBeHidden();
   await expect(page.locator('.sm-still')).toBeVisible();
-  await expect(page.locator('[data-speed="calm"]')).toBeVisible();
+  await expect(page.locator('[data-speed="calm"]')).toBeHidden();
   await expect(page.locator('#brain-hud a.hud-own')).toBeVisible();
 });
 
