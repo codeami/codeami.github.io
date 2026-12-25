@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sorting AI tools without the hype: four rings</title>
-<meta name="description" content="Most people pick AI coding tools from demos and posts. Sorting tools, skills, context, and habits into four rings — Adopt, Trial, Assess, Hold — turns taste into a plain list you can check.">
-<meta property="og:title" content="Sorting AI tools without the hype: four rings">
+<title>How We Score AI Tools: four rings, six areas, no hype</title>
+<meta name="description" content="Most people pick AI coding tools from demos and posts. Sorting them into four rings — Adopt, Trial, Assess, Hold — across six areas turns opinions into a plain list you can check.">
+<meta property="og:title" content="How We Score AI Tools: four rings, six areas, no hype">
 <meta property="og:type" content="article">
 <style>
 :root {
@@ -363,12 +363,12 @@ footer.credits {
     <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dark mode</button>
   </div>
 
-  <h1>Sorting AI tools without the hype: <mark>four rings</mark></h1>
+  <h1>How We Score AI Tools: <mark>four rings, six areas</mark>, no hype</h1>
   <p class="subtitle">Most people pick AI coding tools from demos and posts. Sorting them into Adopt, Trial, Assess, and Hold turns opinions into a plain list you can check.</p>
 
   <div class="chips" aria-label="Post tags">
     <span class="chip">Tool radar</span>
-    <span class="chip">Evaluation</span>
+    <span class="chip">Six areas</span>
     <span class="chip">Adopt · Trial · Assess · Hold</span>
   </div>
   <div class="meta">Ashish Raina, Broman Labs · Series: Safe AI crews · 3 Dec 2026 · About 4 min read</div>
@@ -379,7 +379,7 @@ footer.credits {
   <ol>
     <li><a href="#panel-1">The problem: picking AI tools by hype</a></li>
     <li><a href="#panel-2">The idea: sort tools like a kitchen drawer</a></li>
-    <li><a href="#panel-3">Four areas on the same map</a></li>
+    <li><a href="#panel-3">Six areas on the same map</a></li>
     <li><a href="#panel-4">Why it matters</a></li>
     <li><a href="#panel-5">Try it yourself</a></li>
     <li><a href="#panel-6">Gaps and tech debt</a></li>
@@ -391,13 +391,14 @@ footer.credits {
   <p>I think many engineers now use AI coding tools every day. My reading is that most people pick them by hype, not by evidence.</p>
   <p>Some tools are ready for daily work and others break the moment they meet a real repository. From the outside, a glossy launch thread and a battle-tested tool look the same.</p>
   <p>Ranking tools by what they do and how well they fit is hard without a shared method. GitHub star counts alone do not tell you whether a tool fits your workflow or stays out of trouble.</p>
+  <p>The rings come from the <a href="https://www.thoughtworks.com/radar" target="_blank" rel="noopener">ThoughtWorks Technology Radar</a>. Its quadrants are Techniques, Tools, Platforms, and Languages &amp; Frameworks; we swap those for six areas that fit daily AI-agent work: Models, Tools, Agent patterns, Skills and prompts, Context and data, and Habits and guardrails.</p>
 </section>
 
 <section class="panel" id="panel-2">
   <h2><span class="pnum">2</span>The idea: sort tools like a kitchen drawer</h2>
   <p>I think a kitchen drawer works here. Every few months you open it and sort what is inside into four piles: keep on the counter, try this week, check later, and throw out.</p>
   <div class="principle">
-    <strong>The idea in one sentence:</strong> Sort every AI tool, skill, context pattern, and habit into four rings: <strong>Adopt</strong>, <strong>Trial</strong>, <strong>Assess</strong>, or <strong>Hold</strong>.
+    <strong>The idea in one sentence:</strong> Sort every item across six areas into four rings: <strong>Adopt</strong>, <strong>Trial</strong>, <strong>Assess</strong>, or <strong>Hold</strong>.
   </div>
 
   <figure class="fig-box" id="fig-a1">
@@ -424,7 +425,7 @@ footer.credits {
         <text class="fig-name" x="306" y="100" text-anchor="middle" fill="var(--hold-fg)">Hold</text>
       </g>
     </svg>
-    <figcaption><strong>Figure 1.</strong> The four rings, borrowed from the ThoughtWorks Technology Radar model.</figcaption>
+    <figcaption><strong>Figure 1.</strong> The four rings, borrowed from the <a href="https://www.thoughtworks.com/radar" target="_blank" rel="noopener">ThoughtWorks Technology Radar</a>.</figcaption>
   </figure>
 
   <div class="ring-grid">
@@ -448,23 +449,31 @@ footer.credits {
 </section>
 
 <section class="panel" id="panel-3">
-  <h2><span class="pnum">3</span>Four areas on the same map</h2>
-  <p>Most tool lists only track apps. When you run AI agents every day, the apps are only a quarter of what matters. We sort across four areas so habits and rules get the same scrutiny as software:</p>
+  <h2><span class="pnum">3</span>Six areas on the same map</h2>
+  <p>The <a href="https://www.thoughtworks.com/radar" target="_blank" rel="noopener">ThoughtWorks Technology Radar</a> uses four quadrants: Techniques, Tools, Platforms, and Languages &amp; Frameworks. Most AI tool lists only track apps. When you run AI agents every day, the apps are only one part of what matters. We sort across six areas so models, orchestration patterns, context, and guardrails get the same scrutiny as software:</p>
   <div class="pillar-grid">
     <div class="pillar-card">
-      <strong>Tools</strong>
-      <p>Dispatchers, worktree managers, pre-merge gates, and review apps.</p>
+      <strong>1. Models</strong>
+      <p>Which model for which job.</p>
     </div>
     <div class="pillar-card">
-      <strong>Skills</strong>
+      <strong>2. Tools</strong>
+      <p>Apps and command-line tools.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>3. Agent patterns</strong>
+      <p>The 7 orchestration patterns: builder and verifier, parallel lanes, best of N, council, specialist reviewers, verbatim instructions, and super team agent loop.</p>
+    </div>
+    <div class="pillar-card">
+      <strong>4. Skills and prompts</strong>
       <p>Reusable prompts, checklists, and review routines that agents load on demand.</p>
     </div>
     <div class="pillar-card">
-      <strong>Context</strong>
-      <p>Base rules files, note layouts, and how your setup moves across machines.</p>
+      <strong>5. Context and data</strong>
+      <p>Memory, knowledge base, and integrations.</p>
     </div>
     <div class="pillar-card">
-      <strong>Habits</strong>
+      <strong>6. Habits and guardrails</strong>
       <p>Working in ordered stages, capturing decisions, and reviewing before merging.</p>
     </div>
   </div>
@@ -492,7 +501,7 @@ footer.credits {
     <ul>
       <li>This post sets out the four-ring sorting method only. It leaves out individual tool scores, star counts, and licences until each entry has a dated check.</li>
       <li>For a scored, hands-on comparison of six agent harnesses and a live personal radar, see <a href="harness-arena.html">Harness Arena</a> and <a href="harness-arena-reference.html">the full reference</a>.</li>
-      <li>A dedicated open-source tool list covering all four quadrants with verified licences and hands-on test notes is the next step.</li>
+      <li>A dedicated open-source tool list covering all six areas with verified licences and hands-on test notes is the next step.</li>
     </ul>
   </div>
 </section>
@@ -506,7 +515,7 @@ footer.credits {
           <thead><tr><th>Asset or source</th><th>Made by</th><th>Licence / permission</th><th>Checked</th></tr></thead>
           <tbody>
             <tr><td>Figure 1: four-group sorting figure</td><td>Broman Labs (drawn for this post)</td><td>Own work</td><td>2026-12-03</td></tr>
-            <tr><td>Adopt, Trial, Assess, Hold ring names</td><td>ThoughtWorks Technology Radar</td><td>Named inspiration only</td><td>2026-12-03</td></tr>
+            <tr><td>Adopt, Trial, Assess, Hold ring names</td><td><a href="https://www.thoughtworks.com/radar" target="_blank" rel="noopener">ThoughtWorks Technology Radar</a></td><td>Named source (linked)</td><td>2026-12-25</td></tr>
           </tbody>
         </table>
       </div>
