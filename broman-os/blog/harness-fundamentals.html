@@ -778,7 +778,7 @@ figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margi
   <p>The engine is the <strong>model</strong>. The rest of the car is the <strong>harness</strong>.</p>
 
   <div class="principle">
-    <strong>The idea in one sentence:</strong> A model is only as good as the harness around it. The harness is everything that is not the model. That means five parts: the rules you give it, the notes it can reopen, the tools it can use, the checks it must pass, and a person who says yes before anything risky.
+    <strong>The idea in one sentence:</strong> A model is only as good as the harness around it. The harness is everything that is not the model.
   </div>
 
   <figure class="fig-box" id="fig-model-vs-harness">
@@ -843,14 +843,14 @@ figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margi
     <summary><span>Words in this post <small class="sum-sub">each with an everyday picture</small></span></summary>
     <div class="fold-body">
       <div class="glossary">
-        <div class="g-item"><strong>Model:</strong> the part that reads words and writes words. Claude, GPT and Gemini are models. Picture a very well-read friend who can only talk.</div>
+        <div class="g-item"><strong>Model:</strong> the part that reads words and writes words. Claude, GPT and Gemini are models.</div>
         <div class="g-item"><strong>Provider:</strong> the company that sells a model. Anthropic, OpenAI and Google are providers.</div>
-        <div class="g-item"><strong>Harness:</strong> everything around the model. The car around the engine. The kitchen around the cook.</div>
-        <div class="g-item"><strong>Prompt:</strong> what you type to the model. A note you hand to your friend.</div>
+        <div class="g-item"><strong>Harness:</strong> everything around the model. The car around the engine.</div>
+        <div class="g-item"><strong>Prompt:</strong> what you type to the model.</div>
         <div class="g-item"><strong>Context:</strong> what the model can see right now. Picture a desk. Only the papers on the desk count. When the chat ends, the desk is cleared.</div>
-        <div class="g-item"><strong>Tool:</strong> a button the model is allowed to press, such as "open this file" or "search the web". You hand your friend a phone and a pen.</div>
+        <div class="g-item"><strong>Tool:</strong> a button the model is allowed to press, such as "open this file" or "search the web".</div>
         <div class="g-item"><strong>Agent:</strong> a model that keeps working with tools until the job is done. A helper who goes, looks, tries, comes back, and tries again.</div>
-        <div class="g-item"><strong>Check:</strong> a test that must pass before the work counts. A proofreader before you send the letter.</div>
+        <div class="g-item"><strong>Check:</strong> a test that must pass before the work counts.</div>
       </div>
     </div>
   </details>
@@ -864,23 +864,23 @@ figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margi
   <div class="pillar-grid">
     <div class="pillar-card">
       <strong>1. Remember</strong>
-      <p>Alone, a model starts blank in every chat. A harness gives it notes to read at the start and a place to write new ones. Picture a note on the fridge.</p>
+      <p>Alone, a model starts blank in every chat. A harness gives it notes to read at the start and a place to write new ones.</p>
     </div>
     <div class="pillar-card">
       <strong>2. Know your rules</strong>
-      <p>Alone, it guesses what you want. A harness loads a short rules file first. Picture the card you leave for a house sitter: feed the cat, never open the back door.</p>
+      <p>Alone, it guesses what you want. A harness loads a short rules file first so it knows your rules.</p>
     </div>
     <div class="pillar-card">
       <strong>3. Act</strong>
-      <p>Alone, it can only write words. A harness gives it tools: open a file, search, run a program. Your friend can now do the job, not just describe it.</p>
+      <p>Alone, it can only write words. A harness gives it tools: open a file, search, run a program. Now it can do the job, not just describe it.</p>
     </div>
     <div class="pillar-card">
       <strong>4. Check itself</strong>
-      <p>Alone, it sounds equally sure when it is right and when it is wrong. A harness adds a test that must pass, or a second reader. Picture a proofreader.</p>
+      <p>Alone, it sounds equally sure when it is right and when it is wrong. A harness adds a test that must pass, or a second reader.</p>
     </div>
     <div class="pillar-card">
       <strong>5. Know when to ask</strong>
-      <p>Alone, it has no sense of what is risky. A harness stops before it sends, deletes or pays, and asks you. Picture the bank that wants a second signature on a big cheque.</p>
+      <p>Alone, it has no sense of what is risky. A harness stops before it sends, deletes or pays, and asks you.</p>
     </div>
     <div class="pillar-card">
       <strong>Put it in a loop</strong>
@@ -925,15 +925,14 @@ figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margi
   <p>This matters later. If your rules and notes live in the outer ring, you can take them with you when you change apps. If they live only inside one app, you start over.</p>
   <p>That is the idea behind the third post in this series.</p>
 
-  <div class="sec-refs"><strong>Where this comes from:</strong> Birgitta Boeckeler and Chris Ford, Thoughtworks, "Harness engineering beyond skills" (video, 24 April 2026). My note of it is still unreviewed. · <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Anthropic, Building effective agents (2024)</a>: a model plus retrieval, tools and memory is the basic building block.</div>
+  <div class="sec-refs"><strong>Where this comes from:</strong> Birgitta Boeckeler and Chris Ford, Thoughtworks, "Harness engineering beyond skills" (video, 24 April 2026). · <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Anthropic, Building effective agents (2024)</a>: a model plus retrieval, tools and memory is the basic building block.</div>
 </section>
 
 <!-- PANEL 5 -->
 <section class="panel" id="panel-5">
   <h2><span class="pnum">5</span>What I see, and a test you can run</h2>
-  <div class="box-rough"><strong>No benchmark here.</strong> This post is an argument, not a measurement. I did not run a controlled test for it. A later post in the series scores real harnesses on real tasks.</div>
   <p>What I have is what I see every day in my own setup. Every AI tool I use loads one short rules file first. A small hook stops one risky habit before it runs. A gate checks the work before anything is pushed out.</p>
-  <p>None of these makes the model smarter. They make the same model more useful and safer. My reading: most of the gap people feel between "smart" and "useful" is harness, not model. I have no number for it.</p>
+  <p>None of these makes the model smarter. They make the same model more useful and safer. My reading: most of the gap people feel between "smart" and "useful" is harness, not model. In <a href="harness-arena.html">the Arena post</a>, our setup passed 5 of 5 valid runs against 3 of 5 for Hermes.</p>
 
   <h3>A five-minute test</h3>
   <p>Do it with any AI app. The model stays the same. Only the harness changes.</p>
@@ -973,7 +972,6 @@ figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margi
     <li><strong>Paste them at the top of your next chat.</strong> Then ask for your task. Add: "Check your answer against my list."</li>
     <li><strong>Pick one risky act</strong>, such as sending a message or deleting a file. Tell the AI it must ask you before it does that. You have just built the "know when to ask" part.</li>
   </ol>
-  <div class="box-rough"><strong>Open questions.</strong> 1. This is an argument, not a measured result. 2. Many apps now have built-in memory. That blurs the line between "model" and "harness", and I draw it in one place among several. 3. The inner and outer ring split comes from one talk, and my note of it is unreviewed.</div>
 </section>
 
 <footer class="credits">
