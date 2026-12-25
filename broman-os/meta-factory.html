@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The Software Meta-Factory · Broman OS</title>
+<meta name="description" content="The Software Meta-Factory: how one captain runs a crew of AI agents, safely. A plain chat with the front agent, and the second brain drawn as one map.">
+<link rel="stylesheet" href="hud.css">
+<script src="article.js"></script>
+<meta name="panel-start" content="min">
+<meta name="panel-line" content="A team of AI helpers does computer jobs for you, and a person checks the work. Tap Show to read how.">
+<link rel="icon" href="kit/bosun.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="topbar.css">
+<style>
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.k-nav { position: sticky; top: 0; z-index: 2; }
+.k-nav nav { gap: 14px; align-items: center; }
+.theme { min-height: 44px; min-width: 44px; padding: 0 10px; font: 700 14px/1 var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+
+.foot { max-width: 1120px; margin: 0 auto; padding: var(--space-4); font-size: 14px; color: var(--mute); border-top: 1px solid var(--line); }
+.foot p { margin: 0 0 6px; }
+/* What we build: the plain explainer. */
+.law { max-width: 1120px; margin: var(--space-4) auto 0; padding: 0 var(--space-4); }
+.law > div { padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--pop); border-radius: var(--radius); }
+.law h2 { margin: 0 0 6px; font-size: 13px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+.law h3 { margin: var(--space-3) 0 4px; font-size: 15px; }
+.law h2#works-h { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
+.law blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 2px solid var(--accent); color: var(--mute); }
+.law p { margin: 0 0 6px; }
+.law ul { margin: 0 0 6px; padding-left: 20px; }
+.law li { margin: 0 0 4px; }
+.law .src { font-size: 13px; color: var(--mute); }
+.law svg { display: block; width: 100%; max-width: 700px; height: auto; margin: var(--space-2) 0; }
+.law .wb-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.law .wb-frame { fill: none; stroke: var(--pop); stroke-width: 2; stroke-dasharray: 6 4; }
+.law .wb-arrow { stroke: var(--mute); stroke-width: 1.5; fill: none; }
+.law .wb-head { fill: var(--mute); }
+.law .wb-t { fill: var(--ink); font: 700 19px/1 var(--font-body); }
+.law .wb-s { fill: var(--mute); font: 15px/1 var(--font-body); }
+.k-home { display: flex; align-items: center; gap: var(--space-3); min-width: 0; color: var(--ink); text-decoration: none; }
+.k-nav nav a { white-space: nowrap; }
+
+/* Proof strip: the day's true numbers under the chat. Each card links to the page that explains it. */
+.proof { max-width: 1120px; margin: 0 auto; padding: var(--space-5) var(--space-4); border-top: 1px solid var(--line); }
+.proof h2 { margin: 0 0 4px; font-size: 22px; }
+.proof .by { margin: 0 0 var(--space-4); color: var(--mute); }
+.proof .k-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.proof a.k-card { color: var(--ink); text-decoration: none; }
+.proof a.k-card:hover { border-color: var(--accent); }
+.proof .k-l { margin-bottom: 0; }
+@media (max-width: 600px) {
+  .k-logo small { display: none; }
+  .k-nav { gap: 10px; }
+  .k-nav nav { gap: 10px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Bosun, from kit/bosun.svg, drawn inline so it takes the page's colours. -->
+  <symbol id="bosun" viewBox="0 0 100 100">
+    <line x1="50" y1="19" x2="50" y2="5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M50 5h17l-4.5 5 4.5 5H50z" fill="var(--pop)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M25 33Q50 10 75 33Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="18" y="31" width="64" height="47" rx="17" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="21" y="28" width="58" height="9" rx="4.5" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>
+    <circle cx="38" cy="54" r="6" fill="var(--ink)"/><circle cx="62" cy="54" r="6" fill="var(--ink)"/>
+    <circle cx="40" cy="52" r="2" fill="var(--surface)"/><circle cx="64" cy="52" r="2" fill="var(--surface)"/>
+    <path d="M41 66Q50 73 59 66" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="32" y="80" width="36" height="16" rx="6" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="50" cy="88" r="3" fill="var(--pop)"/>
+  </symbol>
+</svg>
+
+<header class="k-nav tb">
+  <a class="k-home tb-brand" href="../index.html"><svg class="k-mark" role="img" aria-label="Bosun, the Software Meta-Factory mascot"><use href="#bosun"/></svg>
+  <span class="k-logo">Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+  <nav class="tb-links" id="tb-links" aria-label="Site">
+    <a href="index.html">Meta-Factory</a>
+    <a href="../case-studies/index.html">Case studies</a>
+    <a href="blog/index.html">Blog</a>
+    <a href="../about/index.html">About</a>
+    <a href="../work-with-me/index.html">Work with me</a>
+    <button class="theme" id="theme" type="button"></button>
+  </nav>
+</header>
+
+<aside class="law" aria-labelledby="law-h"><div>
+  <h2 id="law-h">The Software Meta-Factory</h2>
+  <p><strong>I am Ashish Raina. I run a crew of AI helpers that does computer work. A person checks it before it counts.</strong></p>
+  <ul>
+    <li><strong>For a person:</strong> a helper that knows you and your notes.</li>
+    <li><strong>For a business:</strong> a helper that knows one job, like building software.</li>
+  </ul>
+  <p>Proof: in the arena test the crew passed 5 of 5 runs. The sample is small.</p>
+  <p><a class="k-btn primary" href="join/index.html">Join the waitlist</a> <a class="k-btn secondary" href="../case-studies/index.html">See the proof</a> <a class="k-btn secondary" href="../work-with-me/index.html">Talk to me</a></p>
+  <h3>How it is built</h3>
+  <p>Broman OS is the frame around the helpers. It holds three things.</p>
+  <ul>
+    <li><strong>A brain.</strong> An AI model you can swap for another one.</li>
+    <li><strong>Your things.</strong> Your notes and files, read where they are.</li>
+    <li><strong>A safe play box.</strong> The helper tries its work on a copy, so it cannot break the real thing.</li>
+  </ul>
+  <svg viewBox="0 0 700 250" role="img" aria-labelledby="wb-t wb-d">
+    <title id="wb-t">Three parts inside one harness, giving two kinds of helper</title>
+    <desc id="wb-d">Models, your data and a safe play box go into a frame called the harness, where a person says yes. Two arrows leave it: a personal helper and a work helper.</desc>
+    <defs><marker id="wb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="wb-head" d="M0 0L10 5L0 10z"/></marker></defs>
+    <rect class="wb-frame" x="8" y="8" width="400" height="234" rx="8"/>
+    <text class="wb-s" x="20" y="31">Harness: a person says yes</text>
+    <rect class="wb-box" x="28" y="46" width="360" height="52" rx="6"/><text class="wb-t" x="44" y="68">Models</text><text class="wb-s" x="44" y="86">The brain. Swap it any time.</text>
+    <rect class="wb-box" x="28" y="108" width="360" height="52" rx="6"/><text class="wb-t" x="44" y="130">Your data</text><text class="wb-s" x="44" y="148">Notes and files, read in place.</text>
+    <rect class="wb-box" x="28" y="170" width="360" height="52" rx="6"/><text class="wb-t" x="44" y="192">Safe play box</text><text class="wb-s" x="44" y="210">Work on a copy, not the real thing.</text>
+    <path class="wb-arrow" d="M408 90L462 60" marker-end="url(#wb-ah)"/>
+    <path class="wb-arrow" d="M408 160L462 190" marker-end="url(#wb-ah)"/>
+    <rect class="wb-box" x="466" y="30" width="226" height="56" rx="6"/><text class="wb-t" x="480" y="56">Personal AI</text><text class="wb-s" x="480" y="76">Knows you</text>
+    <rect class="wb-box" x="466" y="164" width="226" height="56" rx="6"/><text class="wb-t" x="480" y="190">Domain-specific AI</text><text class="wb-s" x="480" y="210">Knows one job</text>
+  </svg>
+  <p>There are two kinds of helper.</p>
+  <ul>
+    <li><strong>A personal helper.</strong> It knows you and your things.</li>
+    <li><strong>A work helper.</strong> It knows one job, like building software or running a shop.</li>
+  </ul>
+  <h3>Four cases from real work</h3>
+  <ul>
+    <li><strong>My notes helper (personal).</strong> All my notes are plain files that any AI can read. Two posts on the <a href="blog/index.html">blog</a> explain it.</li>
+    <li><strong>The software crew (work).</strong> Helpers write and test code on copies, and a person says yes before it joins the real code. In the <a href="arena.html">arena test</a> it passed 5 of 5 runs.</li>
+    <li><strong>The referee (work, AI safety).</strong> A helper that watches other AI helpers play games. Over 16 games it flagged all 6 planted colluding pairs, and 5 of 10 clean games.</li>
+  </ul>
+  <h2 id="works-h">How it works</h2>
+  <h3 id="how">How I work with agents</h3>
+  <p><strong>Think of each agent as a vendor.</strong> Each one gets a brief, a scope and a deliverable. I check what comes back, and work moves on only when its check passes.</p>
+  <h3 id="safety">What the crew may do, and what waits for me</h3>
+  <p>Helpers read, write and test on copies of the real thing.</p>
+  <p>A person approves anything that merges, deletes, spends money or leaves the machine.</p>
+  <p>Helpers never publish on their own.</p>
+  <h3 id="doors">Who it is for</h3>
+  <ul>
+    <li>A person: a life pointed at something you chose.</li>
+    <li>A company: one agreed goal.</li>
+    <li>A reader: the internet sorted by quality instead of popularity.</li>
+    <li>A beginner: AI explained without the panic.</li>
+  </ul>
+  <h3 id="credits">Credits</h3>
+  <p>Ideas and methods here come from <a href="https://github.com/danielmiessler/Telos">Daniel Miessler</a>, <a href="https://github.com/RinDig/Interpretable-Context-Methodology">Jake Van Clief</a>, <a href="https://github.com/kunchenguid">Kun Chen</a> and <a href="https://github.com/mattpocock/skills">Matt Pocock</a>.</p>
+</div></aside>
+
+<p class="handoff"><a href="../case-studies/index.html">Next: see the proof →</a></p>
+<footer class="foot">
+  <p id="pages">Prefer to read? <a href="blog/index.html">Blog</a> · <a href="#how">How I work with agents</a> · <a href="#safety">What the crew may do</a> · <a href="arena.html">Harness arena</a> · <a href="https://github.com/codeami">GitHub</a></p>
+  <p>Broman OS: <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="try/index.html#join">Join the beta</a></p>
+  <p>The supervisor and most crew mechanics are upstream <a href="https://github.com/kunchenguid/firstmate">Firstmate</a>, MIT licence, by Kun Chen and contributors.</p>
+</footer>
+</body>
+</html>

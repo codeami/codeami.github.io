@@ -912,7 +912,7 @@
        "links": [
         {
          "label": "All pages",
-         "href": "../index.html#pages"
+         "href": "../meta-factory.html#pages"
         }
        ],
        "rel": []
@@ -1190,7 +1190,7 @@
        "links": [
         {
          "label": "All pages",
-         "href": "../index.html#pages"
+         "href": "../meta-factory.html#pages"
         }
        ],
        "rel": []
@@ -2616,7 +2616,7 @@
         },
         {
          "label": "How we use it",
-         "href": "../index.html"
+         "href": "../meta-factory.html"
         }
        ],
        "rel": []
@@ -2742,7 +2742,7 @@
         },
         {
          "label": "How we use it",
-         "href": "../index.html#map"
+         "href": "../meta-factory.html#map"
         },
         {
          "label": "The Dynabook",
@@ -2992,7 +2992,7 @@
   {
    "n": "The Software Meta-Factory",
    "state": "start here",
-   "url": "../index.html",
+   "url": "../meta-factory.html",
    "kind": "page"
   },
   {
@@ -3039,7 +3039,7 @@
   },
   {
    "title": "A map of my mind",
-   "url": "../index.html#map",
+   "url": "../meta-factory.html#map",
    "line": "Map · live"
   },
   {
