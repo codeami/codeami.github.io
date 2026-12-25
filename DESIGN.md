@@ -432,7 +432,7 @@ node. (The Night map look is the one exception: see "Map look: Night".)
 
 ## Map look: Night
 
-Night is a fourth look, kept apart from the three skins. It is a dark, soft,
+Night is a third look, kept apart from the two skins. It is a dark, soft,
 glowing look for **the map and the map's own card only**. The header, the page
 card, the reading pages and every other chrome keep the skin that is set. The
 owner chose it for the map alone; it is the one documented exception to
@@ -441,7 +441,7 @@ principle 1.
 - **Switch.** `data-map-look="night"` on `<html>`, owned by `broman-os/skin.js`
   (`AIOSkin.look()` and `AIOSkin.setLook()`), saved in `localStorage` as
   `map-look` (`standard` or `night`), read in try/catch, set before first paint.
-  It is a second choice, not a fourth skin in the top-bar cycle: the dropdown
+  It is a second choice, not a third skin in the top-bar cycle: the dropdown
   under the name has a "Map look" row, Standard and Night. Standard is the
   default and changes nothing.
 - **Any skin.** Night is dark on Dark and Light. On Light the map goes dark
@@ -520,7 +520,7 @@ stays).
   status as badges.
 - **Calm panel post:** the reusable blog layout, in `broman-os/panel.css`
   (link it after `hud.css` and `kit/kit.css`, and load `skin.js` in the head;
-  it works in all three skins, and loads no `article.js` or `hud.js`). Pages use the
+  it works in both skins, and loads no `article.js` or `hud.js`). Pages use the
   classes only; no inline style. Top to bottom:
   - **Kicker** (`.p-kicker`): the series or topic, in `calm-label`, parts split
     by a 1px rule.
