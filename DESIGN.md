@@ -277,13 +277,14 @@ The orange HUD, green Matrix and brown Calm palettes are retired. An old saved
 "matrix" choice counts as Dark.
 
 The skin is set on `<html>`: `data-skin="hud"` or `"calm"`, with `data-theme="dark"`
-or `"light"` beside it (site.css reads `data-theme`). One file,
-`broman-os/skin.js`, owns both. Every page loads that file first in the head, so the
-saved skin is on `<html>` before the body is drawn and no page flashes white. It
-reads `localStorage` (`broman-theme`, then `skin`, wrapped in try/catch) and, with no
-saved choice, follows the browser's light or dark setting. The harness posts keep
+or `"light"` beside it, and `data-palette` names the colour theme (site.css reads
+`data-palette`; each theme is dark or light, which sets the skin). One file,
+`broman-os/skin.js`, owns all three. Every page loads that file first in the head, so the
+saved theme is on `<html>` before the body is drawn and no page flashes the wrong colours. It
+reads `localStorage` (`palette`, then `broman-theme`, then `skin`, wrapped in try/catch) and, with no
+saved choice, uses Rosé Pine Moon, or Rosé Pine Dawn when the browser asks for light. The harness posts keep
 the same choice as `broman-theme`, so a post and the rest of the site agree. The
-top-bar button (`.theme`) switches Dark and Light and saves the choice; a change
+top-bar picker (`select.theme`, which replaces the old Dark and Light button) lists the 13 themes and saves the choice; a change
 in one tab reaches the others. No page sets `data-skin` in its markup.
 
 ### The idea
