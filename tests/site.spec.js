@@ -695,15 +695,14 @@ test('top bar: clicking each item on every public page lands on a page with the 
   }
 });
 
-test('skin: one saved choice. Switch once and every page follows, before first paint; the default is HUD', async ({ page }) => {
+test('skin: one saved choice. Switch once and every page follows, before first paint; with no saved choice it follows the browser (dark here)', async ({ page }) => {
   const all = ['index.html', 'broman-os/index.html', 'case-studies/index.html', 'broman-os/blog/index.html', 'broman-os/blog/everything-is-a-file.html', 'about/index.html', 'cv.html', 'work-with-me/index.html', 'broman-os/arena.html'];
   const skinOf = () => page.evaluate(() => document.documentElement.dataset.skin);
   await page.goto('/cv.html');
   expect(await skinOf()).toBe('hud');
   await page.locator('#theme').click();
-  expect(await skinOf()).toBe('matrix');
-  await page.locator('#theme').click();
   expect(await skinOf()).toBe('calm');
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
   for (const file of all) {
     // the attribute is set by a script in the head, so it is on <html> as soon as the DOM starts
     await page.goto(`/${file}`, { waitUntil: 'commit' });
@@ -711,7 +710,7 @@ test('skin: one saved choice. Switch once and every page follows, before first p
     expect(await skinOf(), file).toBe('calm');
   }
   await page.locator('#theme').click();
-  expect(await skinOf(), 'Calm, then the next click, is HUD again').toBe('hud');
+  expect(await skinOf(), 'Light, then the next click, is Dark again').toBe('hud');
   await page.goto('/about/index.html');
   expect(await skinOf(), 'the choice was saved').toBe('hud');
 });
@@ -863,25 +862,25 @@ test('Night map look: its own saved choice for the map and its card only; the he
   expect(await page.evaluate(() => document.documentElement.dataset.mapLook)).toBe('night');
   expect(await page.evaluate(() => localStorage.getItem('map-look'))).toBe('night');
   // the map takes Night's tokens and the soft shapes; the page does not
-  expect(await mapBg()).toBe('#07080f');
+  expect(await mapBg()).toBe('#0b0e12');
   // the hairlines stay visible: both line tokens keep 3:1 against the Night panel (WCAG 1.4.11)
   const lum = (hex) => hex.slice(1).match(/../g).map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
   const mapTok = (n) => map.evaluate((h, k) => getComputedStyle(h).getPropertyValue(k).trim(), n);
   for (const n of ['--line', '--line-2']) expect(ratio(await mapTok(n), await mapTok('--panel'))).toBeGreaterThanOrEqual(3);
   expect(await map.locator('#tq').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).not.toBe('0px');
-  expect(await tok('body', '--bg')).toBe('#05060a');
+  expect(await tok('body', '--bg')).toBe('#0f1216');
   expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe('hud');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('nav')).backgroundColor)).toBe(headBg);
   // the map's card follows Night; Night stays dark when the skin is Calm, and the page stays light
   await page.evaluate(() => window.AIOSkin.set('calm'));
-  expect(await mapBg()).toBe('#07080f');
-  expect(await tok('body', '--bg')).toBe('#faf7f2');
+  expect(await mapBg()).toBe('#0b0e12');
+  expect(await tok('body', '--bg')).toBe('#ffffff');
   await clickNode(page, 'reels4mphotos');
   await expect(page.locator('#drawer h2.t')).toHaveText('reels4mphotos');
-  expect(await tok('#drawer', '--panel')).toBe('#10121e');
-  for (const n of ['--line', '--line-2']) expect(ratio(await tok('#drawer', n), '#10121e')).toBeGreaterThanOrEqual(3);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#drawer')).backgroundColor)).toMatch(/^rgba\(16, 18, 30/);
+  expect(await tok('#drawer', '--panel')).toBe('#171c22');
+  for (const n of ['--line', '--line-2']) expect(ratio(await tok('#drawer', n), '#171c22')).toBeGreaterThanOrEqual(3);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#drawer')).backgroundColor)).toMatch(/^rgba\(23, 28, 34/);
   // it is saved: a reload keeps it, and Standard puts everything back
   await page.reload();
   await expect(map.locator('canvas')).toBeVisible();
@@ -890,7 +889,7 @@ test('Night map look: its own saved choice for the map and its card only; the he
   await page.locator('#tbDrop').click();
   await page.locator('#tbSheet').getByRole('button', { name: 'Standard', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.dataset.mapLook)).toBeUndefined();
-  expect(await mapBg()).not.toBe('#07080f');
+  expect(await mapBg()).not.toBe('#0b0e12');
   expect(await page.evaluate(() => localStorage.getItem('map-look'))).toBe('standard');
 });
 
@@ -907,12 +906,12 @@ test('one dropdown under the name holds Look, Map look, Map, Layout, View and He
   await drop.click();
   const sheet = page.locator('#tbSheet');
   await expect(sheet.locator('h3')).toHaveText(['Look', 'Map look', 'Map', 'Layout', 'View', 'Help']);
-  await expect(sheet.locator('.tb-sec').first().locator('.tb-item')).toHaveText(['HUD', 'Matrix', 'Calm']);
+  await expect(sheet.locator('.tb-sec').first().locator('.tb-item')).toHaveText(['Dark', 'Light']);
   // Look: the skin changes and the sheet stays open
-  await sheet.getByRole('button', { name: 'Calm', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Light', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe('calm');
   await expect(sheet).toBeVisible();
-  await sheet.getByRole('button', { name: 'HUD', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Dark', exact: true }).click();
   // Map: Motion flips and says so
   const motion = sheet.getByRole('button', { name: 'Motion', exact: true });
   await expect(motion).toHaveAttribute('aria-pressed', 'true');
@@ -1195,14 +1194,12 @@ test('Calm covers the map: a light canvas, light lists and panels, and text at 4
 test('the skin button names the skin that is on', async ({ page }) => {
   await page.goto('/cv.html');
   const btn = page.locator('#theme');
-  await expect(btn).toHaveText('HUD');
+  await expect(btn).toHaveText('Dark');
+  await expect(btn).toHaveAttribute('aria-label', /Switch to Light mode/);
   await btn.click();
-  await expect(btn).toHaveText('Matrix');
-  await expect(btn).toHaveAttribute('aria-label', /Switch to the Calm colours/);
+  await expect(btn).toHaveText('Light');
   await btn.click();
-  await expect(btn).toHaveText('Calm');
-  await btn.click();
-  await expect(btn).toHaveText('HUD');
+  await expect(btn).toHaveText('Dark');
 });
 
 // ---- early access: the waitlist replaces the public download; no price words on the broman-os pages ----
