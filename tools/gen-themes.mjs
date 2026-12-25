@@ -5,13 +5,12 @@
 //   node tools/gen-themes.mjs [path/to/colorThemes.ts]   rewrite the two generated blocks
 //   node tools/gen-themes.mjs --check [path]             exit 1 if either block is out of date
 //
-// Without a path it reads THEMES_SOURCE, then the firstmate checkout's copy.
+// Without a path it reads THEMES_SOURCE; with neither it stops with a usage line.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_SOURCE = "/Users/artsys2/github/firstmate/projects/broman-infinitary/src/shared/colorThemes.ts";
 const DEFAULT_ID = "rose-pine-moon"; // the dark default, and what :root holds before a page picks
 const DEFAULT_LIGHT_ID = "rose-pine-dawn"; // what a light browser, or a Dark-to-Light switch, gets
 
@@ -91,7 +90,8 @@ function splice(text, block, open, close) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), check = args.includes("--check");
-  const source = args.find((a) => !a.startsWith("--")) || process.env.THEMES_SOURCE || DEFAULT_SOURCE;
+  const source = args.find((a) => !a.startsWith("--")) || process.env.THEMES_SOURCE;
+  if (!source) { console.error("usage: node tools/gen-themes.mjs [--check] <path/to/colorThemes.ts>  (or set THEMES_SOURCE)"); process.exit(2); }
   const themes = parseThemes(readFileSync(source, "utf8"));
   if (!themes.some((t) => t.id === DEFAULT_ID) || !themes.some((t) => t.id === DEFAULT_LIGHT_ID)) throw new Error("default themes missing");
   const targets = [

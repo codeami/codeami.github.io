@@ -46,6 +46,11 @@
     root.setAttribute("data-palette", id);
     root.setAttribute("data-skin", SKIN[mode]);
     root.setAttribute("data-theme", mode);
+    const toggle = document.getElementById("theme-toggle");
+    if (toggle) {
+      toggle.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+      toggle.setAttribute("aria-pressed", String(mode === "dark"));
+    }
   }
   function pick() { [].forEach.call(document.querySelectorAll("select.theme"), function (s) { s.value = palette(); }); }
   function setPalette(id, keep) {
