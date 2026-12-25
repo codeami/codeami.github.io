@@ -1278,6 +1278,17 @@ test('waitlist form: when the Worker cannot be reached it shows an error and let
   await expect(page.locator('.wl-done')).toBeHidden();
 });
 
+test('launch page waitlist: after a sign-up the fields go away and only the thank-you shows', async ({ page }) => {
+  await routeWorker(page, []);
+  await page.goto('/broman-os/index.html#join');
+  const form = page.locator('form.wl-form');
+  await form.locator('input[type=email]').fill('someone@example.com');
+  await form.locator('button.wl-btn').click();
+  await expect(form.locator('.wl-done')).toBeVisible();
+  await expect(form.locator('.wl-fields')).toBeHidden();
+  await expect(form.locator('button.wl-btn')).toBeHidden();
+});
+
 // ---- Broman Labs product pages ----
 test('product pages: one bar (Features, Why Broman OS, Join the beta) and one footer that reach every product page, with the face icon', async ({ page }) => {
   expect(productPageList.every((f) => pages.includes(f)), 'every product page exists').toBe(true);
