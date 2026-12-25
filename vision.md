@@ -13,7 +13,7 @@ A blog post is a problem and its fix, never a playbook.
 ## Every page earns its place
 
 The job is to show the Meta-Factory, support the CV and win paying customers.
-The site keeps a short list of pages: Meta-Factory, Case studies, Blog, About, Work with me.
+The site keeps a short list of pages: Home, Case studies, Blog, About, Work with me.
 A page that does not serve that job is cut or hidden, not left to drift.
 The default answer to a new page is no.
 
