@@ -1814,7 +1814,7 @@ const openJoinStep1 = async (page) => {
   await expect(page.locator('#s1')).toBeVisible();
 };
 
-test('join page: the down arrow does not move on while typing in the email box; there is no way to skip the stages', async ({ page }) => {
+test('join page: the arrow keys are off once the sign-up steps start, so the down arrow in the email box does not move on; there is no way to skip the stages', async ({ page }) => {
   await page.goto('/broman-os/join/index.html#join');
   await expect(page.locator('#st1')).toBeVisible();
   await expect(page.locator('#gnav button')).toHaveText(['Back', 'Next']);

@@ -89,7 +89,6 @@
   $('#gback').addEventListener('click', () => goStage(stage - 1));
   document.addEventListener('keydown', (e) => {
     if (!stage || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); goStage(stage + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); goStage(stage - 1); }
   });
