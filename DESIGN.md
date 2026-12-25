@@ -33,7 +33,7 @@ colors:
   night-neutral: "#0b0e12"
   night-surface: "#171c22"
   night-surface-glass: "rgba(23,28,34,.82)"
-  night-line: "#5c6184"
+  night-line: "#646d88"
   night-line-strong: "#6a6f93"
   graph-root: "#7ab3ff"
   graph-skill: "#ff9a3c"

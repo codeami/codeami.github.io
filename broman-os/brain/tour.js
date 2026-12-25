@@ -10,18 +10,18 @@
 const CSS=
 "#askBar{position:fixed;z-index:3;bottom:calc(var(--ob,0px) + 16px);left:calc(var(--lw,0px) + 132px);right:calc(var(--rw,0px) + 16px);display:flex;align-items:center;gap:8px;"+
 "background:var(--glass,rgba(12,14,17,.9));border:1px solid var(--line,#23262b);padding:5px 6px 5px 10px}"+
-"#askBar>b{flex:none;font-size:10px;font-weight:400;letter-spacing:.3em;color:var(--accent,#ff7a1a)}"+
+"#askBar>b{flex:none;font-size:10px;font-weight:400;letter-spacing:.3em;color:var(--accent,#7ab3ff)}"+
 "#askBar .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}"+
 "#askBar .chips::-webkit-scrollbar{display:none}"+
 "#askBar .chip{flex:none;background:var(--bg,#07080a);color:var(--ink,#e9e6e0);border:1px solid var(--line,#23262b);border-radius:12px;font:inherit;font-size:11px;padding:4px 10px;cursor:pointer;white-space:nowrap;text-decoration:none}"+
-"#askBar .chip:hover,#askBar .chip:focus-visible{border-color:var(--accent,#ff7a1a);color:var(--accent,#ff7a1a);outline:none}"+
-"#askBar .chip.first{border-color:var(--accent,#ff7a1a)}"+
+"#askBar .chip:hover,#askBar .chip:focus-visible{border-color:var(--accent,#7ab3ff);color:var(--accent,#7ab3ff);outline:none}"+
+"#askBar .chip.first{border-color:var(--accent,#7ab3ff)}"+
 "#askBar .chip.sec{display:none}#askBar.open .chip.sec{display:inline-block}"+
 "@media (max-width:760px){#askBar{left:16px;right:16px}#legendBtn{bottom:64px!important}#legend{bottom:104px!important}}"+
 "#tourBlock{position:fixed;inset:0;z-index:20}"+
-"#tourHole{position:fixed;z-index:21;pointer-events:none;border:2px solid var(--accent,#ff7a1a);box-shadow:0 0 0 200vmax rgba(2,3,6,.72),0 0 18px rgba(255,122,26,.45)}"+
+"#tourHole{position:fixed;z-index:21;pointer-events:none;border:2px solid var(--accent,#7ab3ff);box-shadow:0 0 0 200vmax rgba(2,3,6,.72),0 0 18px rgba(122,179,255,.45)}"+
 "#tourHole.anim{transition:left .25s,top .25s,width .25s,height .25s,border-radius .25s}"+
-"#tourCap{position:fixed;z-index:22;width:min(320px,calc(100vw - 32px));background:var(--panel,#0c0e11);border:1px solid var(--accent,#ff7a1a);padding:12px;color:var(--ink,#e9e6e0)}"+
+"#tourCap{position:fixed;z-index:22;width:min(320px,calc(100vw - 32px));background:var(--panel,#0c0e11);border:1px solid var(--accent,#7ab3ff);padding:12px;color:var(--ink,#e9e6e0)}"+
 "#tourCap .n{font-size:10px;letter-spacing:.3em;color:var(--mute,#7d7a74);text-transform:uppercase}"+
 "#tourCap h4{margin:4px 0 6px;font-size:13px;font-weight:600;letter-spacing:.04em}"+
 "#tourCap p{margin:0 0 10px}"+
