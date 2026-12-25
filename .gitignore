@@ -3,3 +3,7 @@ __pycache__/
 node_modules/
 test-results/
 playwright-report/
+# Sign-up list export and the local D1 state: personal data, never committed.
+online-clients*.csv
+worker/.wrangler/
+.wrangler/

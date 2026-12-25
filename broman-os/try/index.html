@@ -35,10 +35,12 @@
 <label class="wl-field"><span>Your email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
 <label class="wl-field"><span>What would you use it for? <small>(optional)</small></span><input type="text" name="use" autocomplete="off"></label>
 <button class="wl-btn" type="submit">Join the beta</button>
-<p class="wl-note">We save your email and only write to you about Broman OS. Your email and your optional answer are stored in Google Forms and a Google Sheet.</p>
+<p class="wl-note">We save your email, country and device type to contact you about early access. Nothing else.</p>
+<p class="wl-note wl-err" role="alert" hidden>We could not save that. Please try again.</p>
 </div>
 <p class="wl-done" role="status" hidden></p>
 </form>
+<p class="wl-note">Privacy: we store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?". We store no IP address and use no cookies.</p>
 </section>
 
 <section class="p-group" aria-labelledby="try-in">
@@ -56,6 +58,7 @@
 </main>
 <footer class="p-foot lb-foot"><p>Broman OS by Broman Labs</p><ul><li><a href="../features/index.html">Features</a></li><li><a href="../why/index.html">Why Broman OS</a></li><li><a href="index.html#join" aria-current="page">Join the beta</a></li></ul></footer>
 <script src="../waitlist.config.js"></script>
+<script src="../waitlist-send.js"></script>
 <script src="../waitlist.js"></script>
 </body>
 </html>

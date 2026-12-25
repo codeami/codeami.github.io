@@ -1215,7 +1215,8 @@ for (const url of ['/broman-os/index.html', '/broman-os/try/index.html']) {
     await expect(block.locator('h2')).toHaveText('Join the beta');
     await expect(block.locator('input[type="email"]')).toBeVisible();
     await expect(block.locator('label', { hasText: 'What would you use it for?' })).toBeVisible();
-    await expect(block).toContainText('We save your email and only write to you about Broman OS.');
+    await expect(block).toContainText('We save your email, country and device type to contact you about early access. Nothing else.');
+    await expect(block).not.toContainText('Google');
     const btn = block.locator('button.wl-btn');
     await expect(btn).toHaveText('Opening soon');
     await expect(btn).toBeDisabled();
@@ -1228,14 +1229,50 @@ for (const url of ['/broman-os/index.html', '/broman-os/try/index.html']) {
   });
 }
 
-test('waitlist form: filled-in config points the form at the Google Form and swaps the entry names', async ({ page }) => {
-  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
-  await page.goto('/broman-os/try/index.html');
+// A filled-in config for the sign-up tests: the Worker URL is a fake host that each test intercepts.
+const WORKER_URL = 'https://online-clients.test/';
+const workerConfig = `window.BROMAN_WAITLIST = { endpoint: '${WORKER_URL}' };`;
+const CORS = { 'access-control-allow-origin': '*' };
+const routeWorker = async (page, posts) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
+  await page.route(WORKER_URL, (r) => { posts.push(r.request()); r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: '{"ok":true}' }); });
+};
+
+test('waitlist form: with the Worker URL set, it posts the email, answer, screen, language, time zone, referrer and page URL', async ({ page }) => {
+  const posts = [];
+  await routeWorker(page, posts);
+  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.goto('/broman-os/try/index.html?utm_source=x#join');
   const form = page.locator('form.wl-form');
   await expect(form.locator('button.wl-btn')).toHaveText('Join the beta');
-  await expect(form).toHaveAttribute('action', 'https://docs.google.com/forms/d/e/TEST/formResponse');
-  await expect(form.locator('input[name="entry.1"]')).toHaveAttribute('type', 'email');
-  await expect(form.locator('input[name="entry.2"]')).toHaveCount(1);
+  await form.locator('input[type=email]').fill('someone@example.com');
+  await form.locator('input[name=use]').fill('my AI crew');
+  await form.locator('button.wl-btn').click();
+  await expect(form.locator('.wl-done')).toContainText('Your email is saved. Thank you.');
+  expect(posts).toHaveLength(1);
+  expect(posts[0].method()).toBe('POST');
+  const body = JSON.parse(posts[0].postData());
+  const { width, height } = await page.evaluate(() => ({ width: screen.width, height: screen.height }));
+  expect(body).toEqual({
+    email: 'someone@example.com',
+    use_for: 'my AI crew',
+    screen_size: `${width}x${height}`,
+    language: expect.stringMatching(/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/),
+    time_zone: expect.stringMatching(/^[A-Za-z_]+(\/[A-Za-z_+\-0-9]+)*$/),
+    referrer: '',
+    page_url: `${origin}/broman-os/try/index.html?utm_source=x#join`,
+  });
+});
+
+test('waitlist form: when the Worker cannot be reached it shows an error and lets the visitor try again', async ({ page }) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
+  await page.route(WORKER_URL, (r) => r.abort());
+  await page.goto('/broman-os/try/index.html');
+  await page.locator('input[type=email]').fill('someone@example.com');
+  await page.locator('button.wl-btn').click();
+  await expect(page.locator('.wl-err')).toBeVisible();
+  await expect(page.locator('button.wl-btn')).toBeEnabled();
+  await expect(page.locator('.wl-done')).toBeHidden();
 });
 
 // ---- Broman Labs product pages ----
@@ -1280,11 +1317,10 @@ test('Why Broman OS: one comparison table and one short page for each tool, each
 });
 
 test('waitlist: the saved message shows the download only when the trial zip is in the site', async ({ page }) => {
-  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
-  await page.route('https://docs.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' }));
+  await routeWorker(page, []);
   await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 404, body: '' }));
   await page.goto('/broman-os/try/index.html');
-  await page.locator('input[name="entry.1"]').fill('someone@example.com');
+  await page.locator('input[type="email"]').fill('someone@example.com');
   await page.locator('button.wl-btn').click();
   const done = page.locator('.wl-done');
   await expect(done).toContainText('Your email is saved. Thank you.');
@@ -1294,12 +1330,11 @@ test('waitlist: the saved message shows the download only when the trial zip is 
 
 test('waitlist: when the trial zip is in the site, the saved message links it and shows its SHA-256', async ({ page }) => {
   const hash = 'a'.repeat(64);
-  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2' };" }));
-  await page.route('https://docs.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' }));
+  await routeWorker(page, []);
   await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 200, contentType: 'application/zip', body: '' }));
   await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip.sha256', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: `${hash}  broman-os-trial-0.1.0.zip\n` }));
   await page.goto('/broman-os/try/index.html');
-  await page.locator('input[name="entry.1"]').fill('someone@example.com');
+  await page.locator('input[type="email"]').fill('someone@example.com');
   await page.locator('button.wl-btn').click();
   const done = page.locator('.wl-done');
   await expect(done).toContainText('Your email is saved. Thank you.');
@@ -1733,11 +1768,84 @@ test('right-side panes never overlap: drawer, page card, controls, reopen button
   }
 });
 
-// ---- join page: teaser waitlist, four steps one at a time, one row per step to the Google Form ----
+// ---- join page: game preview (five stages), then the teaser waitlist (four steps one at a time); only the email is sent ----
+test('join page: opens on five short game stages, one screen each, by Next or the down arrow, then the email box', async ({ page }) => {
+  await page.goto('/broman-os/join/index.html');
+  const stage = (n) => page.locator(`#st${n}`);
+  await expect(page.locator('.j-step:visible')).toHaveCount(1);
+  await expect(stage(1)).toBeVisible();
+  await expect(stage(1).locator('h1')).toHaveText('Pick your three worlds');
+  await expect(stage(1).locator('.j-world')).toHaveText([/Profession/, /Personal/, /Passion/]);
+  await expect(page.locator('.j-steps')).toBeHidden();
+  await expect(page.locator('#gback')).toBeDisabled();
+  await page.click('[data-world=passion]');
+  await expect(page.locator('[data-world=passion]')).toHaveAttribute('aria-pressed', 'false');
+  await page.click('#gnext');
+  await expect(stage(2).locator('h1')).toHaveText('Your universe');
+  await expect(page.locator('#uni .u-pillar')).toHaveCount(8);
+  await expect(page.locator('#uni .u-label')).toHaveText(['Career', 'Money', 'Health', 'Mind', 'Family', 'Home', 'Growth', 'Fun']);
+  await expect(page.locator('#uni .u-pillar.off')).toHaveCount(2); // Growth and Fun belong to Passion, which is off
+  await expect(page.locator('#uni .u-star')).toHaveCount(24);
+  await page.keyboard.press('ArrowDown');
+  await expect(stage(3).locator('h1')).toHaveText('Build it');
+  await expect(stage(3)).toContainText('Google Ads');
+  await expect(stage(3)).toContainText('full-access mode');
+  await page.keyboard.press('ArrowDown');
+  await expect(stage(4).locator('h1')).toHaveText('Fit out your ship');
+  await expect(stage(4).locator('li strong')).toHaveText(['This laptop', 'Your phone', 'Your AI providers', 'Your connections', 'Your goals']);
+  await page.keyboard.press('ArrowUp');
+  await expect(stage(3)).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(stage(5).locator('h1')).toHaveText('Your data stays yours');
+  await expect(stage(5)).toContainText('Coming later');
+  await expect(page.locator('#gnext')).toHaveText('Join the waitlist');
+  await page.click('#gnext');
+  await expect(page.locator('#s1')).toBeVisible();
+  await expect(page.locator('.j-step:visible')).toHaveCount(1);
+  await expect(page.locator('.j-steps')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/skydive/i);
+});
+
+// The email box comes after the five game stages; Next steps through them.
+const openJoinStep1 = async (page) => {
+  await page.goto('/broman-os/join/index.html');
+  for (let i = 0; i < 5; i++) await page.click('#gnext');
+  await expect(page.locator('#s1')).toBeVisible();
+};
+
+test('join page: the arrow keys are off once the sign-up steps start, so the down arrow in the email box does not move on; there is no way to skip the stages', async ({ page }) => {
+  await page.goto('/broman-os/join/index.html#join');
+  await expect(page.locator('#st1')).toBeVisible();
+  await expect(page.locator('#gnav button')).toHaveText(['Back', 'Next']);
+  for (let i = 0; i < 5; i++) await page.click('#gnext');
+  await expect(page.locator('#s1')).toBeVisible();
+  await page.click('#f1 [name=email]');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#s1')).toBeVisible();
+});
+
+test('join page: when the Worker refuses the sign-up, step 1 shows a retry message and stays put', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
+  await page.route(WORKER_URL, (r) => { calls++; r.fulfill({ status: calls === 1 ? 429 : 200, contentType: 'application/json', headers: CORS, body: '{}' }); });
+  await openJoinStep1(page);
+  await page.fill('#f1 [name=name]', 'Asha');
+  await page.fill('#f1 [name=email]', 'asha@example.com');
+  await page.click('#f1 button');
+  await expect(page.locator('#e1')).toHaveText('We could not save that. Please try again.');
+  await expect(page.locator('#s1')).toBeVisible();
+  await expect(page.locator('#s2')).toBeHidden();
+  await expect(page.locator('#f1 button')).toBeEnabled();
+  await page.click('#f1 button');
+  await expect(page.locator('#s2')).toBeVisible();
+  expect(calls).toBe(2);
+});
+
 test('join page: preview mode sends nothing, shows one step at a time, no download', async ({ page }) => {
   const sent = [];
   page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
-  await page.goto('/broman-os/join/index.html');
+  await openJoinStep1(page);
   await expect(page.locator('header.j-top a.j-brand')).toHaveAttribute('href', '../index.html');
   await expect(page.locator('#mode')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/download|installer/i);
@@ -1759,31 +1867,34 @@ test('join page: preview mode sends nothing, shows one step at a time, no downlo
   await page.fill('#ppl', 'Mira, Dev');
   await expect(page.locator('#nc')).not.toHaveText('0');
   await expect(page.locator('#m4')).toContainText('of 20 nodes');
+  await expect(page.locator('#send4')).toHaveText('Send my graph');
   await page.click('#send4');
+  await expect(page.locator('#send4')).toHaveText('Preview: not sent');
+  await expect(page.locator('#send4')).toBeDisabled();
   expect(sent, 'nothing is sent in preview').toEqual([]);
 });
 
-test('join page: with a filled-in config each step posts one row keyed by email', async ({ page }) => {
-  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2', nameEntry: 'entry.3', stepEntry: 'entry.4', answersEntry: 'entry.5' };" }));
-  const rows = [];
-  await page.route('https://docs.google.com/**', (r) => { rows.push(r.request().postData()); r.fulfill({ status: 200, body: '' }); });
-  await page.goto('/broman-os/join/index.html');
+test('join page: with the Worker URL set, step 1 posts the email and device fields; the first name is not sent', async ({ page }) => {
+  const posts = [];
+  await routeWorker(page, posts);
+  await openJoinStep1(page);
   await expect(page.locator('#mode')).toBeHidden();
+  await expect(page.locator('#s1')).toContainText('We save your email, country and device type to contact you about early access. Nothing else.');
   await page.fill('#f1 [name=name]', 'Asha');
   await page.fill('#f1 [name=email]', 'asha@example.com');
   await page.click('#f1 button');
-  await page.click('#f2 button[type=submit]');
-  await expect.poll(() => rows.length).toBe(2);
-  expect(rows[0]).toContain('entry.1=asha%40example.com');
-  expect(rows[0]).toContain('entry.4=1-join');
-  expect(rows[1]).toContain('entry.4=2-your-2027');
+  await expect.poll(() => posts.length).toBe(1);
+  const body = JSON.parse(posts[0].postData());
+  expect(body.email).toBe('asha@example.com');
+  expect(body.use_for).toBe('');
+  expect(Object.keys(body).sort()).toEqual(['email', 'language', 'page_url', 'referrer', 'screen_size', 'time_zone', 'use_for']);
+  expect(posts[0].postData()).not.toContain('Asha');
 });
 
-test('join page: a typical run reaches half built and step 4 posts the people count, never the names', async ({ page }) => {
-  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.BROMAN_WAITLIST = { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', emailEntry: 'entry.1', useEntry: 'entry.2', nameEntry: 'entry.3', stepEntry: 'entry.4', answersEntry: 'entry.5' };" }));
-  const rows = [];
-  await page.route('https://docs.google.com/**', (r) => { rows.push(new URLSearchParams(r.request().postData())); r.fulfill({ status: 200, body: '' }); });
-  await page.goto('/broman-os/join/index.html');
+test('join page: a typical run reaches half built and sends nothing after the email: no answers, no names', async ({ page }) => {
+  const posts = [];
+  await routeWorker(page, posts);
+  await openJoinStep1(page);
   await page.fill('#f1 [name=name]', 'Asha');
   await page.fill('#f1 [name=email]', 'asha@example.com');
   await page.click('#f1 button');
@@ -1800,8 +1911,7 @@ test('join page: a typical run reaches half built and step 4 posts the people co
   await page.fill('#ppl', 'Mira, Dev');
   await expect(page.locator('#m4')).toHaveText('Half built. Finish it on your own machine from 4 January.');
   await page.click('#send4');
-  await expect.poll(() => rows.length).toBe(4);
-  const step4 = rows.find((p) => p.get('entry.4') === '4-second-brain');
-  expect(JSON.parse(step4.get('entry.5'))).toEqual({ nodes: 20, threshold: 20, peopleCount: 2 });
-  expect(step4.toString()).not.toMatch(/Mira|Dev/);
+  await expect(page.locator('#send4')).toHaveText('Sent');
+  expect(posts, 'only step 1 posted').toHaveLength(1);
+  expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
