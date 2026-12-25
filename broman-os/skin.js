@@ -1,7 +1,7 @@
 /* The one saved site-wide colour theme, kept in localStorage as "palette" (an id from the desktop app's theme list; the list below is generated
    by tools/gen-themes.mjs). Each theme is dark or light, and that decides the skin: "hud" (dark) or "calm" (light), kept as "skin" and as "broman-theme"
    ("dark" or "light", shared with the harness posts) so older code and the posts agree. Also the map look (below).
-   With no saved choice the theme is Rosé Pine Moon, or Rosé Pine Dawn when the browser asks for light; an older saved skin picks Moon or Dawn the same way.
+   With no saved choice the theme is Rosé Pine Moon for everyone, whatever the browser asks for; an older saved dark or light skin picks Moon or Dawn.
    Every page loads this in the head, so data-palette, data-skin and data-theme are set before the body is drawn and no page flashes the wrong colours.
    The picker is a <select class="theme"> that takes the place of the old Dark/Light button (id "theme") and is added to any top bar without one;
    a change in one tab reaches the others. A page that flips data-theme itself (the posts' own Dark mode button) moves the theme to that mode's default. */
@@ -37,7 +37,7 @@
     if (t === "dark" || t === "light") return defaultFor(t);
     if (s === "matrix") return DEFAULT_DARK;
     if (s === "hud" || s === "calm") return defaultFor(THEME[s]);
-    return defaultFor(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    return DEFAULT_DARK;
   }
   function palette() { const p = root.getAttribute("data-palette"); return modeOf(p) ? p : DEFAULT_DARK; }
   function current() { return SKIN[modeOf(palette())]; }

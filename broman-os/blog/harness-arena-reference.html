@@ -1142,7 +1142,7 @@ footer.credits {
   }
   var saved = null;
   try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
-  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  applyTheme(saved || root.getAttribute("data-theme") || "dark");
   if (btn) {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";

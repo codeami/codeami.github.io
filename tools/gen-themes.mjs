@@ -11,8 +11,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_ID = "rose-pine-moon"; // the dark default, and what :root holds before a page picks
-const DEFAULT_LIGHT_ID = "rose-pine-dawn"; // what a light browser, or a Dark-to-Light switch, gets
+const DEFAULT_ID = "rose-pine-moon"; // the one default for every visitor with no saved choice, and what :root holds before a page picks
+const DEFAULT_LIGHT_ID = "rose-pine-dawn"; // what a Dark-to-Light switch gets
 
 // ---- read the theme list ----
 export function parseThemes(ts) {

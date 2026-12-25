@@ -695,7 +695,7 @@ test('top bar: clicking each item on every public page lands on a page with the 
   }
 });
 
-test('skin: one saved choice. Switch once and every page follows, before first paint; with no saved choice it follows the browser (dark here)', async ({ page }) => {
+test('skin: one saved choice. Switch once and every page follows, before first paint; with no saved choice it is the default dark theme', async ({ page }) => {
   const all = ['index.html', 'broman-os/index.html', 'case-studies/index.html', 'broman-os/blog/index.html', 'broman-os/blog/everything-is-a-file.html', 'about/index.html', 'cv.html', 'work-with-me/index.html', 'broman-os/arena.html'];
   const skinOf = () => page.evaluate(() => document.documentElement.dataset.skin);
   await page.goto('/cv.html');
@@ -1206,6 +1206,16 @@ test('the theme picker shows the theme that is on, defaults to Rosé Pine Moon, 
   await page.locator('#theme-toggle').click(); // the post's own Dark mode button moves the theme to a dark one
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'hud');
   await expect(page.locator('header.tb select.theme')).toHaveValue('rose-pine-moon');
+});
+
+test('with no saved choice a light browser still gets Rosé Pine Moon, on a page and on a post', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  for (const file of ['cv.html', 'broman-os/blog/harness-fundamentals.html']) {
+    await page.goto(`/${file}`);
+    await expect(page.locator('html'), file).toHaveAttribute('data-palette', 'rose-pine-moon');
+    await expect(page.locator('header.tb select.theme'), file).toHaveValue('rose-pine-moon');
+  }
+  await expect(page.locator('#theme-toggle')).toHaveText('Light mode');
 });
 
 // ---- early access: the waitlist replaces the public download; no price words on the broman-os pages ----
