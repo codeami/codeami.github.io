@@ -1,5 +1,5 @@
 /* Broman Labs product pages: Features, Why Broman OS (and one page per alternative), Join the beta.
-   Link after hud.css, kit/kit.css and panel.css. Role tokens only (all three skins read); spacing steps 3, 6, 12, 16, 24. */
+   Link after hud.css, kit/kit.css and panel.css. Role tokens only (both skins, Dark and Light, read); spacing steps 3, 6, 12, 16, 24. */
 .p-nav.lb { flex-wrap: wrap; gap: 4px var(--s-lg); }
 .p-nav.lb nav { align-items: center; }
 .p-nav.lb nav a.lb-join { padding: 6px 14px; color: var(--on-accent); background: var(--accent); border-radius: 8px; font-weight: 600; }
