@@ -123,7 +123,7 @@ function start(d,srcLabel){
   resize();setLayout(S.layout,true);mountTour();
   requestAnimationFrame(frame);
   if(FRAMED&&pending)API.select(pending);
-  // a link such as broman-os/index.html#first-mate opens that node's card
+  // a link such as broman-os/meta-factory.html#first-mate opens that node's card
   function fromHash(){let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(id&&byId[id])openNode(byId[id])}
   window.addEventListener("hashchange",fromHash);setTimeout(fromHash,0);
 }
