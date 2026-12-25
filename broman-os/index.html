@@ -93,21 +93,39 @@
 </section>
 
 <!-- 4. The game preview -->
-<section id="game" class="sec" aria-labelledby="game-h">
+<section id="game" class="sec" data-tone="coach" aria-labelledby="game-h">
   <div class="wrap">
     <p class="kick">The game preview</p>
     <h2 id="game-h">Set up your life like a game</h2>
-    <p class="lead">Five short stages, as in the join page. You can play them now.</p>
+    <p class="lead"><span class="t-coach">Five short stages. Go at your own pace; there are no wrong answers.</span><span class="t-roast" hidden>Five short stages. Yes, you will actually finish this one.</span> <a href="join/index.html">Play them now.</a></p>
+    <p class="tone"><button type="button" id="tone-btn" aria-pressed="false" data-coach="Roast me" data-roast="Back to gentle coach">Roast me</button> <span class="tone-note" id="tone-note">Gentle coach voice. Tap to hear it with a bit of teasing.</span></p>
     <ol class="stages">
-      <li><span class="n">Stage 1</span><h3>Pick your three worlds</h3><p>Profession, Personal and Passion. All three start on; tap one to switch it off.</p>
+      <li><span class="n">Stage 1</span><h3><span class="t-coach">Pick your three worlds</span><span class="t-roast" hidden>Pick your three worlds (no, "everything" is not one)</span></h3><p><span class="t-coach">Profession, Personal and Passion. All three start on. Switch off any you want to leave for later.</span><span class="t-roast" hidden>Profession, Personal and Passion. All on by default, because you will want to do it all anyway.</span></p>
         <p class="chips"><i>Profession</i><i>Personal</i><i>Passion</i></p></li>
-      <li><span class="n">Stage 2</span><h3>Your universe</h3><p>Eight pillars sit in a ring around you. Each has stars for your goals and a small crew.</p>
+      <li><span class="n">Stage 2</span><h3><span class="t-coach">Your universe</span><span class="t-roast" hidden>Your universe, mostly empty</span></h3><p><span class="t-coach">Eight pillars ring around you. Each holds stars for your goals and a small crew to help.</span><span class="t-roast" hidden>Eight pillars, eight goals you keep meaning to start. The crew is ready even if you are not.</span></p>
         <svg class="uni" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="5" class="you"/><g class="ring"><circle cx="0" cy="-28" r="3.2"/><circle cx="19.8" cy="-19.8" r="3.2"/><circle cx="28" cy="0" r="3.2"/><circle cx="19.8" cy="19.8" r="3.2"/><circle cx="0" cy="28" r="3.2"/><circle cx="-19.8" cy="19.8" r="3.2"/><circle cx="-28" cy="0" r="3.2"/><circle cx="-19.8" cy="-19.8" r="3.2"/></g></svg>
         <p class="chips"><i>Career</i><i>Money</i><i>Health</i><i>Mind</i><i>Family</i><i>Home</i><i>Growth</i><i>Fun</i></p></li>
-      <li><span class="n">Stage 3</span><h3>Build it</h3><p>Four short moves turn your own data into a twin that knows how you work: bring your data in, your twin takes shape, your AI Wrapped, review your voice.</p></li>
-      <li><span class="n">Stage 4</span><h3>Fit out your ship</h3><p>Five things go on board: this laptop, your phone, your AI providers, your connections and your goals.</p></li>
-      <li><span class="n">Stage 5</span><h3>Your data stays yours</h3><p>Everything is gathered onto your own computer first, and protected before anything else.</p></li>
+      <li><span class="n">Stage 3</span><h3><span class="t-coach">Build it</span><span class="t-roast" hidden>Build it (for real this time)</span></h3><p><span class="t-coach">Four small moves turn your own data into a twin that knows how you work.</span><span class="t-roast" hidden>Four small moves. Your twin learns how you work, including the tabs you never close.</span></p></li>
+      <li><span class="n">Stage 4</span><h3><span class="t-coach">Fit out your ship</span><span class="t-roast" hidden>Fit out your ship</span></h3><p><span class="t-coach">Five things go on board: this laptop, your phone, your AI providers, your connections and your goals.</span><span class="t-roast" hidden>Five things go on board. Your goals ride along, and yes, you have to look at them.</span></p></li>
+      <li><span class="n">Stage 5</span><h3><span class="t-coach">Your data stays yours</span><span class="t-roast" hidden>Your data stays yours (even the embarrassing bits)</span></h3><p><span class="t-coach">Everything is gathered onto your own computer first, and protected before anything else.</span><span class="t-roast" hidden>Everything stays on your computer first, so nobody sees the embarrassing bits.</span></p></li>
     </ol>
+    <div class="share" id="share-sample">
+      <figure class="card" aria-labelledby="card-cap">
+        <p class="card-top">Sam's mandala</p>
+        <ul class="mand" aria-label="Nine life areas, two marked">
+          <li>Mind</li><li class="well"><b>Health</b><span>Sleep</span></li><li class="care"><b>Career</b><span>Deep work</span></li>
+          <li>Home</li><li class="mid">A calm, useful life</li><li>Money</li>
+          <li>Play</li><li>Growth</li><li>People</li>
+        </ul>
+        <blockquote class="card-roast">"Planned a 20 minute walk. Reorganised the spice rack instead."</blockquote>
+        <p class="card-cta">Make your own → join the waitlist</p>
+      </figure>
+      <div class="share-text">
+        <h3>Share only the card</h3>
+        <p id="card-cap">A sample card for a made-up person, Sam. Your roast stays private unless you share the card.</p>
+        <p>When you share, you pick the one line. Only the card goes out: your mandala picture and that line. Never your data.</p>
+      </div>
+    </div>
     <p class="center"><a class="btn" href="join/index.html">Play the five stages</a></p>
   </div>
 </section>

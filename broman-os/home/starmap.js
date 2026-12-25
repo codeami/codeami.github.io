@@ -1,3 +1,4 @@
+/* eslint-disable no-var -- kept in the prototype's ES5 style so it stays a copy of brain3d.js */
 /* The hero star map: the Broman brain drawn as a constellation. Bromni's hub sits in the middle, one glowing cluster per area of notes.
    Reused from the website plan prototype (brain3d.js): same data (brain-data.js, public notes only), same look, same draw calls.
    Changes for the home page: no note links, no fly-in, drag to turn it (sideways and up/down), page scroll is never captured.
@@ -119,7 +120,7 @@
     if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
 
     /* drag to turn: sideways spins, up/down tilts; touch-action: pan-y keeps vertical page scroll */
-    var drag = null, spin = 0, tilt = 0, drifting = true, idle = null;
+    var drag = null, tilt = 0, drifting = true, idle = null;
     el.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY }; drifting = false; clearTimeout(idle); el.setPointerCapture(e.pointerId); });
     el.addEventListener("pointermove", function (e) {
       if (!drag) return;

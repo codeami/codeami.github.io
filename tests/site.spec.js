@@ -1927,6 +1927,9 @@ test('home page: seven sections in order, seven crew shapes, a disabled "Opening
   await expect(page.locator('.wf-step')).toHaveCount(5);
   await expect(page.locator('.stages > li')).toHaveCount(5);
   await expect(page.locator('#ideas .cards > li')).toHaveCount(13);
+  await expect(page.locator('#share-sample figure.card')).toHaveCount(1); // one sample card, for a made-up person
+  await expect(page.locator('#share-sample')).toContainText('roast stays private unless you share the card');
+  await expect(page.locator('#share-sample .card-cta')).toContainText('join the waitlist');
   await expect(page.locator('#follow .ph')).toHaveCount(2);
   await expect(page.locator('#follow .ph').first()).toContainText('PLACEHOLDER');
   await expect(page.locator('form.wl-form button.wl-btn')).toHaveText('Opening soon');
@@ -1943,3 +1946,16 @@ test('home page: with motion allowed the star map loads three.js after the page,
   await page.waitForFunction(() => document.documentElement.classList.contains('brain-ready') || document.documentElement.classList.contains('no-webgl'), null, { timeout: 20000 });
   await expect(page.locator('#starmap-play')).toBeHidden();
 });
+
+test('home page: game copy is gentle coach by default and the Roast me button swaps every line to the roast version and back', async ({ page }) => {
+  await page.goto('/broman-os/index.html');
+  const h3 = page.locator('.stages h3 span:visible');
+  await expect(h3.first()).toHaveText('Pick your three worlds');
+  await page.locator('#tone-btn').click();
+  await expect(page.locator('#tone-btn')).toHaveText('Back to gentle coach');
+  await expect(h3.first()).toContainText('everything');
+  await expect(h3).toHaveCount(5);
+  await page.locator('#tone-btn').click();
+  await expect(h3.first()).toHaveText('Pick your three worlds');
+});
+

@@ -89,6 +89,27 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.01em; }
 .uni .ring { transform-origin: 0 0; animation: spin 30s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.tone { margin: 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.tone button { min-height: 44px; padding: 0 18px; font: 700 15px var(--font-sans); color: var(--accent); background: transparent; border: 1.5px solid var(--accent); border-radius: 99px; cursor: pointer; }
+.tone button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
+.tone-note { font-size: 14px; color: var(--muted); }
+.t-coach[hidden], .t-roast[hidden] { display: none; }
+
+/* sample share card: always dark, like the picture a person would share */
+.share { display: flex; align-items: center; justify-content: center; gap: 36px; margin: 40px auto 0; max-width: 760px; }
+.share .card { flex: none; width: 280px; margin: 0; padding: 18px 16px 16px; color: #eef5f8; background: #070b10; border: 1px solid #2d3a47; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.card-top { margin: 0 0 10px; text-align: center; font-size: 17px; font-weight: 700; }
+.mand { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.mand li { display: grid; place-content: center; gap: 2px; min-height: 56px; padding: 4px; text-align: center; font-size: 12px; font-weight: 600; background: #111723; border: 1px solid #2a3442; border-radius: 8px; }
+.mand li span { font-size: 10px; font-weight: 400; }
+.mand .well { color: #9bd7ff; } .mand .care { color: #ffbf7a; }
+.mand .mid { color: #eef5f8; background: #172732; border-color: #7ab3ff; }
+.card-roast { margin: 12px 0 0; padding: 10px 12px; font-size: 14px; line-height: 1.35; font-style: italic; background: #111723; border-left: 3px solid #7ab3ff; border-radius: 6px; }
+.card-cta { margin: 12px 0 0; text-align: center; font-size: 13px; font-weight: 700; color: #8fe9ee; }
+.share-text h3 { font-size: 20px; }
+.share-text p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 640px) { .share { flex-direction: column; gap: 20px; } .share .card { width: min(280px, 100%); } }
+
 /* ideas */
 .cards { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .cards a { display: block; height: 100%; padding: 18px 20px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }

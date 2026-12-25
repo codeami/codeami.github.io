@@ -1,3 +1,4 @@
+/* eslint-disable no-var -- plain ES5 style, like the other site scripts */
 /* Home page scripts: the crew shapes, the workflow strip, the clips, the waitlist forms.
    Shapes are small wireframe renderers in the look of the Broman motion kit (kit.html): glowing corners, two eyes, slow turn.
    Everything here is light: one canvas per shape, drawn only while on screen; with reduced motion each is drawn once, still. */
@@ -93,6 +94,18 @@
     steps.forEach(function (s, n) { s.addEventListener("click", function () { hold = true; setStep(n); }); });
     if (!reduced) setInterval(function () { if (!hold && !document.hidden) setStep((cur + 1) % steps.length); }, 2400);
   }
+
+  /* ---------- game copy tone: gentle coach by default, "Roast me" swaps in the teasing version of the same lines ---------- */
+  var toneBtn = document.getElementById("tone-btn"), game = document.getElementById("game");
+  if (toneBtn && game) toneBtn.addEventListener("click", function () {
+    var roast = toneBtn.getAttribute("aria-pressed") !== "true";
+    toneBtn.setAttribute("aria-pressed", roast ? "true" : "false");
+    toneBtn.textContent = roast ? toneBtn.dataset.roast : toneBtn.dataset.coach;
+    game.dataset.tone = roast ? "roast" : "coach";
+    [].forEach.call(game.querySelectorAll(".t-coach"), function (e) { e.hidden = roast; });
+    [].forEach.call(game.querySelectorAll(".t-roast"), function (e) { e.hidden = !roast; });
+    document.getElementById("tone-note").textContent = roast ? "Roast voice. Meant kindly, and fine to share." : "Gentle coach voice. Tap to hear it with a bit of teasing.";
+  });
 
   /* ---------- clips: play when in view, pause when not; with reduced motion they wait for a press ---------- */
   var vids = [].slice.call(document.querySelectorAll("video[data-clip]"));
