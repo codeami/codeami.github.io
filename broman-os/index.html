@@ -6,16 +6,17 @@
 <meta name="color-scheme" content="light dark">
 <script src="skin.js"></script>
 <title>Broman: a crew of AI helpers on your own computer · Broman OS</title>
-<meta name="description" content="Broman is a small crew of AI helpers on your own computer. They do the work, another model checks it, and you say yes. Join the waitlist. Early access opening soon.">
-<meta name="purpose" content="Launch page for the Broman waitlist: star map hero, the crew, the workflow, the game preview, the idea posts, social links and the sign-up form. Early access opening soon. The form posts to the online-clients Worker named in waitlist.config.js; with the placeholder URL it sends nothing.">
+<meta name="description" content="Broman is a crew of AI helpers on your own computer. They do the work. You review and decide. Join the waitlist. Early access opening soon.">
+<meta name="purpose" content="Launch page for the Broman waitlist: the star map hero, the crew, Bromni's moods, the workflow, the council demo, the knowledge universe, the game preview, the idea posts, social links and the sign-up form. Early access opening soon. The form posts to the online-clients Worker named in waitlist.config.js; with the placeholder URL it sends nothing.">
 <link rel="icon" href="kit/face.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="home/kit.css">
 <link rel="stylesheet" href="home/home.css">
 </head>
 <body>
 <header class="tb">
-  <a class="tb-brand" href="../index.html"><img src="kit/face.svg" alt="" width="30" height="30"><span>Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+  <a class="tb-brand" href="../index.html"><img src="kit/face.svg" alt="Polychora Labs logo" width="30" height="30"><span>Polychora Labs</span> <span class="tb-badge">Powered by Broman OS</span></a>
   <nav class="tb-links" id="tb-links" aria-label="Site">
     <a href="index.html" aria-current="page">Home</a>
     <a href="../case-studies/index.html">Case studies</a>
@@ -27,19 +28,39 @@
 </header>
 
 <main>
-<!-- 1. Hero: the star map, full width. The still picture shows until the 3D map loads (or if it never does). -->
+<!-- 1. Hero: the star map, full width. The still picture shows until the map loads (or if it never does). -->
 <section id="starmap" class="sm" aria-labelledby="hero-h">
   <img class="sm-still" src="home/media/starmap-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
-  <div class="sm-canvas" role="img" aria-label="A 3D star map: Broman's hub in the middle, one glowing cluster for each area of notes"></div>
-  <div class="sm-labels" aria-hidden="true"></div>
-  <div class="sm-copy">
+  <div id="brain3d" class="sm-canvas" role="img" aria-label="A 3D star map: Bromni in the middle, one glowing cluster for each area of notes. Drag to turn it, scroll or pinch to zoom, tap a star to read it."></div>
+  <div id="brain2d" class="sm-flat" hidden></div>
+  <div id="brain-labels" class="sm-labels" aria-label="Areas of the map"></div>
+  <button type="button" id="hub-bromni" aria-label="Bromni. Back to the whole map"><img src="home/media/bromni-mark.svg" alt=""></button>
+  <div class="sm-copy brain-copy">
     <p class="sm-kicker">Broman · early access opening soon</p>
-    <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You say yes.</h1>
+    <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You review and decide.</h1>
     <p class="sm-lede">Broman plans the job, has another model check it, and asks you before anything counts.</p>
     <p class="sm-actions"><a class="sm-btn" href="#join">Join the waitlist</a> <a class="sm-link" href="#crew">Meet the crew</a></p>
     <!-- CHOICE FOR THE CAPTAIN, NOT A FACT: a line like "The first 100 get early access" goes here only if he approves it. -->
   </div>
-  <button type="button" id="starmap-play" class="sm-play" hidden>Start the moving star map</button>
+  <div class="hero-bromni kit" aria-hidden="true">
+    <div class="stage-box layer-stage" id="part-starfield-stage"></div>
+    <div class="stage-box layer-stage" id="part-orbiters-stage"></div>
+    <div class="stage-box layer-stage" id="part-central-stage"></div>
+  </div>
+  <div class="brain-controls">
+    <div class="brain-toggle" role="group" aria-label="View"><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
+    <div class="brain-speed" role="group" aria-label="Speed"><button type="button" data-speed="calm" aria-pressed="false">Calm</button><button type="button" data-speed="live" aria-pressed="true">Live</button></div>
+  </div>
+  <div class="brain-hud" id="brain-hud">
+    <p class="hud-title">Sample map <span>The public notes behind Broman. Try it: tap a star.</span></p>
+    <div class="hud-levels" role="group" aria-label="Zoom level">
+      <button type="button" data-level="1" aria-pressed="true">Vision star map</button>
+      <button type="button" data-level="2" aria-pressed="false">Intent star map</button>
+      <button type="button" data-level="3" aria-pressed="false">Goal and task star map</button>
+    </div>
+    <div class="hud-card" id="hud-card" aria-live="polite"><p class="hud-hint">Nothing picked yet. Tap a named star, or drag the map.</p></div>
+    <a class="hud-own" href="#join">Map your own</a>
+  </div>
 </section>
 
 <!-- 2. Meet the crew -->
@@ -63,8 +84,23 @@
   </div>
 </section>
 
-<!-- 3. The workflow -->
-<section id="workflow" class="sec alt" aria-labelledby="wf-h">
+<!-- 3. Bromni is always alive: the motion kit's 16 fidgets and the reactions, replies and cues -->
+<section id="moods" class="sec alt" aria-labelledby="moods-h">
+  <div class="wrap">
+    <p class="kick">Always alive</p>
+    <h2 id="moods-h">Bromni is never a still picture</h2>
+    <p class="lead">Sixteen little moods and twelve quick replies, all moving now. Press Replay on any card to see it again.</p>
+    <div class="kit kit-strip">
+      <h3 class="kit-h">Sixteen moods <small>Scroll sideways for more.</small></h3>
+      <div class="grid-parts strip" id="fidgets-grid"></div>
+      <h3 class="kit-h">Replies, reactions and cues <small>Scroll sideways for more.</small></h3>
+      <div class="grid-parts strip" id="reactions-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. The workflow -->
+<section id="workflow" class="sec" aria-labelledby="wf-h">
   <div class="wrap">
     <p class="kick">The workflow</p>
     <h2 id="wf-h">How a day flows</h2>
@@ -81,19 +117,76 @@
       <figure><video data-clip muted loop playsinline preload="none" poster="home/media/forecast-alert.webp" width="1280" height="720" aria-label="Screen recording: Bromni watches a forecast and raises an alert"><source src="home/media/forecast-alert.mp4" type="video/mp4"></video><figcaption><b>Forecast alert.</b> It watches something for you and speaks up when it matters.</figcaption></figure>
       <figure><video data-clip muted loop playsinline preload="none" poster="home/media/reel-read.webp" width="1280" height="720" aria-label="Screen recording: Bromni reads a short video and answers"><source src="home/media/reel-read.mp4" type="video/mp4"></video><figcaption><b>Reel read.</b> Paste a short video. It reads it and tells you what it needs.</figcaption></figure>
     </div>
-    <h3 class="sub">Your life as a mandala</h3>
+    <h3 class="sub">Your life as an Intent</h3>
     <p class="lead small">The first screens of Broman. Answer a few questions and your life shows up as nine boxes, with one small next step.</p>
     <ul class="shots">
       <li><img loading="lazy" src="home/media/mandala-1-first-screen.webp" width="640" height="427" alt="First screen of Broman"><span>Start</span></li>
       <li><img loading="lazy" src="home/media/mandala-2-start.webp" width="640" height="427" alt="Broman asks you to begin"><span>Begin</span></li>
       <li><img loading="lazy" src="home/media/mandala-3-question.webp" width="640" height="427" alt="Broman asks a short question about your life"><span>A short question</span></li>
-      <li><img loading="lazy" src="home/media/mandala-7-mandala.webp" width="640" height="427" alt="A mandala of nine life areas with one next step"><span>Your mandala</span></li>
+      <li><img loading="lazy" src="home/media/mandala-7-mandala.webp" width="640" height="427" alt="An Intent picture of nine life areas with one next step"><span>Your Intent</span></li>
     </ul>
   </div>
 </section>
 
-<!-- 4. The game preview -->
-<section id="game" class="sec" data-tone="coach" aria-labelledby="game-h">
+<!-- 5. The council: the motion kit's Crew Role Picker and Mini Hero, playing one combination -->
+<section id="council" class="sec alt" aria-labelledby="council-h">
+  <div class="wrap">
+    <p class="kick">The council</p>
+    <h2 id="council-h">Ask a big question. A council of models answers.</h2>
+    <p class="lead">Broman, the cyan cube, sits in the middle. A ring of Advisors circles a mesh ball. The Builder, Researcher, Checker and Critic each take their part. Press Trigger to watch a hand-off.</p>
+    <div class="kit kit-council">
+      <div class="picker-layout">
+        <div class="mini-hero-wrap">
+          <div class="mini-hero-stage" id="mini-hero-stage" aria-label="A live picture of the council around Broman"></div>
+          <div class="picker-footer"><p class="picker-summary" id="picker-summary"></p></div>
+        </div>
+        <div class="picker-panel">
+          <div class="picker-extras">
+            <label class="picker-field"><span>Backdrop</span>
+              <select id="picker-backdrop" name="picker-backdrop"><option value="stars" selected>Drifting stars</option><option value="constellations">Orion and the Big Dipper</option><option value="dust">Spiral galaxy dust</option><option value="none">Clean and quiet</option></select></label>
+            <label class="picker-field"><span>Moment</span>
+              <select id="picker-transition" name="picker-transition"><option value="idle" selected>Calm orbit</option><option value="miura">Hand-off from role to role</option><option value="working">Working hard</option><option value="listening">Listening</option><option value="supernova">Supernova burst</option><option value="warp">Warp tunnel</option><option value="blackhole">Black hole rush</option><option value="meteors">Meteor shower</option><option value="respawn">Fold home and respawn</option></select></label>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn is-on" id="picker-trigger">Trigger</button>
+            <button type="button" class="btn" id="picker-orb-eyes" aria-pressed="false">Orbiter eyes: Off</button>
+          </div>
+          <details class="picker-more">
+            <summary>Change the crew</summary>
+            <div class="role-list" id="picker-roles"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. The knowledge universe: the motion kit's scene, with the three star-map zoom levels -->
+<section id="universe" class="sec" aria-labelledby="universe-h">
+  <div class="wrap">
+    <p class="kick">Three zoom levels</p>
+    <h2 id="universe-h">From the big picture to one task</h2>
+    <p class="lead">Stars are notes, lines are links. Zoom out for the Vision star map, in for the Intent star map, closer still for the Goal and task star map. The names here are made up. Tap a question to light up the stars it draws on.</p>
+    <div class="kit kit-universe">
+      <div class="universe-shell">
+        <div class="universe-bar">
+          <div class="toolbar" aria-label="Zoom levels">
+            <button type="button" class="mini-btn is-on" data-uni-zoom="0.72">Vision star map</button>
+            <button type="button" class="mini-btn" data-uni-zoom="1.35">Intent star map</button>
+            <button type="button" class="mini-btn" data-uni-zoom="2.65">Goal and task star map</button>
+          </div>
+          <label class="range-wrap"><span>Zoom</span><input type="range" id="universe-zoom" min="50" max="340" value="72" aria-label="Zoom"><strong id="universe-zoom-label">0.72× · Vision star map</strong></label>
+        </div>
+        <div class="universe-questions" id="universe-questions" aria-label="Sample questions"></div>
+        <div class="universe-stage" id="universe-stage" aria-label="Interactive star map. Drag to move, scroll to zoom, tap a star."></div>
+        <div class="universe-answer" id="universe-answer"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. The game preview -->
+<section id="game" class="sec alt" data-tone="coach" aria-labelledby="game-h">
   <div class="wrap">
     <p class="kick">The game preview</p>
     <h2 id="game-h">Set up your life like a game</h2>
@@ -104,18 +197,22 @@
         <p class="chips"><i>Profession</i><i>Personal</i><i>Passion</i></p></li>
       <li><span class="n">Stage 2</span><h3><span class="t-coach">Your universe</span><span class="t-roast" hidden>Your universe, mostly empty</span></h3><p><span class="t-coach">Eight pillars ring around you. Each holds stars for your goals and a small crew to help.</span><span class="t-roast" hidden>Eight pillars, eight goals you keep meaning to start. The crew is ready even if you are not.</span></p>
         <svg class="uni" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="5" class="you"/><g class="ring"><circle cx="0" cy="-28" r="3.2"/><circle cx="19.8" cy="-19.8" r="3.2"/><circle cx="28" cy="0" r="3.2"/><circle cx="19.8" cy="19.8" r="3.2"/><circle cx="0" cy="28" r="3.2"/><circle cx="-19.8" cy="19.8" r="3.2"/><circle cx="-28" cy="0" r="3.2"/><circle cx="-19.8" cy="-19.8" r="3.2"/></g></svg>
-        <p class="chips"><i>Career</i><i>Money</i><i>Health</i><i>Mind</i><i>Family</i><i>Home</i><i>Growth</i><i>Fun</i></p></li>
+        <div class="pillars">
+          <p class="chips"><b>Profession</b><i>Work</i><i>Money</i><i>Learning</i></p>
+          <p class="chips"><b>Personal</b><i>Health</i><i>People</i><i>Home</i></p>
+          <p class="chips"><b>Passion</b><i>Play</i><i>Purpose</i></p>
+        </div></li>
       <li><span class="n">Stage 3</span><h3><span class="t-coach">Build it</span><span class="t-roast" hidden>Build it (for real this time)</span></h3><p><span class="t-coach">Four small moves turn your own data into a twin that knows how you work.</span><span class="t-roast" hidden>Four small moves. Your twin learns how you work, including the tabs you never close.</span></p></li>
       <li><span class="n">Stage 4</span><h3><span class="t-coach">Fit out your ship</span><span class="t-roast" hidden>Fit out your ship</span></h3><p><span class="t-coach">Five things go on board: this laptop, your phone, your AI providers, your connections and your goals.</span><span class="t-roast" hidden>Five things go on board. Your goals ride along, and yes, you have to look at them.</span></p></li>
       <li><span class="n">Stage 5</span><h3><span class="t-coach">Your data stays yours</span><span class="t-roast" hidden>Your data stays yours (even the embarrassing bits)</span></h3><p><span class="t-coach">Everything is gathered onto your own computer first, and protected before anything else.</span><span class="t-roast" hidden>Everything stays on your computer first, so nobody sees the embarrassing bits.</span></p></li>
     </ol>
     <div class="share" id="share-sample">
       <figure class="card" aria-labelledby="card-cap">
-        <p class="card-top">Sam's mandala</p>
-        <ul class="mand" aria-label="Nine life areas, two marked">
-          <li>Mind</li><li class="well"><b>Health</b><span>Sleep</span></li><li class="care"><b>Career</b><span>Deep work</span></li>
-          <li>Home</li><li class="mid">A calm, useful life</li><li>Money</li>
-          <li>Play</li><li>Growth</li><li>People</li>
+        <p class="card-top">Sam's Intent</p>
+        <ul class="mand" aria-label="Eight pillars around Sam's purpose, two marked">
+          <li>Work</li><li class="care"><b>Money</b><span>Spending plan</span></li><li>Learning</li>
+          <li class="well"><b>Health</b><span>Sleep</span></li><li class="mid">A calm, useful life</li><li>People</li>
+          <li>Home</li><li>Play</li><li>Purpose</li>
         </ul>
         <blockquote class="card-roast">"Planned a 20 minute walk. Reorganised the spice rack instead."</blockquote>
         <p class="card-cta">Make your own → join the waitlist</p>
@@ -123,15 +220,16 @@
       <div class="share-text">
         <h3>Share only the card</h3>
         <p id="card-cap">A sample card for a made-up person, Sam. Your roast stays private unless you share the card.</p>
-        <p>When you share, you pick the one line. Only the card goes out: your mandala picture and that line. Never your data.</p>
+        <p>When you share, you pick the one line. Only the card goes out: your Intent picture and that line. Never your data.</p>
+        <p class="pillar-key"><b>Profession:</b> Work, Money, Learning. <b>Personal:</b> Health, People, Home. <b>Passion:</b> Play, Purpose.</p>
       </div>
     </div>
     <p class="center"><a class="btn" href="join/index.html">Play the five stages</a></p>
   </div>
 </section>
 
-<!-- 5. Read the ideas -->
-<section id="ideas" class="sec alt" aria-labelledby="ideas-h">
+<!-- 8. Read the ideas -->
+<section id="ideas" class="sec" aria-labelledby="ideas-h">
   <div class="wrap">
     <p class="kick">Read the ideas</p>
     <h2 id="ideas-h">The ideas behind it</h2>
@@ -155,21 +253,21 @@
   </div>
 </section>
 
-<!-- 6. Follow along. Only accounts that exist are linked; the rest are marked placeholders. -->
-<section id="follow" class="sec" aria-labelledby="follow-h">
+<!-- 9. Follow along. Only accounts that exist are linked; the rest are marked placeholders. -->
+<section id="follow" class="sec alt" aria-labelledby="follow-h">
   <div class="wrap">
     <p class="kick">Follow along</p>
     <h2 id="follow-h">Follow along</h2>
     <ul class="social">
       <li><a href="https://github.com/codeami" rel="me noopener">GitHub</a><span>The code and the notes.</span></li>
-      <li><a href="https://www.linkedin.com/in/ashish-raina-6308a28" rel="me noopener">LinkedIn</a><span>Ashish Raina, who builds Broman.</span></li>
+      <li><a href="https://www.linkedin.com/in/ashish-raina-6308a28" rel="me noopener">LinkedIn</a><span>Polychora Labs, who builds Broman.</span></li>
       <li class="ph"><span class="ph-name">Instagram</span><span>PLACEHOLDER: no account linked yet. Add the real address before launch.</span></li>
       <li class="ph"><span class="ph-name">YouTube</span><span>PLACEHOLDER: no channel linked yet. Add the real address before launch.</span></li>
     </ul>
   </div>
 </section>
 
-<!-- 7. Join the waitlist -->
+<!-- 10. Join the waitlist -->
 <section id="join" class="sec join" aria-labelledby="join-h">
   <div class="wrap narrow">
     <h2 id="join-h">Join the waitlist</h2>
@@ -191,15 +289,13 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p>Broman is built by Ashish Raina, Broman Labs. <a href="meta-factory.html">The Software Meta-Factory</a> · <a href="blog/index.html">Blog</a> · <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="https://github.com/codeami">GitHub</a></p>
+    <p>Broman is built by Polychora Labs. <a href="meta-factory.html">The Software Meta-Factory</a> · <a href="blog/index.html">Blog</a> · <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="https://github.com/codeami">GitHub</a></p>
     <p>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?" in our own list, which only the Broman Labs team can open. We store no IP address and use no cookies. We never sell your data. To have it deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
   </div>
 </footer>
 
 <script defer src="waitlist.config.js"></script>
 <script defer src="waitlist-send.js"></script>
-<script defer src="home/brain-data.js"></script>
-<script defer src="home/starmap.js"></script>
 <script defer src="home/home.js"></script>
 </body>
 </html>

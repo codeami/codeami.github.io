@@ -143,6 +143,55 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.01em; }
 .foot { padding: 28px 0 40px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
 .foot p { margin: 0 0 8px; }
 
+/* hero map (the prototype's brain3d.js / brain2d.js). The Calm/Live switch, view toggle and sample card sit on top of it. */
+#brain3d { background: #02060b; }
+#brain3d canvas { display: block; }
+.sm-flat { position: absolute; inset: 0; z-index: 1; background: #06101a; }
+#brain2d[hidden], #brain3d[hidden], #hub-bromni[hidden], #brain-labels[hidden] { display: none; }
+.brain-ready .sm-still, .brain-2d .sm-still { opacity: 0; pointer-events: none; }
+.cl-label, .st-label { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; text-shadow: 0 1px 10px #000, 0 0 3px #000; }
+.cl-label { padding: 4px 8px; font-size: clamp(.85rem, 2.4vw, 1.15rem); color: #eef5f8; background: none; border: 0; cursor: pointer; }
+.st-label { padding: 1px 6px; font-size: .78rem; font-style: italic; color: #cfe0ea; text-decoration: none; background: #02060bb0; border-radius: 6px; }
+#hub-bromni { position: absolute; left: 0; top: 0; z-index: 3; width: 44px; height: 44px; padding: 0; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 0 10px #ffc531aa); }
+#hub-bromni img { width: 100%; height: 100%; }
+.brain-controls { position: absolute; z-index: 4; right: 16px; top: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.brain-toggle, .brain-speed { display: flex; gap: 4px; }
+.brain-toggle button, .brain-speed button, .hud-levels button, .hud-own { min-height: 36px; padding: 0 12px; font: 600 13px var(--font-sans); color: #eef5f8; background: rgba(2, 6, 11, .75); border: 1px solid #3a7f86; border-radius: 99px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.brain-toggle button[aria-pressed="true"], .brain-speed button[aria-pressed="true"], .hud-levels button[aria-pressed="true"], .hud-own { color: #02060b; background: #8fe9ee; border-color: #8fe9ee; }
+.brain-hud { position: absolute; z-index: 4; right: 16px; bottom: 16px; width: min(340px, calc(100% - 32px)); padding: 12px 14px; color: #eef5f8; background: rgba(4, 12, 20, .84); border: 1px solid #1d3a4c; border-radius: 14px; }
+.hud-title { margin: 0 0 8px; font: 700 14px var(--font-sans); }
+.hud-title span { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: #9db4c3; }
+.hud-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.hud-levels button { min-height: 32px; padding: 0 10px; font-size: 12px; }
+.hud-card { margin: 10px 0; padding: 8px 10px; min-height: 58px; font-size: 13px; line-height: 1.4; background: #0b1b27; border-radius: 8px; }
+.hud-card h3 { margin: 0 0 2px; font-size: 14px; color: #8fe9ee; }
+.hud-card p { margin: 0; }
+.hud-card .hud-tags { margin-top: 4px; font-size: 11px; color: #9db4c3; }
+.hud-hint { color: #9db4c3; }
+.brain-2d .hud-levels { display: none; }
+.hud-own { min-height: 36px; font-size: 13px; }
+.hero-bromni { position: absolute; z-index: 3; left: max(8px, calc((100% - 1120px) / 2 + 8px)); bottom: 8px; width: 204px; height: 204px; transform: scale(.82); transform-origin: left bottom; pointer-events: none; }
+.hero-bromni .stage-box { position: absolute; inset: 0; width: auto; height: auto; background: transparent; border: 0; }
+
+/* the motion kit sections (kit.css gives the kit its own dark panel look; these only place it on the page) */
+.kit-strip, .kit-council, .kit-universe { margin-top: 28px; padding: 18px; background: #0a121a; border-radius: 16px; }
+.kit-strip .kit-h { margin: 6px 0 12px; font: 700 15px var(--font-sans); color: #c2cfd8; }
+.kit-strip .kit-h:not(:first-child) { margin-top: 22px; }
+.kit-strip .strip { display: flex; overflow-x: auto; gap: 14px; padding-bottom: 10px; scroll-snap-type: x proximity; }
+.kit-strip .strip > * { flex: 0 0 250px; scroll-snap-align: start; }
+.kit-strip .src-line, .kit-strip .chip-badge, .kit-strip .match-pill, .kit-strip .meta-line { display: none; }
+.kit-strip .kit-h small { margin-left: 8px; font-weight: 400; color: #7e93a3; }
+.kit-council .picker-more { margin-top: 14px; }
+.kit-council .picker-footer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the role summary stays for screen readers only */
+#fidgets-grid, #reactions-grid { min-height: 300px; }
+.kit-council .picker-layout { align-items: start; }
+.kit-council summary { cursor: pointer; font-weight: 700; color: #c2cfd8; margin-bottom: 10px; }
+#mini-hero-stage { min-height: 300px; }
+#universe-stage { min-height: 320px; }
+.pillars { display: grid; gap: 6px; margin-top: 10px; }
+.chips b { align-self: center; margin-right: 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.pillar-key { font-size: 14px; }
+
 @media (max-width: 860px) {
   .wf-strip { grid-template-columns: 1fr; }
   .wf-step button { flex-direction: row; align-items: center; }
@@ -152,7 +201,14 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.01em; }
 }
 @media (max-width: 640px) {
   .sec { padding: 52px 0; }
-  .sm { height: 640px; min-height: 0; }
+  .sm { height: 860px; min-height: 0; }
+  .brain-controls { top: 372px; right: 8px; left: 8px; justify-content: space-between; }
+  .brain-hud { left: 118px; right: 8px; bottom: 8px; width: auto; padding: 10px; }
+  .hud-title span { display: none; }
+  .hud-levels button { min-height: 30px; padding: 0 8px; font-size: 11.5px; }
+  .hud-card { min-height: 0; margin: 8px 0; max-height: 96px; overflow: auto; font-size: 12px; }
+  .hero-bromni { left: 0; transform: scale(.55); }
+  .kit-strip, .kit-council, .kit-universe { padding: 12px; }
   .sm::after { background: linear-gradient(180deg, rgba(2, 6, 11, .9) 0%, rgba(2, 6, 11, .6) 55%, rgba(2, 6, 11, 0) 80%); }
   .sm-copy { top: 24px; transform: none; }
   .sm-copy h1 { font-size: 28px; }

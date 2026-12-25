@@ -31,8 +31,8 @@
   let stage = 0; // 0 = not in the preview
   const worlds = { profession: true, personal: true, passion: true };
   const PILLARS = [ // the eight standard pillars; world decides the colour and whether a star ring is lit
-    ['Career', 'profession'], ['Money', 'profession'], ['Health', 'personal'], ['Mind', 'personal'],
-    ['Family', 'personal'], ['Home', 'personal'], ['Growth', 'passion'], ['Fun', 'passion'],
+    ['Work', 'profession'], ['Money', 'profession'], ['Learning', 'profession'], ['Health', 'personal'],
+    ['People', 'personal'], ['Home', 'personal'], ['Play', 'passion'], ['Purpose', 'passion'],
   ];
   const WORLD_COLOUR = { profession: 'var(--r3)', personal: 'var(--r4)', passion: 'var(--r2)' };
   const ptsOf = (n, r, rot) => Array.from({ length: n }, (_, i) => {

@@ -119,6 +119,46 @@
     }, { threshold: 0.35 }).observe(v);
   });
 
+  /* ---------- the star map and the motion kit load late, after the page is up and the browser is idle ---------- */
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  function loadJS(src) { return new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); }); }
+  function idle(fn) { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(fn, { timeout: 2500 }); }
+  window.BrainMap = window.BrainMap || { speedK: 3 };
+  function startMap() {
+    loadJS("home/brain-data.js").then(function () { return loadJS("home/brain2d.js"); }).then(function () { return loadJS("home/brain3d.js"); })
+      .catch(function () { document.documentElement.classList.add("no-webgl"); }); /* the still picture stays */
+  }
+  var kitStarted = false;
+  function startKit() {
+    if (kitStarted || saveData) return; kitStarted = true;
+    loadJS("home/kit.js").then(function () { if (window.__kitStart) window.__kitStart(); }).catch(function () { /* the sections stay as calm boxes */ });
+  }
+  function late() { idle(function () { startMap(); idle(startKit); }); }
+  if (document.readyState === "complete") late(); else window.addEventListener("load", late);
+
+  /* ---------- hero map: Calm / Live, the three zoom levels, and the card for a tapped star ---------- */
+  var speedBtns = [].slice.call(document.querySelectorAll("[data-speed]"));
+  speedBtns.forEach(function (b) { b.addEventListener("click", function () {
+    var calm = b.dataset.speed === "calm"; window.BrainMap.speedK = calm ? 0.35 : 3;
+    speedBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  }); });
+  var lvBtns = [].slice.call(document.querySelectorAll("[data-level]"));
+  lvBtns.forEach(function (b) { b.addEventListener("click", function () { if (window.__brain) window.__brain.level(+b.dataset.level); }); });
+  setInterval(function () {
+    if (!window.__brain || document.hidden) return; var n = window.__brain.level();
+    lvBtns.forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.level === n ? "true" : "false"); });
+  }, 400);
+  var hudCard = document.getElementById("hud-card");
+  window.BrainPick = function (id) {
+    var B = window.BRAIN, n = B && B.nodes.filter(function (x) { return x.id === id; })[0]; if (!n || !hudCard) return;
+    hudCard.textContent = "";
+    var h = document.createElement("h3"), p = document.createElement("p"), t = document.createElement("p");
+    h.textContent = n.title; p.textContent = n.claim; t.className = "hud-tags"; t.textContent = n.tags.join(" · ");
+    hudCard.appendChild(h); hudCard.appendChild(p); hudCard.appendChild(t); hudCard.dataset.picked = id;
+    var c = B.sky.clusters.filter(function (k) { return k.pub.some(function (q) { return q.id === id; }); })[0];
+    if (c && window.__brain) window.__brain.flyTo(c.id);
+  };
+
   /* ---------- waitlist forms: same Worker as the join page; with the placeholder URL they say "Opening soon" and send nothing ---------- */
   var send = window.BROMAN_WAITLIST_SEND || { ready: false };
   var f = document.querySelector("form.wl-form");

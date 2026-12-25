@@ -671,7 +671,8 @@ test('top bar: Home, Case studies, Blog, About and Work with me on every page, a
     // no Menu button: all five items are in view at this width, and the site name is on the bar
     for (let i = 0; i < 5; i++) await expect(links.nth(i), `${file}: item ${i} in view`).toBeVisible();
     await expect(bar.locator('.tb-menu'), `${file}: no Menu button`).toHaveCount(0);
-    await expect(bar.locator('.tb-brand'), file).toHaveText('Ashish Raina Powered by Broman OS');
+    // the launch page names its maker as Polychora Labs (captain's choice, 2026-12-25); every other page keeps the old name until he says otherwise
+    await expect(bar.locator('.tb-brand'), file).toHaveText(file === 'broman-os/index.html' ? 'Polychora Labs Powered by Broman OS' : 'Ashish Raina Powered by Broman OS');
     const inView = await links.evaluateAll((as) => as.every((a) => { const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth; }));
     expect(inView, `${file}: every item inside the screen width`).toBe(true);
   }
@@ -692,7 +693,9 @@ test('top bar: clicking each item on every public page lands on a page with the 
       await link.click();
       await page.waitForURL((u) => u.pathname === barPaths[n], { timeout: 10000 });
       await page.waitForSelector('header.tb');
-      expect(await barOf(page), `${file} then ${label}: same bar and site name`).toEqual(same);
+      const landed = await barOf(page);
+      if (new URL(page.url()).pathname === '/broman-os/index.html') landed.brand = same.brand; // the launch page's own maker name is checked in the test above
+      expect(landed, `${file} then ${label}: same bar and site name`).toEqual(same);
       await expect(page.locator('header.tb .tb-links > a[aria-current]'), `${label} marks itself`).toHaveText(label);
     }
   }
@@ -1797,8 +1800,8 @@ test('join page: opens on five short game stages, one screen each, by Next or th
   await page.click('#gnext');
   await expect(stage(2).locator('h1')).toHaveText('Your universe');
   await expect(page.locator('#uni .u-pillar')).toHaveCount(8);
-  await expect(page.locator('#uni .u-label')).toHaveText(['Career', 'Money', 'Health', 'Mind', 'Family', 'Home', 'Growth', 'Fun']);
-  await expect(page.locator('#uni .u-pillar.off')).toHaveCount(2); // Growth and Fun belong to Passion, which is off
+  await expect(page.locator('#uni .u-label')).toHaveText(['Work', 'Money', 'Learning', 'Health', 'People', 'Home', 'Play', 'Purpose']);
+  await expect(page.locator('#uni .u-pillar.off')).toHaveCount(2); // Play and Purpose belong to Passion, which is off
   await expect(page.locator('#uni .u-star')).toHaveCount(24);
   await page.keyboard.press('ArrowDown');
   await expect(stage(3).locator('h1')).toHaveText('Build it');
@@ -1930,9 +1933,20 @@ test('join page: a typical run reaches half built and sends nothing after the em
   expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
 
-test('home page: seven sections in order, seven crew shapes, a disabled "Opening soon" form while the Worker URL is a placeholder, marked placeholders for missing social accounts', async ({ page }) => {
+test('home page: ten sections in order, the captain\'s hero line, seven crew shapes, a disabled "Opening soon" form while the Worker URL is a placeholder, marked placeholders for missing social accounts', async ({ page }) => {
   await page.goto('/broman-os/index.html');
-  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))).toEqual(['starmap', 'crew', 'workflow', 'game', 'ideas', 'follow', 'join']);
+  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))).toEqual(['starmap', 'crew', 'moods', 'workflow', 'council', 'universe', 'game', 'ideas', 'follow', 'join']);
+  await expect(page.locator('h1')).toHaveText('A crew of AI helpers on your own computer. They do the work. You review and decide.');
+  // maker name, the old picture name and the old word for the Intent picture are gone from what a visitor reads
+  await expect(page.locator('header.tb .tb-brand')).toContainText('Polychora Labs');
+  await expect(page.locator('header.tb .tb-brand img')).toHaveAttribute('alt', 'Polychora Labs logo');
+  await expect(page.locator('body')).not.toContainText(/Ashish|Bosun|mandala/i);
+  // the three star-map names, in order, in the hero card and again as the zoom levels of the universe
+  await expect(page.locator('#brain-hud .hud-levels button')).toHaveText(['Vision star map', 'Intent star map', 'Goal and task star map']);
+  await expect(page.locator('#universe .universe-bar .toolbar button')).toHaveText(['Vision star map', 'Intent star map', 'Goal and task star map']);
+  // the eight pillars under their three groups, in the game preview and on the sample card
+  await expect(page.locator('#game .pillars .chips')).toHaveText([/Profession\s*Work\s*Money\s*Learning/, /Personal\s*Health\s*People\s*Home/, /Passion\s*Play\s*Purpose/]);
+  await expect(page.locator('#share-sample .mand li')).toHaveText([/Work/, /Money/, /Learning/, /Health/, /A calm, useful life/, /People/, /Home/, /Play/, /Purpose/]);
   await expect(page.locator('canvas[data-shape]')).toHaveCount(7);
   await expect(page.locator('.crew h3, .orch h3')).toContainText(['Orchestrator', 'Researcher', 'Librarian', 'Guard', 'Builder', 'Organizer', 'Reviewer'].map((t) => new RegExp(t)));
   await expect(page.locator('.wf-step')).toHaveCount(5);
@@ -1946,16 +1960,65 @@ test('home page: seven sections in order, seven crew shapes, a disabled "Opening
   await expect(page.locator('form.wl-form button.wl-btn')).toHaveText('Opening soon');
   await expect(page.locator('form.wl-form button.wl-btn')).toBeDisabled();
   await expect(page.locator('body')).not.toContainText(/skydive|first 100/i);
-  // with reduced motion (the test default) the 3D map is not loaded; a button starts it and the still picture stays
+  // with reduced motion (the test default) the flat 2D map shows and three.js is not loaded; the 3D button still starts it
+  await page.waitForFunction(() => document.documentElement.classList.contains('brain-2d'), null, { timeout: 20000 });
+  await expect(page.locator('#brain2d canvas')).toBeVisible();
   expect(await page.locator('script[src*="three.min.js"]').count()).toBe(0);
-  await expect(page.locator('#starmap-play')).toBeVisible();
+  await expect(page.locator('[data-view="3d"]')).toBeVisible();
+  // the motion kit sections fill in late: 16 moods, 12 replies, the council, the knowledge universe, Bromni in the hero
+  await expect(page.locator('#fidgets-grid > *')).toHaveCount(16, { timeout: 20000 });
+  await expect(page.locator('#reactions-grid > *')).toHaveCount(12);
+  await expect(page.locator('#mini-hero-stage canvas')).toHaveCount(1);
+  await expect(page.locator('#universe-stage canvas')).toHaveCount(1);
+  await expect(page.locator('#part-central-stage canvas')).toHaveCount(1);
 });
 
-test('home page: with motion allowed the star map loads three.js after the page, or falls back to the still picture without WebGL', async ({ page }) => {
+test('home page: with motion allowed the 3D star map loads after the page; a click on a star shows its card and flies in, a drag turns it, Calm and Live change the speed', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/broman-os/index.html');
-  await page.waitForFunction(() => document.documentElement.classList.contains('brain-ready') || document.documentElement.classList.contains('no-webgl'), null, { timeout: 20000 });
-  await expect(page.locator('#starmap-play')).toBeHidden();
+  const state = () => page.evaluate(() => ['brain-ready', 'no-webgl', 'brain-2d'].filter((c) => document.documentElement.classList.contains(c)));
+  await page.waitForFunction(() => ['brain-ready', 'no-webgl', 'brain-2d'].some((c) => document.documentElement.classList.contains(c)), null, { timeout: 25000 });
+  if ((await state()).includes('brain-2d')) { // a one or two core machine starts on the flat map; the 3D button asks for 3D
+    await page.locator('[data-view="3d"]').click();
+    await page.waitForFunction(() => ['brain-ready', 'no-webgl'].some((c) => document.documentElement.classList.contains(c)), null, { timeout: 25000 });
+  }
+  await expect(page.locator('#starmap-play')).toHaveCount(0);
+  if ((await state()).includes('no-webgl')) { // no WebGL here: the flat map takes over and still opens a card
+    await expect(page.locator('#brain2d canvas')).toBeVisible();
+    return;
+  }
+  const card = page.locator('#hud-card');
+  await expect(card).toContainText('Nothing picked yet');
+  // find a named star that is on screen and not covered, using the map's own camera
+  const star = await page.evaluate(() => {
+    const b = window.__brain, cv = b.renderer.domElement, r = cv.getBoundingClientRect(), world = b.scene.children[0];
+    world.updateMatrixWorld(true);
+    for (const c of window.BRAIN.sky.clusters) for (const p of c.pub) {
+      const v = new window.THREE.Vector3(p.p[0], p.p[1], p.p[2]).applyMatrix4(world.matrixWorld).project(b.camera);
+      const x = r.left + (v.x * 0.5 + 0.5) * r.width, y = r.top + (-v.y * 0.5 + 0.5) * r.height;
+      if (v.z < 1 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y) === cv) return { id: p.id, x, y };
+    }
+    return null;
+  });
+  expect(star, 'a named star is on screen and clickable').not.toBeNull();
+  const cam0 = await page.evaluate(() => window.__brain.camera.position.toArray().join());
+  await page.mouse.click(star.x, star.y);
+  await expect(card).toHaveAttribute('data-picked', star.id);
+  await expect(card).not.toContainText('Nothing picked yet');
+  await expect(page.locator('#brain-hud [data-level="3"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.__brain.camera.position.toArray().join()), 'the camera flew in').not.toBe(cam0);
+  // drag turns the map
+  const c = await page.evaluate(() => { const r = window.__brain.renderer.domElement.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const cam1 = await page.evaluate(() => window.__brain.camera.position.toArray().join());
+  await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 150, c.y + 30, { steps: 8 }); await page.mouse.up();
+  expect(await page.evaluate(() => window.__brain.camera.position.toArray().join()), 'a drag moved the camera').not.toBe(cam1);
+  // the level buttons go back out; Calm and Live set the drift speed
+  await page.locator('#brain-hud [data-level="1"]').click();
+  await expect(page.locator('#brain-hud [data-level="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-speed="calm"]').click();
+  expect(await page.evaluate(() => window.BrainMap.speedK)).toBeLessThan(1);
+  await page.locator('[data-speed="live"]').click();
+  expect(await page.evaluate(() => window.BrainMap.speedK)).toBeGreaterThan(1);
 });
 
 test('home page: game copy is gentle coach by default and the Roast me button swaps every line to the roast version and back', async ({ page }) => {
