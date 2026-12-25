@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <title>Join the waitlist · Broman Labs</title>
 <meta name="description" content="Join the Broman waitlist, set your goals for 2027 and make your AI Wrapped 2026 card. Live on 4 January 2027.">
-<meta name="purpose" content="Teaser waitlist: join, goals for 2027, AI Wrapped 2026 card, and half-built second brain graph. Posts each step to the Google Form in waitlist.config.js.">
+<meta name="purpose" content="Teaser waitlist: five short game-preview stages (three worlds, your universe, build it, fit out your ship, your data stays yours), then join, goals for 2027, AI Wrapped 2026 card, and half-built second brain graph. Step 1 posts the email to the online-clients Worker named in waitlist.config.js; the other steps send nothing.">
 <script>document.documentElement.dataset.skin = matchMedia('(prefers-color-scheme: light)').matches ? 'calm' : 'hud';</script>
 <link rel="stylesheet" href="../kit/tokens.css">
 <link rel="stylesheet" href="join.css">
@@ -16,6 +16,59 @@
 <header class="j-top"><a class="j-brand" href="../index.html"><img src="../kit/face.svg" alt="" width="28" height="28"><span>Broman <small>by Broman Labs</small></span></a><span id="mode" class="j-mode" hidden>Preview: nothing is sent</span></header>
 
 <main class="j-main">
+<!-- The game preview: five short stages, one screen each (Next, or the down arrow). The sign-up steps follow. -->
+<section id="st1" class="j-step j-stage" aria-labelledby="gh1" hidden>
+<p class="j-count">Stage 1 of 5</p>
+<h1 id="gh1" tabindex="-1">Pick your three worlds</h1>
+<p class="j-lead">Broman sorts your life into three worlds. All three start on. Tap one to switch it off.</p>
+<div class="j-worlds">
+<button type="button" class="j-world" data-world="profession" aria-pressed="true"><strong>Profession</strong><span>Your work, your money and what you build.</span></button>
+<button type="button" class="j-world" data-world="personal" aria-pressed="true"><strong>Personal</strong><span>Your health, your mind, your family and your home.</span></button>
+<button type="button" class="j-world" data-world="passion" aria-pressed="true"><strong>Passion</strong><span>What you learn and make for the joy of it.</span></button>
+</div>
+</section>
+
+<section id="st2" class="j-step j-stage" aria-labelledby="gh2" hidden>
+<p class="j-count">Stage 2 of 5</p>
+<h1 id="gh2" tabindex="-1">Your universe</h1>
+<p class="j-lead">Eight pillars sit in a ring around you. Each has stars for your goals and a small crew that works on them.</p>
+<svg id="uni" class="j-uni" viewBox="-30 0 460 400" role="img" aria-label="Your universe: you in the centre, ringed by eight pillars with stars: Career, Money, Health, Mind, Family, Home, Growth and Fun"></svg>
+</section>
+
+<section id="st3" class="j-step j-stage" aria-labelledby="gh3" hidden>
+<p class="j-count">Stage 3 of 5</p>
+<h1 id="gh3" tabindex="-1">Build it</h1>
+<p class="j-lead">Four short moves turn your own data into a twin that knows how you work.</p>
+<ol class="j-moves">
+<li><strong>Bring your data in</strong><span>Ask Google, Google Ads, ChatGPT, Claude and your social accounts for your own data export, then drop the files in. A full-access mode that fetches them for you comes later.</span></li>
+<li><strong>Your twin takes shape</strong><span>Broman reads them on your computer and builds a small twin of you: your habits, goals and tools.</span></li>
+<li><strong>Your AI Wrapped</strong><span>A card that shows how you used AI this year. You make your first one after you join.</span></li>
+<li><strong>Review your voice</strong><span>You check how your twin writes and speaks, and fix it until it sounds like you.</span></li>
+</ol>
+</section>
+
+<section id="st4" class="j-step j-stage" aria-labelledby="gh4" hidden>
+<p class="j-count">Stage 4 of 5</p>
+<h1 id="gh4" tabindex="-1">Fit out your ship</h1>
+<p class="j-lead">A preview of the Broman setup. Five things go on board.</p>
+<ul class="j-ship">
+<li><strong>This laptop</strong><span>Where Broman runs and where your data lives.</span></li>
+<li><strong>Your phone</strong><span>Your pocket view of the same crew.</span></li>
+<li><strong>Your AI providers</strong><span>The models you already use, switched on or off.</span></li>
+<li><strong>Your connections</strong><span>Mail, calendar and files, one at a time, only when you say yes.</span></li>
+<li><strong>Your goals</strong><span>The stars from your universe. The crew steers by them.</span></li>
+</ul>
+</section>
+
+<section id="st5" class="j-step j-stage" aria-labelledby="gh5" hidden>
+<p class="j-count">Stage 5 of 5</p>
+<h1 id="gh5" tabindex="-1">Your data stays yours</h1>
+<p class="j-lead">Everything is gathered onto your own computer first, and protected before anything else.</p>
+<p class="j-later"><span class="j-badge">Coming later</span> A guided helper with real-time voice and computer-use style help, to walk you through gathering your data.</p>
+</section>
+
+<p id="gnav" class="j-row j-gnav" hidden><button class="j-btn alt" type="button" id="gback">Back</button><button class="j-btn" type="button" id="gnext">Next</button><button class="j-btn alt" type="button" id="gskip">Skip to sign-up</button></p>
+
 <ol class="j-steps" aria-label="Steps"><li data-n="1" aria-current="step">Join</li><li data-n="2">Your 2027</li><li data-n="3">AI Wrapped 2026</li><li data-n="4">Second brain</li></ol>
 
 <section id="s1" class="j-step" aria-labelledby="h1">
@@ -24,6 +77,7 @@
 <form id="f1" novalidate>
 <label>First name<input name="name" required autocomplete="given-name" maxlength="60"></label>
 <label>Email<input name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
+<p class="j-note" id="n1">We save your email, country and device type to contact you about early access. Nothing else.</p>
 <p class="j-err" id="e1" role="alert" hidden></p>
 <button class="j-btn" type="submit">Join the waitlist</button>
 </form>
@@ -69,18 +123,19 @@
 <div class="j-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle id="rg" cx="50" cy="50" r="44" class="fg" transform="rotate(-90 50 50)"/></svg><span id="nc" aria-live="polite">0</span></div>
 </div>
 <p id="m4" class="j-lead" role="status"></p>
-<p class="j-row"><button class="j-btn alt" type="button" id="back4">Back</button><button class="j-btn" type="button" id="send4">Send my graph</button></p>
+<p class="j-row"><button class="j-btn alt" type="button" id="back4">Back</button><button class="j-btn" type="button" id="send4">Finish</button></p>
 </section>
 
 <aside class="j-tease" aria-label="What is next"><strong>We are building.</strong> Live on 4 January 2027. Next: Broman keeps an eye on your goals.</aside>
 
 <section class="j-priv" aria-labelledby="hp">
 <h2 id="hp">Privacy</h2>
-<p>We store your email, first name and answers. They sit in a Google Sheet that only the Broman Labs team can open. We never sell them. To have them deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
+<p>We store your email, country and device type in our own list, which only the Broman Labs team can open. Your first name and answers stay in your browser. We never sell your data. To have it deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
 <p class="j-by">Ashish Raina, Broman Labs</p>
 </section>
 </main>
 <script src="../waitlist.config.js"></script>
+<script src="../waitlist-send.js"></script>
 <script src="join.js"></script>
 </body>
 </html>

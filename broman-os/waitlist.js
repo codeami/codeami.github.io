@@ -1,14 +1,13 @@
 // @flow site/try-waitlist (waitlist)
-// Early-access form: posts straight to the Google Form named in waitlist.config.js.
-// With placeholder values the button reads "Opening soon" and the form sends nothing.
+// Early-access form: posts to our own online-clients Worker (see waitlist-send.js and waitlist.config.js).
+// With the placeholder URL the button reads "Opening soon" and the form sends nothing.
 (() => {
-  const cfg = window.BROMAN_WAITLIST || {};
   const form = document.querySelector('form.wl-form');
   if (!form) return;
   const done = form.querySelector('.wl-done');
   const btn = form.querySelector('.wl-btn');
   const ZIP = 'broman-os-trial-0.1.0.zip';
-  const ready = [cfg.action, cfg.emailEntry, cfg.useEntry].every((v) => v && !v.includes('PLACEHOLDER'));
+  const { ready, send } = window.BROMAN_WAITLIST_SEND;
 
   if (!ready) {
     btn.textContent = 'Opening soon';
@@ -17,23 +16,22 @@
     return;
   }
 
-  form.action = cfg.action;
-  form.querySelector('[name=email]').name = cfg.emailEntry;
-  form.querySelector('[name=use]').name = cfg.useEntry;
-  const sink = document.createElement('iframe');
-  sink.name = 'wl-sink';
-  sink.title = 'Sign-up receipt';
-  sink.hidden = true;
-  document.body.appendChild(sink);
-  form.target = 'wl-sink';
-  let sent = false;
-  form.addEventListener('submit', () => { sent = true; });
-  sink.addEventListener('load', () => {
-    if (!sent) return;
-    sent = false;
-    form.querySelector('.wl-fields').hidden = true;
-    showDownload();
-    done.hidden = false;
+  const label = btn.textContent;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    send(form.querySelector('[name=email]').value.trim(), form.querySelector('[name=use]').value.trim()).then((ok) => {
+      if (!ok) {
+        btn.disabled = false;
+        btn.textContent = label;
+        form.querySelector('.wl-err').hidden = false;
+        return;
+      }
+      form.querySelector('.wl-fields').hidden = true;
+      showDownload();
+      done.hidden = false;
+    });
   });
 
   // Shown only after the email was posted to the form. Paths are relative to the try page.

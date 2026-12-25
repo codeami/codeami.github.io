@@ -1,0 +1,13 @@
+name = "online-clients"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+# Only this origin may post. Change it with the deploy steps in DEPLOY.md, not here by hand.
+ALLOWED_ORIGIN = "https://codeami.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "online-clients"
+# Placeholder. DEPLOY.md step 1 prints the real id; paste it here before deploying.
+database_id = "PLACEHOLDER-D1-DATABASE-ID"
