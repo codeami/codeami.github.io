@@ -87,7 +87,6 @@
   }
   $('#gnext').addEventListener('click', () => goStage(stage + 1));
   $('#gback').addEventListener('click', () => goStage(stage - 1));
-  $('#gskip').addEventListener('click', () => { stage = 0; show(1); });
   document.addEventListener('keydown', (e) => {
     if (!stage || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
@@ -114,7 +113,7 @@
   }
 
   // ---- Step 1: join ----
-  $('#f1').addEventListener('submit', (e) => {
+  $('#f1').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = $('#e1');
     const name = f.name.value.trim(), email = f.email.value.trim();
@@ -122,7 +121,13 @@
       err.textContent = 'Please add your first name and a valid email.'; err.hidden = false; return;
     }
     err.hidden = true; who.name = name; who.email = email;
-    if (ready) send(who.email, '');
+    if (ready) {
+      const btn = f.querySelector('button');
+      btn.disabled = true;
+      const ok = await send(who.email, '');
+      btn.disabled = false;
+      if (!ok) { err.textContent = 'We could not save that. Please try again.'; err.hidden = false; return; }
+    }
     show(2);
   });
 
@@ -221,7 +226,7 @@
   $('#to4').addEventListener('click', () => { show(4); drawBrain(); });
   $('#back4').addEventListener('click', () => show(3));
   $('#send4').addEventListener('click', () => {
-    $('#send4').disabled = true; $('#send4').textContent = 'Done';
+    $('#send4').disabled = true; $('#send4').textContent = ready ? 'Sent' : 'Preview: not sent';
   });
 
   // ---- Cards (canvas 1080x1350, colours read from the page tokens) ----
@@ -291,6 +296,6 @@
     $('[data-save=' + c.id + ']').click();
   }));
 
-  // Open on the game preview; a link ending in #join goes straight to the email box.
-  if (location.hash === '#join') show(1); else goStage(1);
+  // Open on the game preview.
+  goStage(1);
 })();

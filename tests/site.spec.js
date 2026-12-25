@@ -1807,21 +1807,45 @@ test('join page: opens on five short game stages, one screen each, by Next or th
   await expect(page.locator('body')).not.toContainText(/skydive/i);
 });
 
-test('join page: the down arrow does not move on while typing in the email box, and #join skips the stages', async ({ page }) => {
+// The email box comes after the five game stages; Next steps through them.
+const openJoinStep1 = async (page) => {
+  await page.goto('/broman-os/join/index.html');
+  for (let i = 0; i < 5; i++) await page.click('#gnext');
+  await expect(page.locator('#s1')).toBeVisible();
+};
+
+test('join page: the down arrow does not move on while typing in the email box; there is no way to skip the stages', async ({ page }) => {
   await page.goto('/broman-os/join/index.html#join');
+  await expect(page.locator('#st1')).toBeVisible();
+  await expect(page.locator('#gnav button')).toHaveText(['Back', 'Next']);
+  for (let i = 0; i < 5; i++) await page.click('#gnext');
   await expect(page.locator('#s1')).toBeVisible();
   await page.click('#f1 [name=email]');
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#s1')).toBeVisible();
-  await page.goto('/broman-os/join/index.html');
-  await page.click('#gskip');
+});
+
+test('join page: when the Worker refuses the sign-up, step 1 shows a retry message and stays put', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
+  await page.route(WORKER_URL, (r) => { calls++; r.fulfill({ status: calls === 1 ? 429 : 200, contentType: 'application/json', headers: CORS, body: '{}' }); });
+  await openJoinStep1(page);
+  await page.fill('#f1 [name=name]', 'Asha');
+  await page.fill('#f1 [name=email]', 'asha@example.com');
+  await page.click('#f1 button');
+  await expect(page.locator('#e1')).toHaveText('We could not save that. Please try again.');
   await expect(page.locator('#s1')).toBeVisible();
+  await expect(page.locator('#s2')).toBeHidden();
+  await expect(page.locator('#f1 button')).toBeEnabled();
+  await page.click('#f1 button');
+  await expect(page.locator('#s2')).toBeVisible();
+  expect(calls).toBe(2);
 });
 
 test('join page: preview mode sends nothing, shows one step at a time, no download', async ({ page }) => {
   const sent = [];
   page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
-  await page.goto('/broman-os/join/index.html#join');
+  await openJoinStep1(page);
   await expect(page.locator('header.j-top a.j-brand')).toHaveAttribute('href', '../index.html');
   await expect(page.locator('#mode')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/download|installer/i);
@@ -1843,14 +1867,17 @@ test('join page: preview mode sends nothing, shows one step at a time, no downlo
   await page.fill('#ppl', 'Mira, Dev');
   await expect(page.locator('#nc')).not.toHaveText('0');
   await expect(page.locator('#m4')).toContainText('of 20 nodes');
+  await expect(page.locator('#send4')).toHaveText('Send my graph');
   await page.click('#send4');
+  await expect(page.locator('#send4')).toHaveText('Preview: not sent');
+  await expect(page.locator('#send4')).toBeDisabled();
   expect(sent, 'nothing is sent in preview').toEqual([]);
 });
 
 test('join page: with the Worker URL set, step 1 posts the email and device fields; the first name is not sent', async ({ page }) => {
   const posts = [];
   await routeWorker(page, posts);
-  await page.goto('/broman-os/join/index.html#join');
+  await openJoinStep1(page);
   await expect(page.locator('#mode')).toBeHidden();
   await expect(page.locator('#s1')).toContainText('We save your email, country and device type to contact you about early access. Nothing else.');
   await page.fill('#f1 [name=name]', 'Asha');
@@ -1867,7 +1894,7 @@ test('join page: with the Worker URL set, step 1 posts the email and device fiel
 test('join page: a typical run reaches half built and sends nothing after the email: no answers, no names', async ({ page }) => {
   const posts = [];
   await routeWorker(page, posts);
-  await page.goto('/broman-os/join/index.html#join');
+  await openJoinStep1(page);
   await page.fill('#f1 [name=name]', 'Asha');
   await page.fill('#f1 [name=email]', 'asha@example.com');
   await page.click('#f1 button');
@@ -1884,7 +1911,7 @@ test('join page: a typical run reaches half built and sends nothing after the em
   await page.fill('#ppl', 'Mira, Dev');
   await expect(page.locator('#m4')).toHaveText('Half built. Finish it on your own machine from 4 January.');
   await page.click('#send4');
-  await expect(page.locator('#send4')).toHaveText('Done');
+  await expect(page.locator('#send4')).toHaveText('Sent');
   expect(posts, 'only step 1 posted').toHaveLength(1);
   expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
