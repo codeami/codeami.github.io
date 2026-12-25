@@ -1,5 +1,5 @@
-/* The site's frame: older token names, type, spacing and the top-bar layout. Every page links it in the head
-   after site.css, which holds the one blue look (light and dark); this file holds no colour values of its own.
+/* The site's frame: older token names, type, spacing and the top-bar layout. Every page links it in the head;
+   it pulls in site.css through @import, which holds the one blue look (light and dark); this file holds no colour values of its own.
    skin.js sets data-skin ("hud" = dark, "calm" = light) and data-theme on <html> from the one saved choice, and runs the toggle;
    hud.js draws the ring graph behind the page. kit/tokens.css carries the same names for pages built outside this site. */
 

@@ -3,7 +3,7 @@
    figures use their drafts' colour names, so those are mapped onto the tokens here
    (--panel is already a hud.css role). */
 :root {
-  --paper: var(--bg); --muted: var(--mute);
+  --paper: var(--bg);
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
   --ok-soft: color-mix(in srgb, var(--ok) 16%, var(--surface));

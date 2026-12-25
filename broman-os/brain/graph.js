@@ -76,9 +76,9 @@ const nodes=[],rooms=[],hubs=[],skills=[],routines=[],apps=[];let root=null;
 const cv=$("cv"),ctx=cv.getContext("2d");let W=0,H=0,DPR=1;
 const view={k:.6,x:0,y:0,tk:.6,tx:0,ty:0,user:false};
 let applied="",dirty=true,flags=null,flagMode=false,focusLinks=[],guideA=0,cache={},sprites={},matchCount=0;
-/* ---------- palette: Calm is a light map, HUD and Matrix keep the dark one ----------
-   The canvas reads the skin's tokens from the page (hud.css). Node colours in the data are the HUD hexes; in Calm each one
-   maps to its Calm token (TOK), and anything else is darkened. C(hex) is a shape's colour, T(hex) a label's. */
+/* ---------- palette: two skins, Light is a light map and Dark keeps the dark one ----------
+   The canvas reads the skin's tokens from the page (site.css through hud.css). Node colours in the data are fixed hexes; in Light each one
+   maps to its token (TOK), and anything else is darkened. In Dark only the accent orange maps to the blue accent. C(hex) is a shape's colour, T(hex) a label's. */
 const TOK={"#ff7a1a":"--k-root","#ff9a3c":"--k-skill","#ffb347":"--k-routine","#6c6a66":"--k-off","#5a6270":"--k-off","#5cd3ff":"--k-cli",
   "#2ee6c5":"--k-project","#ffd93d":"--k-page","#b57bff":"--r1","#ff4fd8":"--r2","#4f8dff":"--r3","#ff8a3d":"--r6"};
 let PAL={light:false};

@@ -1,4 +1,4 @@
-/* The site's one colour look: the blue tokens, light and dark. Every page links this file first.
+/* The site's one colour look: the blue tokens, light and dark. Pages on hud.css get this file through its @import; the posts link it directly.
    Lifted from the inline style of the harness series posts (21 Dec), which is where the look was set.
    Light is the default; dark follows the browser, or html[data-theme] when the reader chose (the top-bar button, skin.js).
    hud.css reads these tokens through its older names (--panel, --ink, --mute and so on); do not add a second palette there. */

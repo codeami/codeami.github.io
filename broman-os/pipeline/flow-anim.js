@@ -611,7 +611,7 @@
     }
     viewBtn.addEventListener('click', function () { setView(!full, true); });
 
-    // #theme is the site's skin button (skin.js): HUD, Matrix, Calm. The saved skin decides the start.
+    // #theme is the site's skin button (skin.js): Dark, Light. The saved skin decides the start.
 
     document.addEventListener('keydown', function (e) {
       if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); replay(); }
