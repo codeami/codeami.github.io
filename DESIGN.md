@@ -271,7 +271,7 @@ the desktop app's theme list (see README); `hud.css` and `kit/tokens.css` only m
 their older names onto it:
 
 - **Dark** (`data-skin="hud"`): the dark themes; Rosé Pine Moon is the default.
-- **Light** (`data-skin="calm"`): the light themes; Rosé Pine Dawn is the default. It covers
+- **Light** (`data-skin="calm"`): the light themes; Rosé Pine Dawn is what a switch to Light picks. It covers
   every surface, the map as well: the same live graph is the base layer, drawn
   light (flat dots, no glow), with its panels, legend, buttons and labels in the
   Light palette. Reading pages sit in one centred column, and a graph also
