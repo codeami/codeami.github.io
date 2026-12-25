@@ -88,9 +88,9 @@ function readPal(){
   // the Night map look is dark whatever the skin: it stands in for the light Calm map, and for HUD it deepens the ground
   const night=document.documentElement.getAttribute("data-map-look")==="night",light=document.documentElement.getAttribute("data-skin")==="calm"&&!night;
   host.classList.toggle("night",night);
-  PAL=light?{light:true,bg:tok("--bg","#faf7f2"),ink:tok("--ink","#2b2620"),mute:tok("--mute","#6b5f4a"),fill:tok("--panel","#ffffff"),tint:tok("--accent-dim","#efe3d2"),accent:tok("--accent","#8a5a2b")}
-    :night?{light:false,night:true,bg:"#07080f",ink:"#ece8f2",mute:"#cfcbe0",fill:"#10121e",tint:"#2a1608",accent:"#ff7a1a"}
-    :{light:false,bg:"#05060a",ink:"#e9e6e0",mute:"#cfc9bd",fill:"#0c0e11",tint:"#2a1608",accent:"#ff7a1a"};
+  PAL=light?{light:true,bg:tok("--bg","#ffffff"),ink:tok("--ink","#14171a"),mute:tok("--mute","#525c66"),fill:tok("--panel","#f6f7f9"),tint:tok("--accent-dim","#e7f0fb"),accent:tok("--accent","#1858a8")}
+    :night?{light:false,night:true,bg:"#0b0e12",ink:"#edf1f5",mute:"#a4b0bc",fill:"#171c22",tint:"#1a2a40",accent:"#7ab3ff"}
+    :{light:false,bg:"#0f1216",ink:"#edf1f5",mute:"#a4b0bc",fill:"#171c22",tint:"#1a2a40",accent:"#7ab3ff"};
   PAL.col={};PAL.txt={};
   sprites={};dirty=true;
 }

@@ -13,63 +13,10 @@
 <link rel="stylesheet" href="article.css">
 <link rel="stylesheet" href="topbar.css">
 <style>
-/* Day and night mode via prefers-color-scheme using Broman DESIGN.md colour tokens
-   (Harbor Signal dark/light). Applies to default/HUD skin and inline SVG text; explicit Matrix/Calm picks stay intact. */
-:root:not([data-skin]), html:root[data-skin="hud"] {
-  color-scheme: dark;
-  --bg: #0A121A;
-  --paper: #0A121A;
-  --panel: #0F1A24;
-  --surface: #0F1A24;
-  --glass: rgba(15, 26, 36, .92);
-  --sunk: #15232F;
-  --line: #26394A;
-  --line-2: #1A2935;
-  --ink: #E8EFF3;
-  --mute: #94A7B5;
-  --muted: #94A7B5;
-  --accent: #3CC6CF;
-  --accent-text: #5FD3DB;
-  --on-accent: #06222A;
-  --accent-dim: rgba(60, 198, 207, .13);
-  --accent-soft: rgba(60, 198, 207, .13);
-  --ok: #5BD08F;
-  --ok-soft: rgba(91, 208, 143, .13);
-  --warn: #FF9F5A;
-  --warn-soft: rgba(255, 159, 90, .13);
-  --bad: #FF7BA5;
-  --bad-soft: rgba(255, 123, 165, .13);
-  --pop: #FFC531;
-  --on-pop: #0E2233;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-skin]), html:root[data-skin="hud"] {
-    color-scheme: light;
-    --bg: #FFFFFF;
-    --paper: #FFFFFF;
-    --panel: #F2F6F8;
-    --surface: #F2F6F8;
-    --glass: rgba(255, 255, 255, .94);
-    --sunk: #E7EEF2;
-    --line: #C2D1DC;
-    --line-2: #DCE5EC;
-    --ink: #0E2233;
-    --mute: #4A5F70;
-    --muted: #4A5F70;
-    --accent: #0B6670;
-    --accent-text: #0B6670;
-    --on-accent: #FFFFFF;
-    --accent-dim: rgba(11, 102, 112, .09);
-    --accent-soft: rgba(11, 102, 112, .09);
-    --ok: #1E6E46;
-    --ok-soft: rgba(30, 110, 70, .10);
-    --warn: #A34A06;
-    --warn-soft: rgba(163, 74, 6, .10);
-    --bad: #B0174F;
-    --bad-soft: rgba(176, 23, 79, .09);
-    --pop: #FFC531;
-    --on-pop: #0E2233;
-  }
+/* Colours come from site.css (the one blue look, light and dark) through hud.css; only the two names this page adds are set here. */
+:root {
+  --bad: var(--hold-fg);
+  --bad-soft: var(--hold-bg);
 }
 td:first-child{min-width:120px}
 @media (min-width:640px){td:first-child{min-width:180px}}
