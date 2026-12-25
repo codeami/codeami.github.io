@@ -2021,6 +2021,19 @@ test('home page: with motion allowed the 3D star map loads after the page; a cli
   expect(await page.evaluate(() => window.BrainMap.speedK)).toBeGreaterThan(1);
 });
 
+test('home page: when the star map never loads, the hub button and the map-only controls stay hidden and the page still works', async ({ page }) => {
+  await page.route('**/broman-os/home/brain-data.js', (r) => r.abort());
+  await page.goto('/broman-os/index.html');
+  await page.waitForFunction(() => document.documentElement.classList.contains('no-webgl'), null, { timeout: 20000 });
+  await expect(page.locator('#hub-bromni')).toBeHidden();
+  await expect(page.locator('#brain-labels')).toBeHidden();
+  await expect(page.locator('.brain-toggle')).toBeHidden();
+  await expect(page.locator('#brain-hud .hud-levels')).toBeHidden();
+  await expect(page.locator('.sm-still')).toBeVisible();
+  await expect(page.locator('[data-speed="calm"]')).toBeVisible();
+  await expect(page.locator('#brain-hud a.hud-own')).toBeVisible();
+});
+
 test('home page: game copy is gentle coach by default and the Roast me button swaps every line to the roast version and back', async ({ page }) => {
   await page.goto('/broman-os/index.html');
   const h3 = page.locator('.stages h3 span:visible');

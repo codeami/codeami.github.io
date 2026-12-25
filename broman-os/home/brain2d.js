@@ -2,7 +2,7 @@
 /* Flat brain map: the 2D view of the same generated data as the 3D brain (brain-data.js).
    Layout and style follow the live codeami.github.io landing map (dark violet-black ground, a glowing
    hub with spokes to ringed area nodes, a faint glowing dot lattice, uppercase mono area labels with a
-   count, small coloured note labels, drag to pan, wheel/pinch to zoom, tap a note to open it),
+   count, small coloured note labels, drag to pan, wheel/pinch to zoom, tap a note to show its card),
    in Broman colours. Public notes carry titles; every other point is an unlabelled dot.
    Canvas 2D, redrawn on pan/zoom only, so it is cheap on a phone. */
 window.Brain2D = (function () {
@@ -10,7 +10,7 @@ window.Brain2D = (function () {
     opts = opts || {};
     var sky = data.sky, S = 1.7; /* world units to map units */
     var cv = document.createElement("canvas"); cv.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
-    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Flat map of the knowledge base. Drag to pan, scroll to zoom, tap a named note to open it.");
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Flat map of the knowledge base. Drag to pan, scroll to zoom, tap a named note to show its card.");
     box.appendChild(cv);
     var ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var hubImg = new Image(); hubImg.src = opts.hubSrc || "img/bromni.svg"; hubImg.onload = draw;
@@ -109,7 +109,7 @@ window.Brain2D = (function () {
         }
       });
     }
-    /* drag to pan, wheel or pinch to zoom, tap a note to open it */
+    /* drag to pan, wheel or pinch to zoom, tap a note to show its card */
     var ptrs = {}, last = null, pinch = null, downAt = null;
     function zoomAt(f, px, py) { var k = Math.max(0.25, Math.min(4, V.k * f)); V.x = px - (px - V.x) * (k / V.k); V.y = py - (py - V.y) * (k / V.k); V.k = k; draw(); }
     cv.addEventListener("wheel", function (e) { e.preventDefault(); var r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - r.left, e.clientY - r.top); }, { passive: false });

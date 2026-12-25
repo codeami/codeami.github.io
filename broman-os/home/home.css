@@ -147,7 +147,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.01em; }
 #brain3d { background: #02060b; }
 #brain3d canvas { display: block; }
 .sm-flat { position: absolute; inset: 0; z-index: 1; background: #06101a; }
-#brain2d[hidden], #brain3d[hidden], #hub-bromni[hidden], #brain-labels[hidden] { display: none; }
+#brain2d[hidden], #brain3d[hidden], #hub-bromni[hidden], #brain-labels[hidden], .brain-toggle[hidden], .hud-levels[hidden] { display: none; }
 .brain-ready .sm-still, .brain-2d .sm-still { opacity: 0; pointer-events: none; }
 .cl-label, .st-label { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; text-shadow: 0 1px 10px #000, 0 0 3px #000; }
 .cl-label { padding: 4px 8px; font-size: clamp(.85rem, 2.4vw, 1.15rem); color: #eef5f8; background: none; border: 0; cursor: pointer; }
@@ -168,7 +168,6 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.01em; }
 .hud-card p { margin: 0; }
 .hud-card .hud-tags { margin-top: 4px; font-size: 11px; color: #9db4c3; }
 .hud-hint { color: #9db4c3; }
-.brain-2d .hud-levels { display: none; }
 .hud-own { min-height: 36px; font-size: 13px; }
 .hero-bromni { position: absolute; z-index: 3; left: max(8px, calc((100% - 1120px) / 2 + 8px)); bottom: 8px; width: 204px; height: 204px; transform: scale(.82); transform-origin: left bottom; pointer-events: none; }
 .hero-bromni .stage-box { position: absolute; inset: 0; width: auto; height: auto; background: transparent; border: 0; }

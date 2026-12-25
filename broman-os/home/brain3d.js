@@ -1,11 +1,11 @@
 /* eslint-disable no-var -- prototype file, copied in with small site changes (see the note under BRAIN_SKIN) */
 /* The Broman brain as a constellation: a hub sphere (Bromni) at the centre, one glowing cluster per
    knowledge area, thin arcs between related clusters, fine lines from the hub out to each cluster.
-   Drag = rotate, pinch/scroll = zoom, tap a cluster name = fly in, tap a named star = open its page,
+   Drag = rotate, pinch/scroll = zoom, tap a cluster name = fly in, tap a named star = show its card,
    tap Bromni = back home. A flat 2D map of the same notes is the low-power / no-WebGL fallback.
    Data: window.BRAIN from brain-data.js (built by build-brain-data.mjs; only public notes carry a title).
    Look: the "constellation" reference (black sky, additive point sprites, serif labels) in Broman colours.
-   Libraries (pinned): three@0.147.0 + its OrbitControls, from jsDelivr. Draw calls: one Points per cluster,
+   Libraries (pinned): three@0.147.0 + its OrbitControls, local copies (THREE_SRC, ORBIT_SRC). Draw calls: one Points per cluster,
    plus one each for the hub, the named stars, the cluster rings and the three line sets. */
 
 /* REFERENCE-UI SLOT: change look here only. */
@@ -69,8 +69,11 @@ function brainPick(id) { if (window.BrainPick) window.BrainPick(id); }
   var mode = null;
   function show(m) {
     mode = m; el.hidden = m !== "3d"; flat.hidden = m !== "2d"; root.classList.toggle("brain-2d", m === "2d");
-    var lab = document.getElementById("brain-labels"); if (lab) lab.hidden = m !== "3d";
-    var hb = document.getElementById("hub-bromni"); if (hb) hb.hidden = m !== "3d";
+    var on3d = m === "3d" && !!window.__brain;
+    var lab = document.getElementById("brain-labels"); if (lab) lab.hidden = !on3d;
+    var hb = document.getElementById("hub-bromni"); if (hb) hb.hidden = !on3d;
+    var lv = document.querySelector(".hud-levels"); if (lv) lv.hidden = !on3d;
+    var tg = document.querySelector(".brain-toggle"); if (tg) tg.hidden = root.classList.contains("no-webgl");
     var lgd = document.getElementById("brain-legend"); if (lgd) lgd.hidden = m !== "3d";
     if (m === "2d") build2d();
     if (m === "3d" && !started) start3d();

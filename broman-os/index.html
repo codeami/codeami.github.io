@@ -33,8 +33,8 @@
   <img class="sm-still" src="home/media/starmap-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
   <div id="brain3d" class="sm-canvas" role="img" aria-label="A 3D star map: Bromni in the middle, one glowing cluster for each area of notes. Drag to turn it, scroll or pinch to zoom, tap a star to read it."></div>
   <div id="brain2d" class="sm-flat" hidden></div>
-  <div id="brain-labels" class="sm-labels" aria-label="Areas of the map"></div>
-  <button type="button" id="hub-bromni" aria-label="Bromni. Back to the whole map"><img src="home/media/bromni-mark.svg" alt=""></button>
+  <div id="brain-labels" class="sm-labels" aria-label="Areas of the map" hidden></div>
+  <button type="button" id="hub-bromni" hidden aria-label="Bromni. Back to the whole map"><img src="home/media/bromni-mark.svg" alt=""></button>
   <div class="sm-copy brain-copy">
     <p class="sm-kicker">Broman · early access opening soon</p>
     <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You review and decide.</h1>
@@ -48,12 +48,12 @@
     <div class="stage-box layer-stage" id="part-central-stage"></div>
   </div>
   <div class="brain-controls">
-    <div class="brain-toggle" role="group" aria-label="View"><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
+    <div class="brain-toggle" role="group" aria-label="View" hidden><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
     <div class="brain-speed" role="group" aria-label="Speed"><button type="button" data-speed="calm" aria-pressed="false">Calm</button><button type="button" data-speed="live" aria-pressed="true">Live</button></div>
   </div>
   <div class="brain-hud" id="brain-hud">
     <p class="hud-title">Sample map <span>The public notes behind Broman. Try it: tap a star.</span></p>
-    <div class="hud-levels" role="group" aria-label="Zoom level">
+    <div class="hud-levels" role="group" aria-label="Zoom level" hidden>
       <button type="button" data-level="1" aria-pressed="true">Vision star map</button>
       <button type="button" data-level="2" aria-pressed="false">Intent star map</button>
       <button type="button" data-level="3" aria-pressed="false">Goal and task star map</button>
