@@ -121,7 +121,8 @@
 
   /* ---------- waitlist forms: same Worker as the join page; with the placeholder URL they say "Opening soon" and send nothing ---------- */
   var send = window.BROMAN_WAITLIST_SEND || { ready: false };
-  [].forEach.call(document.querySelectorAll("form.wl-form"), function (f) {
+  var f = document.querySelector("form.wl-form");
+  if (f) (function () {
     var btn = f.querySelector(".wl-btn"), done = f.querySelector(".wl-done"), err = f.querySelector(".wl-err"), label = btn.textContent;
     if (!send.ready) { btn.textContent = "Opening soon"; btn.disabled = true; f.dataset.state = "opening-soon"; return; }
     f.addEventListener("submit", function (e) {
@@ -129,8 +130,7 @@
       send.send(f.querySelector("[name=email]").value.trim(), (f.querySelector("[name=use]") || {}).value || "").then(function (ok) {
         if (!ok) { btn.disabled = false; btn.textContent = label; if (err) err.hidden = false; return; }
         f.querySelector(".wl-fields").hidden = true; done.hidden = false;
-        [].forEach.call(document.querySelectorAll("form.wl-form"), function (o) { if (o !== f) { var fl = o.querySelector(".wl-fields"); if (fl) fl.hidden = true; var d = o.querySelector(".wl-done"); if (d) d.hidden = false; } });
       });
     });
-  });
+  })();
 })();

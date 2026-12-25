@@ -645,7 +645,7 @@ test('landing: Me is a short block with the title, the About and CV links, and t
 const redirects = ['blog/index.html', 'intent/index.html']; // stubs that never show: the Blog list and Intent both moved
 const standalonePages = ['broman-os/join/index.html']; // standalone Broman Labs teaser waitlist with its own minimal header
 const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f) && !productPageList.includes(f) && !standalonePages.includes(f));
-const barItems = ['Meta-Factory', 'Case studies', 'Blog', 'About', 'Work with me'];
+const barItems = ['Home', 'Case studies', 'Blog', 'About', 'Work with me'];
 const barPaths = ['/broman-os/index.html', '/case-studies/index.html', '/broman-os/blog/index.html', '/about/index.html', '/work-with-me/index.html'];
 
 // What a page's bar says: the site name, then each item's text and target.
@@ -655,7 +655,7 @@ const barOf = (page) => page.locator('header.tb').evaluate((b) => ({
   items: [...b.querySelectorAll('.tb-links > a')].map((a) => [a.textContent.trim() || a.getAttribute('aria-label'), new URL(a.href).origin === location.origin ? new URL(a.href).pathname : a.href]),
 }));
 
-test('top bar: Meta-Factory, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
+test('top bar: Home, Case studies, Blog, About and Work with me on every page, all in view, current page marked', async ({ page }) => {
   expect(barPages().length, 'pages checked').toBe(pages.length - 4 - movedPages.length - retired.length - productPageList.length - standalonePages.length); // the two redirect stubs, the two link-only pages (pipeline clip and unlisted pilot start), the old-address stubs, the retired post stubs, the product pages, and standalone Broman Labs pages
   for (const file of barPages()) {
     await page.goto(`/${file}`);
@@ -719,7 +719,7 @@ test('skin: one saved choice. Switch once and every page follows, before first p
 });
 
 test('top bar: the current page is marked in each part of the bar', async ({ page }) => {
-  const current = { 'cv.html': 'About', 'about/index.html': 'About', 'work-with-me/index.html': 'Work with me', 'case-studies/index.html': 'Case studies', 'broman-os/arena.html': 'Case studies', 'broman-os/blog/index.html': 'Blog', 'broman-os/blog/second-brain-page.html': 'Blog', 'broman-os/index.html': 'Meta-Factory' };
+  const current = { 'cv.html': 'About', 'about/index.html': 'About', 'work-with-me/index.html': 'Work with me', 'case-studies/index.html': 'Case studies', 'broman-os/arena.html': 'Case studies', 'broman-os/blog/index.html': 'Blog', 'broman-os/blog/second-brain-page.html': 'Blog', 'broman-os/index.html': 'Home' };
   for (const [file, label] of Object.entries(current)) {
     await page.goto(`/${file}`);
     await expect(page.locator('header.tb .tb-links > a[aria-current]'), file).toHaveText(label);
