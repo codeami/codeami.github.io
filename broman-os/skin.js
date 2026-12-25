@@ -1,15 +1,20 @@
-/* The one saved site-wide skin: "hud" (the default), "matrix" or "calm", kept in localStorage as "skin". Also the map look (below).
-   Every page loads this in the head, so data-skin is set before the body is drawn and no page flashes white.
-   Any header button with id "theme" (or class "theme") cycles the skin; a change in one tab reaches the others. */
+/* The one saved site-wide skin: "hud" (dark blue) or "calm" (light blue), kept in localStorage as "skin". Also the map look (below).
+   With no saved choice the skin follows the browser's light or dark setting. The harness posts keep the same choice as "broman-theme"
+   ("dark" or "light"); it is read first and written alongside, so a post and the rest of the site agree. An old "matrix" choice counts as dark.
+   Every page loads this in the head, so data-skin and data-theme are set before the body is drawn and no page flashes white.
+   Any header button with id "theme" (or class "theme") switches the skin; a change in one tab reaches the others. */
 (function () {
   // GoatCounter site code (e.g. "my-site" for https://my-site.goatcounter.com/count).
   // Leave empty until the account is created; when empty, no script is loaded and no requests are made.
   const GOATCOUNTER_CODE = "";
-  const root = document.documentElement, SKINS = ["hud", "matrix", "calm"], NAMES = { hud: "HUD", matrix: "Matrix", calm: "Calm" };
+  const root = document.documentElement, SKINS = ["hud", "calm"], NAMES = { hud: "Dark", calm: "Light" }, THEME = { hud: "dark", calm: "light" };
   function saved() {
-    let s = null;
-    try { s = localStorage.getItem("skin"); } catch  { /* storage blocked: use the default */ }
-    return SKINS.indexOf(s) >= 0 ? s : "hud";
+    let t = null, s = null;
+    try { t = localStorage.getItem("broman-theme"); s = localStorage.getItem("skin"); } catch  { /* storage blocked: use the default */ }
+    if (t === "dark" || t === "light") return t === "dark" ? "hud" : "calm";
+    if (s === "matrix") return "hud";
+    if (SKINS.indexOf(s) >= 0) return s;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "calm" : "hud";
   }
   function current() { const s = root.getAttribute("data-skin"); return SKINS.indexOf(s) >= 0 ? s : "hud"; }
   function next() { return SKINS[(SKINS.indexOf(current()) + 1) % SKINS.length]; }
@@ -18,14 +23,15 @@
     // the button names the skin that is on; a press moves to the next one
     [].forEach.call(document.querySelectorAll("#theme, button.theme"), function (b) {
       b.textContent = NAMES[current()];
-      b.title = "Switch to the " + NAMES[n] + " colours";
-      b.setAttribute("aria-label", "Colours: " + NAMES[current()] + ". Switch to the " + NAMES[n] + " colours");
+      b.title = "Switch to " + NAMES[n] + " mode";
+      b.setAttribute("aria-label", "Colours: " + NAMES[current()] + " mode. Switch to " + NAMES[n] + " mode");
     });
   }
   function set(s, keep) {
     if (SKINS.indexOf(s) < 0) return;
     root.setAttribute("data-skin", s);
-    if (keep !== false) { try { localStorage.setItem("skin", s); } catch  { /* storage blocked: lasts for this page only */ } }
+    root.setAttribute("data-theme", THEME[s]);
+    if (keep !== false) { try { localStorage.setItem("skin", s); localStorage.setItem("broman-theme", THEME[s]); } catch  { /* storage blocked: lasts for this page only */ } }
     label();
   }
   function bind() {
@@ -69,9 +75,10 @@
   mountAnalytics();
   setLook(savedLook(), false);
   root.setAttribute("data-skin", saved());
+  root.setAttribute("data-theme", THEME[saved()]);
   window.AIOSkin = { current: current, set: set, bind: bind, look: look, setLook: setLook };
   window.addEventListener("storage", function (e) {
-    if (e.key === "skin") set(saved(), false);
+    if (e.key === "skin" || e.key === "broman-theme") set(saved(), false);
     else if (e.key === "map-look") setLook(savedLook(), false);
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();

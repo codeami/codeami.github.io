@@ -7,7 +7,7 @@
 (function () {
   const root = document.documentElement;
   const base = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, "") : "";
-  // the skin switch (HUD, Matrix, Calm) lives in skin.js; the header button is bound there
+  // the skin switch (Dark, Light) lives in skin.js; the header button is bound there
   function bindToggle() { if (window.AIOSkin) window.AIOSkin.bind(); }
 
   /* Top bar extras, the same on every page: the site version, Course and Second Brain
@@ -198,7 +198,7 @@
       function build() {
         menu.textContent = ""; const m = G ? G.get() : {},skin = window.AIOSkin ? window.AIOSkin.current() : "hud";let r;
         r = section("Look");
-        [["hud", "HUD"], ["matrix", "Matrix"], ["calm", "Calm"]].forEach(function (s) { item(r, s[1], function () { if (window.AIOSkin) window.AIOSkin.set(s[0]); }, skin === s[0], true); });
+        [["hud", "Dark"], ["calm", "Light"]].forEach(function (s) { item(r, s[1], function () { if (window.AIOSkin) window.AIOSkin.set(s[0]); }, skin === s[0], true); });
         if (G && window.AIOSkin && window.AIOSkin.setLook) {
           const lk = window.AIOSkin.look(); // the map and its card only; the header and the pages keep the skin above
           r = section("Map look");

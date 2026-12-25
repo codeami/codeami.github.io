@@ -1,38 +1,21 @@
-/* Chart & Cards tokens, for pages built outside this site: the values of DESIGN.md (repo root),
-   the same as broman-os/hud.css. Change them together. Site pages link hud.css instead.
-   Skins: "hud" (warm accent, the default), "matrix" (green) and "calm" (the light reading
-   theme). data-skin on any element uses that skin inside it. The kit's older names
-   (--surface, --accent-text, --pop, --on-pop) point at the roles; the accent is the only one. */
-:root, [data-skin="hud"] {
-  color-scheme: dark;
-  --bg: #05060a; --panel: #0c0e11; --glass: rgba(12, 14, 17, .92); --ink: #e9e6e0; --mute: #8f8b84; --line: #23262b; --line-2: #3a3f46;
-  --accent: #ff7a1a; --on-accent: #05060a; --accent-dim: #3a2a1d; --ok: #5ec27a; --warn: #e0554a; --info: #5cd3ff;
-  --k-root: #ff7a1a; --k-skill: #ff9a3c; --k-routine: #ffb347; --k-off: #6c6a66; --k-cli: #5cd3ff; --k-project: #2ee6c5; --k-page: #ffd93d;
-  --r1: #b57bff; --r2: #ff4fd8; --r3: #4f8dff; --r4: #2ee6c5; --r5: #ffd93d; --r6: #ff8a3d; --r7: #5cd3ff;
-}
-[data-skin="matrix"] {
-  color-scheme: dark;
-  --bg: #020503; --panel: #06100a; --glass: rgba(6, 16, 10, .92); --ink: #d6f5dc; --mute: #7fa088; --line: #16301d; --line-2: #24502f;
-  --accent: #00ff41; --on-accent: #020503; --accent-dim: #0a3a17; --ok: #7fdcff; --warn: #ff6b5a; --info: #c8ffd4;
-  --k-root: #00ff41; --k-skill: #7dff9b; --k-routine: #b6ffc8; --k-off: #2f5a3a; --k-cli: #7fdcff; --k-project: #3dd68c; --k-page: #e6ffe9;
-  --r1: #00ff41; --r2: #7dff9b; --r3: #3dd68c; --r4: #b6ffc8; --r5: #7fdcff; --r6: #4fe0b0; --r7: #c8ff5a;
-}
-[data-skin="calm"] {
-  color-scheme: light;
-  --bg: #faf7f2; --panel: #ffffff; --glass: #ffffff; --ink: #2b2620; --mute: #6b5f4a; --line: #e4dccb; --line-2: #cfc3ab;
-  --accent: #8a5a2b; --on-accent: #ffffff; --accent-dim: #efe3d2; --ok: #4d7a4d; --warn: #b0452f; --info: #3d6a8a;
-  --k-root: #8a5a2b; --k-skill: #a0522d; --k-routine: #8c7a55; --k-off: #b8ad97; --k-cli: #3d6a8a; --k-project: #4d7a4d; --k-page: #a8862b;
-  --r1: #7a5c8f; --r2: #a0526e; --r3: #3d6a8a; --r4: #4d7a4d; --r5: #a8862b; --r6: #b0452f; --r7: #5b7f95;
+/* Kit tokens, for pages built outside this site: the same names as broman-os/hud.css, read from site.css
+   (the one blue look, light and dark, following the browser). Site pages link hud.css instead. */
+@import url("../site.css");
+
+:root {
+  --panel: var(--surface); --glass: color-mix(in srgb, var(--surface) 92%, transparent); --ink: var(--fg); --mute: var(--muted); --line-2: var(--hair);
+  --accent-dim: var(--accent-soft); --ok: var(--adopt-fg); --warn: var(--hold-fg); --info: var(--trial-fg);
+  --k-root: var(--accent); --k-skill: var(--trial-fg); --k-routine: var(--assess-fg); --k-off: var(--muted); --k-cli: var(--trial-fg); --k-project: var(--adopt-fg); --k-page: var(--owner-border);
+  --r1: var(--accent); --r2: var(--trial-fg); --r3: var(--adopt-fg); --r4: var(--assess-fg); --r5: var(--hold-fg); --r6: var(--owner-border); --r7: var(--muted);
 }
 
-/* Type: mono for UI and headings, system sans for reading, no web fonts. Calm: Georgia headings. */
-:root, [data-skin] {
-  --surface: var(--panel); --accent-text: var(--accent); --pop: var(--accent); --on-pop: var(--on-accent);
+/* Type: mono for UI and headings, system sans for reading, no web fonts. */
+:root {
+  --accent-text: var(--accent); --pop: var(--accent); --on-pop: var(--on-accent);
   --f-ui: ui-monospace, SFMono-Regular, Menlo, monospace; --f-read: system-ui, -apple-system, sans-serif; --f-head: ui-monospace, SFMono-Regular, Menlo, monospace;
   --h-weight: 400;
   --font-display: var(--f-head); --font-body: var(--f-read); --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
-[data-skin="calm"] { --f-ui: system-ui, -apple-system, sans-serif; --f-head: Georgia, serif; --h-weight: 500; }
 
 /* Spacing (DESIGN.md), then the kit's layout steps, corners and game knobs (off). */
 :root {

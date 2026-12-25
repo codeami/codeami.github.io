@@ -76,9 +76,9 @@ const nodes=[],rooms=[],hubs=[],skills=[],routines=[],apps=[];let root=null;
 const cv=$("cv"),ctx=cv.getContext("2d");let W=0,H=0,DPR=1;
 const view={k:.6,x:0,y:0,tk:.6,tx:0,ty:0,user:false};
 let applied="",dirty=true,flags=null,flagMode=false,focusLinks=[],guideA=0,cache={},sprites={},matchCount=0;
-/* ---------- palette: Calm is a light map, HUD and Matrix keep the dark one ----------
-   The canvas reads the skin's tokens from the page (hud.css). Node colours in the data are the HUD hexes; in Calm each one
-   maps to its Calm token (TOK), and anything else is darkened. C(hex) is a shape's colour, T(hex) a label's. */
+/* ---------- palette: two skins, Light is a light map and Dark keeps the dark one ----------
+   The canvas reads the skin's tokens from the page (site.css through hud.css). Node colours in the data are fixed hexes; in Light each one
+   maps to its token (TOK), and anything else is darkened. In Dark only the accent orange maps to the blue accent. C(hex) is a shape's colour, T(hex) a label's. */
 const TOK={"#ff7a1a":"--k-root","#ff9a3c":"--k-skill","#ffb347":"--k-routine","#6c6a66":"--k-off","#5a6270":"--k-off","#5cd3ff":"--k-cli",
   "#2ee6c5":"--k-project","#ffd93d":"--k-page","#b57bff":"--r1","#ff4fd8":"--r2","#4f8dff":"--r3","#ff8a3d":"--r6"};
 let PAL={light:false};
@@ -88,17 +88,17 @@ function readPal(){
   // the Night map look is dark whatever the skin: it stands in for the light Calm map, and for HUD it deepens the ground
   const night=document.documentElement.getAttribute("data-map-look")==="night",light=document.documentElement.getAttribute("data-skin")==="calm"&&!night;
   host.classList.toggle("night",night);
-  PAL=light?{light:true,bg:tok("--bg","#faf7f2"),ink:tok("--ink","#2b2620"),mute:tok("--mute","#6b5f4a"),fill:tok("--panel","#ffffff"),tint:tok("--accent-dim","#efe3d2"),accent:tok("--accent","#8a5a2b")}
-    :night?{light:false,night:true,bg:"#07080f",ink:"#ece8f2",mute:"#cfcbe0",fill:"#10121e",tint:"#2a1608",accent:"#ff7a1a"}
-    :{light:false,bg:"#05060a",ink:"#e9e6e0",mute:"#cfc9bd",fill:"#0c0e11",tint:"#2a1608",accent:"#ff7a1a"};
+  PAL=light?{light:true,bg:tok("--bg","#ffffff"),ink:tok("--ink","#14171a"),mute:tok("--mute","#525c66"),fill:tok("--panel","#f6f7f9"),tint:tok("--accent-dim","#e7f0fb"),accent:tok("--accent","#1858a8")}
+    :night?{light:false,night:true,bg:"#0b0e12",ink:"#edf1f5",mute:"#a4b0bc",fill:"#171c22",tint:"#1a2a40",accent:"#7ab3ff"}
+    :{light:false,bg:"#0f1216",ink:"#edf1f5",mute:"#a4b0bc",fill:"#171c22",tint:"#1a2a40",accent:"#7ab3ff"};
   PAL.col={};PAL.txt={};
   sprites={};dirty=true;
 }
 function C(hex){
-  if(!PAL.light)return hex;
+  if(!PAL.light)return hex.toLowerCase()==="#ff7a1a"?PAL.accent:hex;
   return PAL.col[hex]||(PAL.col[hex]=TOK[hex.toLowerCase()]?tok(TOK[hex.toLowerCase()],darken(hex,.45)):darken(hex,.45));
 }
-function T(hex){return PAL.light?(PAL.txt[hex]||(PAL.txt[hex]=darken(C(hex),.4))):hex}
+function T(hex){return PAL.light?(PAL.txt[hex]||(PAL.txt[hex]=darken(C(hex),.4))):C(hex)}
 let drag=null;const mouse={x:-1,y:-1};
 
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -282,7 +282,7 @@ function computeLayout(name){
     const rr=rEnd+58,ra=routines.length?rEnd+120:rEnd+70;
     ringPlace(routines,rr,-Math.PI/2+.2);ringPlace(apps,ra,-Math.PI/2);
     L.ext=ra+70;
-    L.guides=[{r:130,c:"#ff7a1a",label:"SKILLS",lc:"#ff9a3c",ly:-(130-16)},
+    L.guides=[{r:130,c:"#ff7a1a",label:"SKILLS",lc:"#ff7a1a",ly:-(130-16)},
       {r:rEnd+22,c:"#7a4fd0",label:"MEMORY",lc:"#b57bff",ly:-(rEnd+8)},
       {r:ra,c:"#2f5fa8",label:"PAGES AND PROJECTS",lc:"#5ea0ff",ly:-(ra-14)}];
     if(routines.length)L.guides.splice(2,0,{r:rr,c:"#c98a2e",label:"ROUTINES",lc:"#ffb347",ly:-(rr-14)});
@@ -310,7 +310,7 @@ function computeLayout(name){
     const r2=Rc+maxD+70;
     ringPlace(routines,r2,-Math.PI/2+.2);ringPlace(apps,r2+66,-Math.PI/2);
     L.ext=r2+66+70;
-    L.guides=[{r:130,c:"#ff7a1a",label:"SKILLS",lc:"#ff9a3c",ly:-114}];
+    L.guides=[{r:130,c:"#ff7a1a",label:"SKILLS",lc:"#ff7a1a",ly:-114}];
   }else if(name==="hex"){
     // the cells sit wider apart than in the other layouts, so folder and room names fit between them
     const hs=sp*2.4,S0=skills.length;let M=0;rooms.forEach(function(R){M+=R.count});
@@ -1155,7 +1155,7 @@ function draw(t){
       ctx.drawImage(sprite(h.color),h.x-hr*hs,h.y-hr*hs,hr*hs*2,hr*hs*2);
       ctx.globalCompositeOperation="source-over";
     }
-    ctx.globalAlpha=a;ctx.fillStyle=PAL.light?PAL.fill:"#05060a";ctx.strokeStyle=C(h.color);ctx.lineWidth=1.6/k;
+    ctx.globalAlpha=a;ctx.fillStyle=PAL.fill;ctx.strokeStyle=C(h.color);ctx.lineWidth=1.6/k;
     ctx.beginPath();ctx.arc(h.x,h.y,hr*.55,0,TAU);ctx.fill();ctx.stroke();
   });
 
@@ -1192,10 +1192,10 @@ function draw(t){
     const a=flagMode&&!flags[root.i]?.25:1; // dimmed like any node that is not lit
     if(!PAL.light){
       ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.9*a;
-      ctx.drawImage(sprite("#ff7a1a"),root.x-root.r*3,root.y-root.r*3,root.r*6,root.r*6);
+      ctx.drawImage(sprite(C("#ff7a1a")),root.x-root.r*3,root.y-root.r*3,root.r*6,root.r*6);
     }
     ctx.globalCompositeOperation="source-over";ctx.globalAlpha=a;
-    ctx.fillStyle=PAL.light?PAL.tint:"#150b04";ctx.strokeStyle=C("#ff7a1a");ctx.lineWidth=2/k;
+    ctx.fillStyle=PAL.tint;ctx.strokeStyle=C("#ff7a1a");ctx.lineWidth=2/k;
     ctx.beginPath();ctx.arc(root.x,root.y,root.r*.7,0,TAU);ctx.fill();ctx.stroke();
     ctx.fillStyle=C("#ff7a1a");ctx.fillRect(root.x-3,root.y-3,6,6);
   })();

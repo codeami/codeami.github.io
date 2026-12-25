@@ -7,7 +7,7 @@ module.exports = defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   retries: 0,
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' } },
-  use: { baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce' },
+  use: { baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce', colorScheme: 'dark' }, // dark: with no saved choice the site follows the browser, and the tests expect the dark skin first
   projects: [
     { name: 'mobile-390', use: { viewport: { width: 390, height: 844 } } },
     { name: 'desktop-1280', use: { viewport: { width: 1280, height: 800 } } },

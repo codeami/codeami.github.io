@@ -1,6 +1,6 @@
 /* Chart & Cards, the layout of the whole site: the chart, the live second brain (graph.js),
    is the base layer of every page, and content reads as cards and sheets over it; on a
-   content page (hud.js) the page itself is that card. HUD and Matrix are its colour variants.
+   content page (hud.js) the page itself is that card. Dark and Light are its colour variants.
    Right-hand panel on wide screens, bottom sheet on phones. These rules are page-level;
    the map's own look is graph.css, inside its shadow root. Colours are hud.css tokens. */
 html.brain, html.brain body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
@@ -9,7 +9,7 @@ body { --lw: 0px; --rw: 0px; --po: 0px; --ob: 0px; --navh: 0px; }
 @media (min-width: 900px) { body.side { --lw: 260px; } }
 /* transform: the map's fixed parts sit inside this box, under the site header */
 #brainHost { position: fixed; top: var(--navh); left: 0; right: 0; bottom: 0; z-index: 0; transform: translateZ(0); }
-/* The map follows the skin like every other surface: graph.js paints the canvas from the same tokens, light in Calm. */
+/* The map follows the skin like every other surface: graph.js paints the canvas from the same tokens, light in Light. */
 #brainHost { background: var(--bg); }
 body.framed .k-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 8; }
 body.framed #drawer { top: var(--navh); z-index: 7; }

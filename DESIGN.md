@@ -1,53 +1,41 @@
 ---
 version: alpha
 name: Software Meta-Factory Chart & Cards
-description: The design system for every front end of the Software Meta-Factory. Three skins and one saved choice. "Chart & Cards" puts a live graph under everything and slides content over it as cards, in two colour variants, HUD (warm orange, the default) and Matrix (green). "Calm" is a quiet light skin that covers every surface, the graph and its controls included: a light map on paper, never a dark panel inside a light page. The reader picks a skin once and every page follows.
+description: The design system for every front end of the Software Meta-Factory. One blue look in two modes and one saved choice. "Chart & Cards" puts a live graph under everything and slides content over it as cards. The look is Dark (the HUD skin, `data-skin="hud"`) or Light (the Calm skin, `data-skin="calm"`); both read the tokens in broman-os/site.css, the same blue tokens the harness series posts use. With no saved choice the site follows the browser. The reader picks a mode once and every page follows. The earlier orange HUD, green Matrix and brown Calm palettes are retired.
 colors:
-  primary: "#e9e6e0"
-  secondary: "#8f8b84"
-  tertiary: "#ff7a1a"
-  neutral: "#05060a"
-  surface: "#0c0e11"
-  surface-glass: "rgba(12,14,17,.92)"
-  line: "#23262b"
-  line-strong: "#3a3f46"
-  on-accent: "#05060a"
-  accent-dim: "#3a2a1d"
-  ok: "#5ec27a"
-  warn: "#e0554a"
-  info: "#5cd3ff"
-  matrix-primary: "#d6f5dc"
-  matrix-secondary: "#7fa088"
-  matrix-tertiary: "#00ff41"
-  matrix-neutral: "#020503"
-  matrix-surface: "#06100a"
-  matrix-line: "#16301d"
-  matrix-line-strong: "#24502f"
-  matrix-on-accent: "#020503"
-  matrix-accent-dim: "#0a3a17"
-  matrix-ok: "#7fdcff"
-  matrix-warn: "#ff6b5a"
-  matrix-info: "#c8ffd4"
-  calm-primary: "#2b2620"
-  calm-secondary: "#6b5f4a"
-  calm-tertiary: "#8a5a2b"
-  calm-neutral: "#faf7f2"
-  calm-surface: "#ffffff"
-  calm-line: "#e4dccb"
-  calm-line-strong: "#cfc3ab"
+  primary: "#edf1f5"
+  secondary: "#a4b0bc"
+  tertiary: "#7ab3ff"
+  neutral: "#0f1216"
+  surface: "#171c22"
+  surface-glass: "rgba(23,28,34,.92)"
+  line: "#2d3640"
+  line-strong: "#33404d"
+  on-accent: "#0f1216"
+  accent-dim: "#1a2a40"
+  ok: "#7ce2af"
+  warn: "#ff9b93"
+  info: "#8fc0ff"
+  calm-primary: "#14171a"
+  calm-secondary: "#525c66"
+  calm-tertiary: "#1858a8"
+  calm-neutral: "#ffffff"
+  calm-surface: "#f6f7f9"
+  calm-line: "#d6dde4"
+  calm-line-strong: "#cfd7e0"
   calm-on-accent: "#ffffff"
-  calm-accent-dim: "#efe3d2"
-  calm-ok: "#4d7a4d"
-  calm-warn: "#b0452f"
-  calm-info: "#3d6a8a"
-  night-primary: "#ece8f2"
-  night-secondary: "#a09eb6"
-  night-neutral: "#07080f"
-  night-surface: "#10121e"
-  night-surface-glass: "rgba(16,18,30,.82)"
-  night-line: "#5c6184"
+  calm-accent-dim: "#e7f0fb"
+  calm-ok: "#13613c"
+  calm-warn: "#93271e"
+  calm-info: "#154d96"
+  night-primary: "#edf1f5"
+  night-secondary: "#a4b0bc"
+  night-neutral: "#0b0e12"
+  night-surface: "#171c22"
+  night-surface-glass: "rgba(23,28,34,.82)"
+  night-line: "#646d88"
   night-line-strong: "#6a6f93"
-  graph-root: "#ff7a1a"
+  graph-root: "#7ab3ff"
   graph-skill: "#ff9a3c"
   graph-routine: "#ffb347"
   graph-off: "#6c6a66"
@@ -99,28 +87,6 @@ typography:
     fontSize: 28px
     fontWeight: 400
     lineHeight: 1
-  calm-headline:
-    fontFamily: Georgia, serif
-    fontSize: 28px
-    fontWeight: 500
-    lineHeight: 1.2
-  calm-label:
-    fontFamily: system-ui, -apple-system, sans-serif
-    fontSize: 11px
-    fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: 0.12em
-  calm-display:
-    fontFamily: Georgia, serif
-    fontSize: clamp(2rem, 7vw, 3.4rem)
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: -0.01em
-  calm-subtitle:
-    fontFamily: Georgia, serif
-    fontSize: 1.15rem
-    fontWeight: 400
-    lineHeight: 1.45
 rounded:
   none: 0px
   calm: 8px
@@ -212,10 +178,8 @@ components:
     size: 10px
   kicker:
     textColor: "{colors.calm-secondary}"
-    typography: "{typography.calm-label}"
   editorial-title:
     textColor: "{colors.calm-primary}"
-    typography: "{typography.calm-display}"
   title-highlight:
     backgroundColor: "{colors.calm-accent-dim}"
     textColor: "{colors.calm-tertiary}"
@@ -230,7 +194,6 @@ components:
   quote-card:
     backgroundColor: "{colors.calm-accent-dim}"
     textColor: "{colors.calm-primary}"
-    typography: "{typography.calm-subtitle}"
     rounded: "{rounded.calm}"
     padding: 16px
   side-card:
@@ -266,7 +229,7 @@ components:
 Five rules every new screen and every change must keep. Each is checked in the
 Agent Contract before anything is handed back.
 
-1. **One skin applies to every surface.** HUD, Matrix or Calm is set once on
+1. **One skin applies to every surface.** Dark (HUD) or Light (Calm) is set once on
    `<html>`. The top bar, cards, panels, the map canvas, its labels, legend and
    buttons all follow it. A surface that cannot follow the skin does not ship;
    there is no dark panel inside a light page, and no light one inside a dark page.
@@ -280,15 +243,15 @@ Agent Contract before anything is handed back.
    tree, controls, legend and reader replace each other.
 3. **One spacing scale.** Steps are 3, 6, 12, 16 and 24px, and a 16px gutter. No
    other gap, padding or margin.
-4. **Text meets WCAG AA.** 4.5:1 for text, 3:1 for shapes and lines, in all three
-   skins, on every surface, dimmed states included. Colour never carries status alone.
+4. **Text meets WCAG AA.** 4.5:1 for text, 3:1 for shapes and lines, in both
+   modes, on every surface, dimmed states included. Colour never carries status alone.
 5. **Every control is reachable by keyboard.** Tab reaches it, a 1px accent
    outline with a 2px offset shows where focus is, Esc closes what opened, and
    focus returns to what opened it. On a phone every hit area is at least 44px.
 
 ## Overview
 
-One design system, three skins, one saved choice.
+One design system, one blue look in two modes, one saved choice.
 
 **Chart & Cards** is the default for every screen of the Software Meta-Factory. A live graph
 is always the base layer. It fills the screen, drifts slowly, and is never hidden
@@ -299,23 +262,28 @@ sheet, and the graph stays visible above it. A **Chart** button hides the cards 
 the graph can be explored on its own.
 
 It feels like a quiet instrument panel laid over a live map: calm, dense, exact,
-never playful. It has two colour variants that share every other token:
+never playful. It has two modes that share every other token. All colours come
+from `broman-os/site.css`, the one blue look (lifted from the harness series
+posts); `hud.css` and `kit/tokens.css` only map their older names onto it:
 
-- **HUD** (default): orange `tertiary` #ff7a1a on near-black.
-- **Matrix**: the `matrix-*` set, phosphor green #00ff41 on black-green.
+- **Dark** (`data-skin="hud"`): blue `tertiary` #7ab3ff on #0f1216.
+- **Light** (`data-skin="calm"`): blue `calm-tertiary` #1858a8 on white. It covers
+  every surface, the map as well: the same live graph is the base layer, drawn
+  light (flat dots, no glow), with its panels, legend, buttons and labels in the
+  Light palette. Reading pages sit in one centred column, and a graph also
+  appears as a framed figure when the content needs one.
 
-**Calm** is the reading skin: warm off-white paper, Georgia headings, small-caps
-labels, 8px corners. It covers every surface, the map as well: the same live
-graph is the base layer, drawn light (paper ground, flat dots, no glow), with its
-panels, legend, buttons and labels in the Calm palette. Reading pages sit in one
-centred column, and a graph also appears as a framed figure when the content
-needs one.
+The orange HUD, green Matrix and brown Calm palettes are retired. An old saved
+"matrix" choice counts as Dark.
 
-The skin is set on `<html>`: `data-skin="hud"`, `"matrix"` or `"calm"`. One file,
-`broman-os/skin.js`, owns it. Every page loads that file first in the head, so the
+The skin is set on `<html>`: `data-skin="hud"` or `"calm"`, with `data-theme="dark"`
+or `"light"` beside it (site.css reads `data-theme`). One file,
+`broman-os/skin.js`, owns both. Every page loads that file first in the head, so the
 saved skin is on `<html>` before the body is drawn and no page flashes white. It
-reads `localStorage` (`skin`, wrapped in try/catch) and falls back to HUD. The
-top-bar button (`.theme`) cycles HUD, Matrix, Calm and saves the choice; a change
+reads `localStorage` (`broman-theme`, then `skin`, wrapped in try/catch) and, with no
+saved choice, follows the browser's light or dark setting. The harness posts keep
+the same choice as `broman-theme`, so a post and the rest of the site agree. The
+top-bar button (`.theme`) switches Dark and Light and saves the choice; a change
 in one tab reaches the others. No page sets `data-skin` in its markup.
 
 ### The idea
@@ -357,22 +325,21 @@ The CSS custom properties in the shared `broman-os/hud.css` follow the roles:
   next to a word. Fair is healthy, done or proven. Hazard is blocked, failed or
   needs you. Sounding is a neutral new reading.
 
-Matrix makes `ok` cyan (#7fdcff) so a healthy status never disappears into the
-green accent.
-
-**Graph colours** are a separate, fixed palette: `graph-*` for node kinds and
+**Graph colours** are a separate palette: `graph-*` for node kinds and
 `room-1` to `room-7` for the rooms. They are the only other colours allowed, and
-only inside graphs and charts. Matrix and Calm remap them to their own palettes
-(green and cyan shades; muted earth tones) in `hud.css`.
+only inside graphs and charts. The map canvas still draws its room and node
+labels in the original multi-colour data palette on purpose: they are data
+colours, not the accent. Only the accent, the ground and the panels follow the
+blue look.
 
 ## Typography
 
 - **Chart & Cards:** monospace (`ui-monospace`) for all UI: title, buttons,
   inputs, labels, node cards, numbers. System sans (`reading`, 16px) for any
   paragraph longer than two lines; monospace paragraphs tire the eye on a phone.
-- **Calm:** Georgia (`calm-headline`) for headings, system sans for everything
-  else, `calm-label` small caps for labels.
-- **Widget headings** (`label-caps` or `calm-label`) are the only spaced
+- **Light (Calm)** uses the same type as Dark: monospace headings and labels,
+  system sans for reading text.
+- **Widget headings** (`label-caps`) are the only spaced
   uppercase text. Buttons, chips and body text keep normal case.
 - **Numbers** that are the point of a widget use `data-lg`. One per card at most.
 - No web fonts. Bold only for a node's name and a key term in reading text.
@@ -440,7 +407,7 @@ node. (The Night map look is the one exception: see "Map look: Night".)
 
 ## Map look: Night
 
-Night is a fourth look, kept apart from the three skins. It is a dark, soft,
+Night is a third look, kept apart from the two skins. It is a dark, soft,
 glowing look for **the map and the map's own card only**. The header, the page
 card, the reading pages and every other chrome keep the skin that is set. The
 owner chose it for the map alone; it is the one documented exception to
@@ -449,16 +416,16 @@ principle 1.
 - **Switch.** `data-map-look="night"` on `<html>`, owned by `broman-os/skin.js`
   (`AIOSkin.look()` and `AIOSkin.setLook()`), saved in `localStorage` as
   `map-look` (`standard` or `night`), read in try/catch, set before first paint.
-  It is a second choice, not a fourth skin in the top-bar cycle: the dropdown
+  It is a second choice, not a third skin in the top-bar cycle: the dropdown
   under the name has a "Map look" row, Standard and Night. Standard is the
   default and changes nothing.
-- **Any skin.** Night is dark on HUD, Matrix and Calm. On Calm the map goes dark
+- **Any skin.** Night is dark on Dark and Light. On Light the map goes dark
   and the page around it stays paper.
 - **Tokens.** Set only on the map's shadow root and on its card, never on the
-  page: `night-neutral` #07080f ground, `night-surface` #10121e panels,
-  `night-surface-glass` for the glass, `night-primary` #ece8f2 text,
-  `night-secondary` #a09eb6 for secondary text, `night-line` and
-  `night-line-strong`. The accent stays the HUD orange: Night adds no second
+  page: `night-neutral` #0b0e12 ground, `night-surface` #171c22 panels,
+  `night-surface-glass` for the glass, `night-primary` #edf1f5 text,
+  `night-secondary` #a4b0bc for secondary text, `night-line` and
+  `night-line-strong`. The accent is the Dark blue #7ab3ff: Night adds no second
   accent. Text on every Night surface keeps 4.5:1, and the two line tokens keep at least
   3:1 against the Night surface (3.1:1 and 3.8:1).
 - **Allowed in Night, nowhere else.** A soft halo around nodes and a deep-blue
@@ -528,13 +495,12 @@ stays).
   status as badges.
 - **Calm panel post:** the reusable blog layout, in `broman-os/panel.css`
   (link it after `hud.css` and `kit/kit.css`, and load `skin.js` in the head;
-  it works in all three skins, and loads no `article.js` or `hud.js`). Pages use the
+  it works in both skins, and loads no `article.js` or `hud.js`). Pages use the
   classes only; no inline style. Top to bottom:
-  - **Kicker** (`.p-kicker`): the series or topic, in `calm-label`, parts split
-    by a 1px rule.
-  - **Editorial title** (`.p-title`, `calm-display`) with at most one highlighted
+  - **Kicker** (`.p-kicker`): the series or topic, parts split by a 1px rule.
+  - **Editorial title** (`.p-title`, in the heading face) with at most one highlighted
     phrase (`.p-hl`: accent text on `accent-dim`). Then the **subtitle**
-    (`.p-sub`, italic Georgia, one line), the byline (`.p-byline`) and the
+    (`.p-sub`, italic, one line), the byline (`.p-byline`) and the
     **tag chips** (`.p-tags`, pill, `secondary` text, 1px line).
   - **Series index** (`.p-index`): "In this post", a numbered list `01`, `02`
     in the accent, each a link to its panel.
