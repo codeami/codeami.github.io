@@ -87,28 +87,6 @@ typography:
     fontSize: 28px
     fontWeight: 400
     lineHeight: 1
-  calm-headline:
-    fontFamily: Georgia, serif
-    fontSize: 28px
-    fontWeight: 500
-    lineHeight: 1.2
-  calm-label:
-    fontFamily: system-ui, -apple-system, sans-serif
-    fontSize: 11px
-    fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: 0.12em
-  calm-display:
-    fontFamily: Georgia, serif
-    fontSize: clamp(2rem, 7vw, 3.4rem)
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: -0.01em
-  calm-subtitle:
-    fontFamily: Georgia, serif
-    fontSize: 1.15rem
-    fontWeight: 400
-    lineHeight: 1.45
 rounded:
   none: 0px
   calm: 8px
@@ -200,10 +178,8 @@ components:
     size: 10px
   kicker:
     textColor: "{colors.calm-secondary}"
-    typography: "{typography.calm-label}"
   editorial-title:
     textColor: "{colors.calm-primary}"
-    typography: "{typography.calm-display}"
   title-highlight:
     backgroundColor: "{colors.calm-accent-dim}"
     textColor: "{colors.calm-tertiary}"
@@ -218,7 +194,6 @@ components:
   quote-card:
     backgroundColor: "{colors.calm-accent-dim}"
     textColor: "{colors.calm-primary}"
-    typography: "{typography.calm-subtitle}"
     rounded: "{rounded.calm}"
     padding: 16px
   side-card:
@@ -362,9 +337,9 @@ blue look.
 - **Chart & Cards:** monospace (`ui-monospace`) for all UI: title, buttons,
   inputs, labels, node cards, numbers. System sans (`reading`, 16px) for any
   paragraph longer than two lines; monospace paragraphs tire the eye on a phone.
-- **Calm:** Georgia (`calm-headline`) for headings, system sans for everything
-  else, `calm-label` small caps for labels.
-- **Widget headings** (`label-caps` or `calm-label`) are the only spaced
+- **Light (Calm)** uses the same type as Dark: monospace headings and labels,
+  system sans for reading text.
+- **Widget headings** (`label-caps`) are the only spaced
   uppercase text. Buttons, chips and body text keep normal case.
 - **Numbers** that are the point of a widget use `data-lg`. One per card at most.
 - No web fonts. Bold only for a node's name and a key term in reading text.
@@ -522,11 +497,10 @@ stays).
   (link it after `hud.css` and `kit/kit.css`, and load `skin.js` in the head;
   it works in both skins, and loads no `article.js` or `hud.js`). Pages use the
   classes only; no inline style. Top to bottom:
-  - **Kicker** (`.p-kicker`): the series or topic, in `calm-label`, parts split
-    by a 1px rule.
-  - **Editorial title** (`.p-title`, `calm-display`) with at most one highlighted
+  - **Kicker** (`.p-kicker`): the series or topic, parts split by a 1px rule.
+  - **Editorial title** (`.p-title`, in the heading face) with at most one highlighted
     phrase (`.p-hl`: accent text on `accent-dim`). Then the **subtitle**
-    (`.p-sub`, italic Georgia, one line), the byline (`.p-byline`) and the
+    (`.p-sub`, italic, one line), the byline (`.p-byline`) and the
     **tag chips** (`.p-tags`, pill, `secondary` text, 1px line).
   - **Series index** (`.p-index`): "In this post", a numbered list `01`, `02`
     in the accent, each a link to its panel.
