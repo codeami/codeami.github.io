@@ -1933,21 +1933,26 @@ test('join page: a typical run reaches half built and sends nothing after the em
   expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
 
-test('home page: ten sections in order, the captain\'s hero line, seven crew shapes, a disabled "Opening soon" form while the Worker URL is a placeholder, marked placeholders for missing social accounts', async ({ page }) => {
+test('home page: seven sections in order, the captain\'s hero line, the crew in words with no crew-shape pictures, a disabled "Opening soon" form while the Worker URL is a placeholder, marked placeholders for missing social accounts', async ({ page }) => {
+  const requested = [];
+  page.on('request', (r) => requested.push(r.url()));
   await page.goto('/broman-os/index.html');
-  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))).toEqual(['starmap', 'crew', 'moods', 'workflow', 'council', 'universe', 'game', 'ideas', 'follow', 'join']);
+  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))).toEqual(['starmap', 'crew', 'workflow', 'game', 'ideas', 'follow', 'join']);
   await expect(page.locator('h1')).toHaveText('A crew of AI helpers on your own computer. They do the work. You review and decide.');
   // maker name, the old picture name and the old word for the Intent picture are gone from what a visitor reads
   await expect(page.locator('header.tb .tb-brand')).toContainText('Polychora Labs');
   await expect(page.locator('header.tb .tb-brand img')).toHaveAttribute('alt', 'Polychora Labs logo');
   await expect(page.locator('body')).not.toContainText(/Ashish|Bosun|mandala/i);
-  // the three star-map names, in order, in the hero card and again as the zoom levels of the universe
+  // the three star-map names, in order, as the zoom levels of the hero map
   await expect(page.locator('#brain-hud .hud-levels button')).toHaveText(['Vision star map', 'Intent star map', 'Goal and task star map']);
-  await expect(page.locator('#universe .universe-bar .toolbar button')).toHaveText(['Vision star map', 'Intent star map', 'Goal and task star map']);
   // the eight pillars under their three groups, in the game preview and on the sample card
   await expect(page.locator('#game .pillars .chips')).toHaveText([/Profession\s*Work\s*Money\s*Learning/, /Personal\s*Health\s*People\s*Home/, /Passion\s*Play\s*Purpose/]);
   await expect(page.locator('#share-sample .mand li')).toHaveText([/Work/, /Money/, /Learning/, /Health/, /A calm, useful life/, /People/, /Home/, /Play/, /Purpose/]);
-  await expect(page.locator('canvas[data-shape]')).toHaveCount(7);
+  // no crew shapes: no shape canvases, no videos, no kit scripts or styles, no motion-kit sections
+  await expect(page.locator('canvas[data-shape], video, .kit, #moods, #council, #universe, .hero-bromni, #hub-bromni')).toHaveCount(0);
+  await expect(page.locator('.crew canvas, .orch canvas, #crew img')).toHaveCount(0);
+  await expect(page.locator('.crew h3, .orch h3')).toContainText(['Orchestrator', 'Researcher', 'Librarian', 'Guard', 'Builder', 'Organizer', 'Reviewer'].map((t) => new RegExp(t)));
+  await expect(page.locator('.shots img')).toHaveCount(3);
   await expect(page.locator('.crew h3, .orch h3')).toContainText(['Orchestrator', 'Researcher', 'Librarian', 'Guard', 'Builder', 'Organizer', 'Reviewer'].map((t) => new RegExp(t)));
   await expect(page.locator('.wf-step')).toHaveCount(5);
   await expect(page.locator('.stages > li')).toHaveCount(5);
@@ -1965,12 +1970,8 @@ test('home page: ten sections in order, the captain\'s hero line, seven crew sha
   await expect(page.locator('#brain2d canvas')).toBeVisible();
   expect(await page.locator('script[src*="three.min.js"]').count()).toBe(0);
   await expect(page.locator('[data-view="3d"]')).toBeVisible();
-  // the motion kit sections fill in late: 16 moods, 12 replies, the council, the knowledge universe, Bromni in the hero
-  await expect(page.locator('#fidgets-grid > *')).toHaveCount(16, { timeout: 20000 });
-  await expect(page.locator('#reactions-grid > *')).toHaveCount(12);
-  await expect(page.locator('#mini-hero-stage canvas')).toHaveCount(1);
-  await expect(page.locator('#universe-stage canvas')).toHaveCount(1);
-  await expect(page.locator('#part-central-stage canvas')).toHaveCount(1);
+  // nothing from the removed crew-shape visuals was ever asked for
+  expect(requested.filter((u) => /kit\.(js|css)|bromni-mark|\.mp4|build-check-ship|forecast-alert|reel-read|mandala-1-first/.test(u)), 'removed visuals are not requested').toEqual([]);
 });
 
 test('home page: with motion allowed the 3D star map loads after the page; a click on a star shows its card and flies in, a drag turns it, Calm and Live change the speed', async ({ page }) => {
@@ -2021,11 +2022,10 @@ test('home page: with motion allowed the 3D star map loads after the page; a cli
   expect(await page.evaluate(() => window.BrainMap.speedK)).toBeGreaterThan(1);
 });
 
-test('home page: when the star map never loads, the hub button and the map-only controls stay hidden and the page still works', async ({ page }) => {
+test('home page: when the star map never loads, the map-only controls stay hidden and the page still works', async ({ page }) => {
   await page.route('**/broman-os/home/brain-data.js', (r) => r.abort());
   await page.goto('/broman-os/index.html');
   await page.waitForFunction(() => document.documentElement.classList.contains('no-webgl'), null, { timeout: 20000 });
-  await expect(page.locator('#hub-bromni')).toBeHidden();
   await expect(page.locator('#brain-labels')).toBeHidden();
   await expect(page.locator('.brain-toggle')).toBeHidden();
   await expect(page.locator('#brain-hud .hud-levels')).toBeHidden();

@@ -13,7 +13,7 @@ window.Brain2D = (function () {
     cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Flat map of the knowledge base. Drag to pan, scroll to zoom, tap a named note to show its card.");
     box.appendChild(cv);
     var ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var hubImg = new Image(); hubImg.src = opts.hubSrc || "img/bromni.svg"; hubImg.onload = draw;
+    var hubImg = new Image(); if (opts.hubSrc) { hubImg.src = opts.hubSrc; hubImg.onload = draw; }
     var noteById = {}; data.nodes.forEach(function (n) { noteById[n.id] = n; });
     var C = sky.clusters.map(function (c) { return { c: c, x: c.c[0] * S, y: c.c[2] * S + c.c[1] * 0.5, col: c.color, named: !!c.label }; });
     var cById = {}; C.forEach(function (k) { cById[k.c.id] = k; });

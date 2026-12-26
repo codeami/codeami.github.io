@@ -13,7 +13,6 @@
     "test-results",
     "playwright-report",
     "broman-os/brain/notes.js",
-    "broman-os/home/kit.js",
     "broman-os/home/OrbitControls.js",
     "broman-os/home/three.min.js"
   ]

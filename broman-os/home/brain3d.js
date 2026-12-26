@@ -49,7 +49,7 @@ function brainPick(id) { if (window.BrainPick) window.BrainPick(id); }
   var built2d = false;
   function build2d() {
     if (built2d) return; built2d = true;
-    if (window.Brain2D) { Brain2D.init(flat, data, { hubSrc: "home/media/bromni-mark.svg", onPick: brainPick }); return; } /* the live-landing style map (brain2d.js); the code below is the plain fallback */
+    if (window.Brain2D) { Brain2D.init(flat, data, { onPick: brainPick }); return; } /* the live-landing style map (brain2d.js); the code below is the plain fallback */
     var W = 800, H = 520, cx = W / 2, cy = H / 2, pos = {}, by = {}, groups = [];
     data.nodes.forEach(function (n) { if (!by[n.group]) { by[n.group] = []; groups.push(n.group); } by[n.group].push(n); });
     groups.forEach(function (t, i) {

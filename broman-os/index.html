@@ -7,11 +7,10 @@
 <script src="skin.js"></script>
 <title>Broman: a crew of AI helpers on your own computer · Broman OS</title>
 <meta name="description" content="Broman is a crew of AI helpers on your own computer. They do the work. You review and decide. Join the waitlist. Early access opening soon.">
-<meta name="purpose" content="Launch page for the Broman waitlist: the star map hero, the crew, Bromni's moods, the workflow, the council demo, the knowledge universe, the game preview, the idea posts, social links and the sign-up form. Early access opening soon. The form posts to the online-clients Worker named in waitlist.config.js; with the placeholder URL it sends nothing.">
+<meta name="purpose" content="Launch page for the Broman waitlist: the star map hero, the crew roles in words, the workflow, the game preview, the idea posts, social links and the sign-up form. No crew-shape pictures or animations on this page (captain's design-protection decision, 2026-12-26). Early access opening soon. The form posts to the online-clients Worker named in waitlist.config.js; with the placeholder URL it sends nothing.">
 <link rel="icon" href="kit/face.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="topbar.css">
-<link rel="stylesheet" href="home/kit.css">
 <link rel="stylesheet" href="home/home.css">
 </head>
 <body>
@@ -34,18 +33,12 @@
   <div id="brain3d" class="sm-canvas" role="img" aria-label="A 3D star map: Bromni in the middle, one glowing cluster for each area of notes. Drag to turn it, scroll or pinch to zoom, tap a star to read it."></div>
   <div id="brain2d" class="sm-flat" hidden></div>
   <div id="brain-labels" class="sm-labels" aria-label="Areas of the map" hidden></div>
-  <button type="button" id="hub-bromni" hidden aria-label="Bromni. Back to the whole map"><img src="home/media/bromni-mark.svg" alt=""></button>
   <div class="sm-copy brain-copy">
     <p class="sm-kicker">Broman · early access opening soon</p>
     <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You review and decide.</h1>
     <p class="sm-lede">Broman plans the job, has another model check it, and asks you before anything counts.</p>
     <p class="sm-actions"><a class="sm-btn" href="#join">Join the waitlist</a> <a class="sm-link" href="#crew">Meet the crew</a></p>
     <!-- CHOICE FOR THE CAPTAIN, NOT A FACT: a line like "The first 100 get early access" goes here only if he approves it. -->
-  </div>
-  <div class="hero-bromni kit" aria-hidden="true">
-    <div class="stage-box layer-stage" id="part-starfield-stage"></div>
-    <div class="stage-box layer-stage" id="part-orbiters-stage"></div>
-    <div class="stage-box layer-stage" id="part-central-stage"></div>
   </div>
   <div class="brain-controls">
     <div class="brain-toggle" role="group" aria-label="View" hidden><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
@@ -70,36 +63,20 @@
     <h2 id="crew-h">Meet the crew</h2>
     <p class="lead">Seven helpers, each with one job. Bromni, the first mate, hands out the work and the others do it.</p>
     <article class="orch">
-      <canvas data-shape="tesseract" width="320" height="320" aria-label="Bromni, a glowing cube turning through a fourth dimension"></canvas>
       <div><h3>Orchestrator <span class="nick">Bromni, the first mate</span></h3><p>Takes what you ask for, splits it into jobs and hands each one to the right helper.</p></div>
     </article>
     <ul class="crew">
-      <li><canvas data-shape="octa" data-phase="1.1" width="200" height="200" aria-label="Researcher: a turning diamond with two eyes"></canvas><h3>Researcher</h3><p>Reads and finds out what is true before anything is built.</p></li>
-      <li><canvas data-shape="icosa" data-phase="2.3" width="200" height="200" aria-label="Librarian: a turning faceted gem with two eyes"></canvas><h3>Librarian</h3><p>Keeps your notes in order and finds the right one fast.</p></li>
-      <li><canvas data-shape="geodesic" data-phase="0.4" width="200" height="200" aria-label="Guard: a turning mesh ball with two eyes"></canvas><h3>Guard</h3><p>Stops anything unsafe. Nothing leaves your computer without your yes.</p></li>
-      <li><canvas data-shape="tetra" data-phase="3.1" width="200" height="200" aria-label="Builder: a turning pyramid with two eyes"></canvas><h3>Builder</h3><p>Does the work, on a copy, so the real thing stays safe.</p></li>
-      <li><canvas data-shape="hexes" data-phase="0" width="200" height="200" aria-label="Organizer: two nested hexagons with two eyes"></canvas><h3>Organizer</h3><p>Keeps the plan, the list and the next step in one place.</p></li>
-      <li><canvas data-shape="bipyramid" data-phase="1.7" width="200" height="200" aria-label="Reviewer: a turning crystal with two eyes"></canvas><h3>Reviewer</h3><p>A different model checks the work before you see it.</p></li>
+      <li><h3>Researcher</h3><p>Reads and finds out what is true before anything is built.</p></li>
+      <li><h3>Librarian</h3><p>Keeps your notes in order and finds the right one fast.</p></li>
+      <li><h3>Guard</h3><p>Stops anything unsafe. Nothing leaves your computer without your yes.</p></li>
+      <li><h3>Builder</h3><p>Does the work, on a copy, so the real thing stays safe.</p></li>
+      <li><h3>Organizer</h3><p>Keeps the plan, the list and the next step in one place.</p></li>
+      <li><h3>Reviewer</h3><p>A different model checks the work before you see it.</p></li>
     </ul>
   </div>
 </section>
 
-<!-- 3. Bromni is always alive: the motion kit's 16 fidgets and the reactions, replies and cues -->
-<section id="moods" class="sec alt" aria-labelledby="moods-h">
-  <div class="wrap">
-    <p class="kick">Always alive</p>
-    <h2 id="moods-h">Bromni is never a still picture</h2>
-    <p class="lead">Sixteen little moods and twelve quick replies, all moving now. Press Replay on any card to see it again.</p>
-    <div class="kit kit-strip">
-      <h3 class="kit-h">Sixteen moods <small>Scroll sideways for more.</small></h3>
-      <div class="grid-parts strip" id="fidgets-grid"></div>
-      <h3 class="kit-h">Replies, reactions and cues <small>Scroll sideways for more.</small></h3>
-      <div class="grid-parts strip" id="reactions-grid"></div>
-    </div>
-  </div>
-</section>
-
-<!-- 4. The workflow -->
+<!-- 3. The workflow -->
 <section id="workflow" class="sec" aria-labelledby="wf-h">
   <div class="wrap">
     <p class="kick">The workflow</p>
@@ -112,15 +89,9 @@
       <li class="wf-step"><button type="button"><b>4</b><span>You decide</span></button></li>
       <li class="wf-step"><button type="button"><b>5</b><span>It remembers</span></button></li>
     </ol>
-    <div class="clips">
-      <figure><video data-clip muted loop playsinline preload="none" poster="home/media/build-check-ship.webp" width="1280" height="720" aria-label="Screen recording: Bromni builds a change, checks it and ships it"><source src="home/media/build-check-ship.mp4" type="video/mp4"></video><figcaption><b>Build, check, ship.</b> The crew writes a change, another model checks it, and you say yes.</figcaption></figure>
-      <figure><video data-clip muted loop playsinline preload="none" poster="home/media/forecast-alert.webp" width="1280" height="720" aria-label="Screen recording: Bromni watches a forecast and raises an alert"><source src="home/media/forecast-alert.mp4" type="video/mp4"></video><figcaption><b>Forecast alert.</b> It watches something for you and speaks up when it matters.</figcaption></figure>
-      <figure><video data-clip muted loop playsinline preload="none" poster="home/media/reel-read.webp" width="1280" height="720" aria-label="Screen recording: Bromni reads a short video and answers"><source src="home/media/reel-read.mp4" type="video/mp4"></video><figcaption><b>Reel read.</b> Paste a short video. It reads it and tells you what it needs.</figcaption></figure>
-    </div>
     <h3 class="sub">Your life as an Intent</h3>
     <p class="lead small">The first screens of Broman. Answer a few questions and your life shows up as nine boxes, with one small next step.</p>
     <ul class="shots">
-      <li><img loading="lazy" src="home/media/mandala-1-first-screen.webp" width="640" height="427" alt="First screen of Broman"><span>Start</span></li>
       <li><img loading="lazy" src="home/media/mandala-2-start.webp" width="640" height="427" alt="Broman asks you to begin"><span>Begin</span></li>
       <li><img loading="lazy" src="home/media/mandala-3-question.webp" width="640" height="427" alt="Broman asks a short question about your life"><span>A short question</span></li>
       <li><img loading="lazy" src="home/media/mandala-7-mandala.webp" width="640" height="427" alt="An Intent picture of nine life areas with one next step"><span>Your Intent</span></li>
@@ -128,64 +99,7 @@
   </div>
 </section>
 
-<!-- 5. The council: the motion kit's Crew Role Picker and Mini Hero, playing one combination -->
-<section id="council" class="sec alt" aria-labelledby="council-h">
-  <div class="wrap">
-    <p class="kick">The council</p>
-    <h2 id="council-h">Ask a big question. A council of models answers.</h2>
-    <p class="lead">Broman, the cyan cube, sits in the middle. A ring of Advisors circles a mesh ball. The Builder, Researcher, Checker and Critic each take their part. Press Trigger to watch a hand-off.</p>
-    <div class="kit kit-council">
-      <div class="picker-layout">
-        <div class="mini-hero-wrap">
-          <div class="mini-hero-stage" id="mini-hero-stage" aria-label="A live picture of the council around Broman"></div>
-          <div class="picker-footer"><p class="picker-summary" id="picker-summary"></p></div>
-        </div>
-        <div class="picker-panel">
-          <div class="picker-extras">
-            <label class="picker-field"><span>Backdrop</span>
-              <select id="picker-backdrop" name="picker-backdrop"><option value="stars" selected>Drifting stars</option><option value="constellations">Orion and the Big Dipper</option><option value="dust">Spiral galaxy dust</option><option value="none">Clean and quiet</option></select></label>
-            <label class="picker-field"><span>Moment</span>
-              <select id="picker-transition" name="picker-transition"><option value="idle" selected>Calm orbit</option><option value="miura">Hand-off from role to role</option><option value="working">Working hard</option><option value="listening">Listening</option><option value="supernova">Supernova burst</option><option value="warp">Warp tunnel</option><option value="blackhole">Black hole rush</option><option value="meteors">Meteor shower</option><option value="respawn">Fold home and respawn</option></select></label>
-          </div>
-          <div class="toolbar">
-            <button type="button" class="btn is-on" id="picker-trigger">Trigger</button>
-            <button type="button" class="btn" id="picker-orb-eyes" aria-pressed="false">Orbiter eyes: Off</button>
-          </div>
-          <details class="picker-more">
-            <summary>Change the crew</summary>
-            <div class="role-list" id="picker-roles"></div>
-          </details>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 6. The knowledge universe: the motion kit's scene, with the three star-map zoom levels -->
-<section id="universe" class="sec" aria-labelledby="universe-h">
-  <div class="wrap">
-    <p class="kick">Three zoom levels</p>
-    <h2 id="universe-h">From the big picture to one task</h2>
-    <p class="lead">Stars are notes, lines are links. Zoom out for the Vision star map, in for the Intent star map, closer still for the Goal and task star map. The names here are made up. Tap a question to light up the stars it draws on.</p>
-    <div class="kit kit-universe">
-      <div class="universe-shell">
-        <div class="universe-bar">
-          <div class="toolbar" aria-label="Zoom levels">
-            <button type="button" class="mini-btn is-on" data-uni-zoom="0.72">Vision star map</button>
-            <button type="button" class="mini-btn" data-uni-zoom="1.35">Intent star map</button>
-            <button type="button" class="mini-btn" data-uni-zoom="2.65">Goal and task star map</button>
-          </div>
-          <label class="range-wrap"><span>Zoom</span><input type="range" id="universe-zoom" min="50" max="340" value="72" aria-label="Zoom"><strong id="universe-zoom-label">0.72× · Vision star map</strong></label>
-        </div>
-        <div class="universe-questions" id="universe-questions" aria-label="Sample questions"></div>
-        <div class="universe-stage" id="universe-stage" aria-label="Interactive star map. Drag to move, scroll to zoom, tap a star."></div>
-        <div class="universe-answer" id="universe-answer"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 7. The game preview -->
+<!-- 4. The game preview -->
 <section id="game" class="sec alt" data-tone="coach" aria-labelledby="game-h">
   <div class="wrap">
     <p class="kick">The game preview</p>
