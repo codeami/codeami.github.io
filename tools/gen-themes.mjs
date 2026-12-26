@@ -11,8 +11,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_ID = "rose-pine-moon"; // the one default for every visitor with no saved choice, and what :root holds before a page picks
 const DEFAULT_LIGHT_ID = "rose-pine-dawn"; // what a Dark-to-Light switch gets
+
+// The one default for every visitor with no saved choice, and what :root holds before a page picks: the app's own DEFAULT_COLOR_THEME.
+export function parseDefault(ts) {
+  const m = ts.match(/DEFAULT_COLOR_THEME[^=]*=\s*"([a-z0-9-]+)"/);
+  if (!m) throw new Error("DEFAULT_COLOR_THEME not found");
+  return m[1];
+}
 
 // ---- read the theme list ----
 export function parseThemes(ts) {
@@ -72,14 +78,14 @@ export function tokens({ seed }) {
 }
 
 // ---- write the two generated blocks ----
-const cssBlock = (themes) => themes.map((t) => {
-  const sel = (t.id === DEFAULT_ID ? ":root, " : "") + `:root[data-palette="${t.id}"]`;
+const cssBlock = (themes, defaultId) => themes.map((t) => {
+  const sel = (t.id === defaultId ? ":root, " : "") + `:root[data-palette="${t.id}"]`;
   const body = Object.entries(tokens(t)).map(([k, v]) => `  ${k}: ${v};`).join("\n");
   return `/* ${t.name} */\n${sel} {\n${body}\n}`;
 }).join("\n");
-const jsBlock = (themes) => [
+const jsBlock = (themes, defaultId) => [
   `  const PALETTES = [${themes.map((t) => `\n    ${JSON.stringify([t.id, t.name, tokens(t)["color-scheme"]])}`).join(",")}\n  ];`,
-  `  const DEFAULT_DARK = ${JSON.stringify(DEFAULT_ID)}, DEFAULT_LIGHT = ${JSON.stringify(DEFAULT_LIGHT_ID)};`,
+  `  const DEFAULT_DARK = ${JSON.stringify(defaultId)}, DEFAULT_LIGHT = ${JSON.stringify(DEFAULT_LIGHT_ID)};`,
 ].join("\n");
 
 function splice(text, block, open, close) {
@@ -92,11 +98,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), check = args.includes("--check");
   const source = args.find((a) => !a.startsWith("--")) || process.env.THEMES_SOURCE;
   if (!source) { console.error("usage: node tools/gen-themes.mjs [--check] <path/to/colorThemes.ts>  (or set THEMES_SOURCE)"); process.exit(2); }
-  const themes = parseThemes(readFileSync(source, "utf8"));
-  if (!themes.some((t) => t.id === DEFAULT_ID) || !themes.some((t) => t.id === DEFAULT_LIGHT_ID)) throw new Error("default themes missing");
+  const ts = readFileSync(source, "utf8"), themes = parseThemes(ts), defaultId = parseDefault(ts);
+  if (!themes.some((t) => t.id === defaultId) || !themes.some((t) => t.id === DEFAULT_LIGHT_ID)) throw new Error("default themes missing");
   const targets = [
-    ["broman-os/site.css", cssBlock(themes), "/* BEGIN generated: themes (tools/gen-themes.mjs) */", "/* END generated: themes */"],
-    ["broman-os/skin.js", jsBlock(themes), "// BEGIN generated: themes (tools/gen-themes.mjs)", "// END generated: themes"],
+    ["broman-os/site.css", cssBlock(themes, defaultId), "/* BEGIN generated: themes (tools/gen-themes.mjs) */", "/* END generated: themes */"],
+    ["broman-os/skin.js", jsBlock(themes, defaultId), "// BEGIN generated: themes (tools/gen-themes.mjs)", "// END generated: themes"],
   ];
   let stale = 0;
   for (const [file, block, open, close] of targets) {

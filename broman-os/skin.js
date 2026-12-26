@@ -1,7 +1,7 @@
 /* The one saved site-wide colour theme, kept in localStorage as "palette" (an id from the desktop app's theme list; the list below is generated
    by tools/gen-themes.mjs). Each theme is dark or light, and that decides the skin: "hud" (dark) or "calm" (light), kept as "skin" and as "broman-theme"
    ("dark" or "light", shared with the harness posts) so older code and the posts agree. Also the map look (below).
-   With no saved choice the theme is Rosé Pine Moon for everyone, whatever the browser asks for; an older saved dark or light skin picks Moon or Dawn.
+   With no saved choice the theme is the app's default (Broman) for everyone, whatever the browser asks for; an older saved dark or light skin picks Broman or Rosé Pine Dawn.
    Every page loads this in the head, so data-palette, data-skin and data-theme are set before the body is drawn and no page flashes the wrong colours.
    The picker is a <select class="theme"> that takes the place of the old Dark/Light button (id "theme") and is added to any top bar without one;
    a change in one tab reaches the others. A page that flips data-theme itself (the posts' own Dark mode button) moves the theme to that mode's default. */
@@ -11,6 +11,7 @@
   const GOATCOUNTER_CODE = "";
   // BEGIN generated: themes (tools/gen-themes.mjs)
   const PALETTES = [
+    ["broman","Broman","dark"],
     ["rose-pine","Rosé Pine","dark"],
     ["rose-pine-moon","Rosé Pine Moon","dark"],
     ["rose-pine-dawn","Rosé Pine Dawn","light"],
@@ -25,7 +26,7 @@
     ["night-owl-light","Night Owl Light","light"],
     ["tokyo-night","Tokyo Night","dark"]
   ];
-  const DEFAULT_DARK = "rose-pine-moon", DEFAULT_LIGHT = "rose-pine-dawn";
+  const DEFAULT_DARK = "broman", DEFAULT_LIGHT = "rose-pine-dawn";
 // END generated: themes
   const root = document.documentElement, SKIN = { dark: "hud", light: "calm" }, THEME = { hud: "dark", calm: "light" };
   function modeOf(id) { const p = PALETTES.filter(function (q) { return q[0] === id; })[0]; return p ? p[2] : null; }

@@ -869,7 +869,7 @@ test('Night map look: its own saved choice for the map and its card only; the he
   const mapTok = (n) => map.evaluate((h, k) => getComputedStyle(h).getPropertyValue(k).trim(), n);
   for (const n of ['--line', '--line-2']) expect(ratio(await mapTok(n), await mapTok('--panel'))).toBeGreaterThanOrEqual(3);
   expect(await map.locator('#tq').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).not.toBe('0px');
-  expect(await tok('body', '--bg')).toBe('#232136'); // the page keeps its theme (Rosé Pine Moon)
+  expect(await tok('body', '--bg')).toBe('#0f1216'); // the page keeps its theme (Broman)
   expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe('hud');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('nav')).backgroundColor)).toBe(headBg);
   // the map's card follows Night; Night stays dark when the skin is Calm, and the page stays light
@@ -1191,12 +1191,12 @@ test('Calm covers the map: a light canvas, light lists and panels, and text at 4
   }
 });
 
-test('the theme picker shows the theme that is on, defaults to Rosé Pine Moon, and the choice survives a reload before first paint', async ({ page }) => {
+test('the theme picker shows the theme that is on, defaults to Broman, and the choice survives a reload before first paint', async ({ page }) => {
   await page.goto('/cv.html');
   const pick = page.locator('#theme');
-  await expect(pick).toHaveValue('rose-pine-moon');
-  await expect(page.locator('html')).toHaveAttribute('data-palette', 'rose-pine-moon');
-  expect(await pick.locator('option').count()).toBe(13);
+  await expect(pick).toHaveValue('broman');
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'broman');
+  expect(await pick.locator('option').count()).toBe(14);
   await pick.selectOption('catppuccin-latte');
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'calm'); // a light theme sets light
   await page.goto('/broman-os/blog/harness-fundamentals.html', { waitUntil: 'commit' });
@@ -1205,15 +1205,15 @@ test('the theme picker shows the theme that is on, defaults to Rosé Pine Moon, 
   await expect(page.locator('header.tb select.theme')).toHaveValue('catppuccin-latte');
   await page.locator('#theme-toggle').click(); // the post's own Dark mode button moves the theme to a dark one
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'hud');
-  await expect(page.locator('header.tb select.theme')).toHaveValue('rose-pine-moon');
+  await expect(page.locator('header.tb select.theme')).toHaveValue('broman');
 });
 
-test('with no saved choice a light browser still gets Rosé Pine Moon, on a page and on a post', async ({ page }) => {
+test('with no saved choice a light browser still gets Broman, on a page and on a post', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   for (const file of ['cv.html', 'broman-os/blog/harness-fundamentals.html']) {
     await page.goto(`/${file}`);
-    await expect(page.locator('html'), file).toHaveAttribute('data-palette', 'rose-pine-moon');
-    await expect(page.locator('header.tb select.theme'), file).toHaveValue('rose-pine-moon');
+    await expect(page.locator('html'), file).toHaveAttribute('data-palette', 'broman');
+    await expect(page.locator('header.tb select.theme'), file).toHaveValue('broman');
   }
   await expect(page.locator('#theme-toggle')).toHaveText('Light mode');
 });

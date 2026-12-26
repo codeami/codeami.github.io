@@ -1,6 +1,6 @@
 /* The site's one colour look. The colours are the desktop app's own themes (broman-infinitary, src/shared/colorThemes.ts); the block below is
    generated from that file by tools/gen-themes.mjs, so do not edit it by hand (README: "Colour themes"). Pages on hud.css get this file through its @import; the posts link it directly.
-   Rosé Pine Moon is the default. html[data-palette] names the reader's choice (skin.js, the picker in the top bar); each theme sets its own color-scheme.
+   Broman is the default (the app's DEFAULT_COLOR_THEME). html[data-palette] names the reader's choice (skin.js, the picker in the top bar); each theme sets its own color-scheme.
    hud.css reads these tokens through its older names (--panel, --ink, --mute and so on); do not add a second palette there. */
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -12,6 +12,38 @@
 select.theme option { background: var(--surface); color: var(--fg); }
 
 /* BEGIN generated: themes (tools/gen-themes.mjs) */
+/* Broman */
+:root, :root[data-palette="broman"] {
+  color-scheme: dark;
+  --bg: #0f1216;
+  --surface: #1a1d21;
+  --surface-2: #23262a;
+  --fg: #edf1f5;
+  --muted: #aaaeb2;
+  --line: #373a3e;
+  --accent: #7ab3ff;
+  --accent-soft: #1e2937;
+  --on-accent: #0f1216;
+  --adopt-bg: #202c3b;
+  --adopt-fg: #7ab3ff;
+  --trial-bg: #20332e;
+  --trial-fg: #7ce2af;
+  --assess-bg: #353123;
+  --assess-fg: #ffd166;
+  --hold-bg: #35282a;
+  --hold-fg: #ff9b93;
+  --owner-bg: #2c2920;
+  --owner-border: #ffd166;
+  --owner-fg: #ffd166;
+  --svg-card: #1a1d21;
+  --svg-head: #23262a;
+  --svg-stroke: #9fa3a7;
+  --svg-edge: #b6b9bd;
+  --ink: #edf1f5;
+  --mut: #aaaeb2;
+  --soft: #23262a;
+  --hair: #404347;
+}
 /* Rosé Pine */
 :root[data-palette="rose-pine"] {
   color-scheme: dark;
@@ -45,7 +77,7 @@ select.theme option { background: var(--surface); color: var(--fg); }
   --hair: #454352;
 }
 /* Rosé Pine Moon */
-:root, :root[data-palette="rose-pine-moon"] {
+:root[data-palette="rose-pine-moon"] {
   color-scheme: dark;
   --bg: #232136;
   --surface: #2c2a40;
