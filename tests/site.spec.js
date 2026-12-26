@@ -672,7 +672,7 @@ test('top bar: Home, Case studies, Blog, About and Work with me on every page, a
     // no Menu button: all five items are in view at this width, and the site name is on the bar
     for (let i = 0; i < 5; i++) await expect(links.nth(i), `${file}: item ${i} in view`).toBeVisible();
     await expect(bar.locator('.tb-menu'), `${file}: no Menu button`).toHaveCount(0);
-    // the launch page names its maker as Polychora Labs (captain's choice, 2026-12-25); every other page keeps the old name until he says otherwise
+    // the launch page names its maker as Polychora Labs ; every other page keeps the old name for now
     await expect(bar.locator('.tb-brand'), file).toHaveText(file === 'broman-os/index.html' ? 'Polychora Labs Powered by Broman OS' : 'Ashish Raina Powered by Broman OS');
     const inView = await links.evaluateAll((as) => as.every((a) => { const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth; }));
     expect(inView, `${file}: every item inside the screen width`).toBe(true);
@@ -1951,7 +1951,7 @@ test('join page: a typical run reaches half built and sends nothing after the em
   expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
 
-test('home page: seven sections in order, the captain\'s hero line, the crew in words with no crew-shape pictures, a disabled "Opening soon" form while the Worker URL is a placeholder, only real social accounts', async ({ page }) => {
+test('home page: seven sections in order, the hero line, the crew in words with no crew-shape pictures, a disabled "Opening soon" form while the Worker URL is a placeholder, only real social accounts', async ({ page }) => {
   const requested = [];
   page.on('request', (r) => requested.push(r.url()));
   await page.goto('/broman-os/index.html');
