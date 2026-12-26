@@ -376,7 +376,7 @@ footer.credits {
 
 <section class="panel" id="panel-2">
   <h2><span class="pnum">2</span>What we ran: 80 notes through Hindsight</h2>
-  <p>We ran <a href="https://github.com/hindsightai/hindsight" target="_blank" rel="noopener">Hindsight</a> 1.3.2 locally, with its embedded Postgres and local embedding and rerank models. The language model was a Claude subscription signed in on the Mac through Hindsight's <code>claude-code</code> provider, which prints a warning that this path may conflict with Anthropic's terms beyond personal local development.</p>
+  <p>We ran <a href="https://github.com/hindsightai/hindsight" target="_blank" rel="noopener">Hindsight</a> 1.3.2 locally, with its embedded Postgres and local embedding and rerank models. It ran on a Claude model.</p>
   <p>We fed a random sample of 80 out of 431 staged notes (leaving out private paths). Each note was sent as a document with its path as the id, so a second send replaces it.</p>
 
   <div class="tbl-wrap">
@@ -426,7 +426,7 @@ footer.credits {
   <ol>
     <li><strong>Widen the search folders first.</strong> That single change moved top-5 accuracy from 4 of 20 to 14 of 20.</li>
     <li><strong>Write a link-check script.</strong> Hindsight's five useful finds were duplicates and one-way links — four identical weekly-review captures, and a note that never linked back to the decision listing it. A plain script that compares links finds those with zero model tokens.</li>
-    <li><strong>Keep any future memory layer behind approval.</strong> If we add one later, we will run it on a small tag set, keep every output as a proposal, and settle the provider terms question first. Hindsight has no human approval step before a learned memory lands.</li>
+    <li><strong>Keep any future memory layer behind approval.</strong> If we add one later, we will run it on a small tag set and keep every output as a proposal. Hindsight has no human approval step before a learned memory lands.</li>
   </ol>
   <p>In hindsight, we would have run the search-coverage test before the Hindsight run. It would have shown coverage was the real gap on day one.</p>
 </section>
