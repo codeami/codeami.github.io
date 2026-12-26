@@ -702,12 +702,12 @@ test('top bar: clicking each item on every public page lands on a page with the 
   }
 });
 
-test('skin: one saved choice. Switch once and every page follows, before first paint; with no saved choice it follows the browser (dark here)', async ({ page }) => {
+test('skin: one saved choice. Switch once and every page follows, before first paint; with no saved choice it is the default dark theme', async ({ page }) => {
   const all = ['index.html', 'broman-os/index.html', 'case-studies/index.html', 'broman-os/blog/index.html', 'broman-os/blog/everything-is-a-file.html', 'about/index.html', 'cv.html', 'work-with-me/index.html', 'broman-os/arena.html'];
   const skinOf = () => page.evaluate(() => document.documentElement.dataset.skin);
   await page.goto('/cv.html');
   expect(await skinOf()).toBe('hud');
-  await page.locator('#theme').click();
+  await page.locator('#theme').selectOption('rose-pine-dawn');
   expect(await skinOf()).toBe('calm');
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
   for (const file of all) {
@@ -716,8 +716,8 @@ test('skin: one saved choice. Switch once and every page follows, before first p
     await page.waitForFunction(() => !!document.documentElement.dataset.skin);
     expect(await skinOf(), file).toBe('calm');
   }
-  await page.locator('#theme').click();
-  expect(await skinOf(), 'Light, then the next click, is Dark again').toBe('hud');
+  await page.locator('#theme').selectOption('dracula');
+  expect(await skinOf(), 'a dark theme is the Dark skin again').toBe('hud');
   await page.goto('/about/index.html');
   expect(await skinOf(), 'the choice was saved').toBe('hud');
 });
@@ -876,13 +876,13 @@ test('Night map look: its own saved choice for the map and its card only; the he
   const mapTok = (n) => map.evaluate((h, k) => getComputedStyle(h).getPropertyValue(k).trim(), n);
   for (const n of ['--line', '--line-2']) expect(ratio(await mapTok(n), await mapTok('--panel'))).toBeGreaterThanOrEqual(3);
   expect(await map.locator('#tq').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).not.toBe('0px');
-  expect(await tok('body', '--bg')).toBe('#0f1216');
+  expect(await tok('body', '--bg')).toBe('#0f1216'); // the page keeps its theme (Broman)
   expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe('hud');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('nav')).backgroundColor)).toBe(headBg);
   // the map's card follows Night; Night stays dark when the skin is Calm, and the page stays light
   await page.evaluate(() => window.AIOSkin.set('calm'));
   expect(await mapBg()).toBe('#0b0e12');
-  expect(await tok('body', '--bg')).toBe('#ffffff');
+  expect(await tok('body', '--bg')).toBe('#faf4ed'); // Rosé Pine Dawn
   await clickNode(page, 'reels4mphotos');
   await expect(page.locator('#drawer h2.t')).toHaveText('reels4mphotos');
   expect(await tok('#drawer', '--panel')).toBe('#171c22');
@@ -1198,15 +1198,32 @@ test('Calm covers the map: a light canvas, light lists and panels, and text at 4
   }
 });
 
-test('the skin button names the skin that is on', async ({ page }) => {
+test('the theme picker shows the theme that is on, defaults to Broman, and the choice survives a reload before first paint', async ({ page }) => {
   await page.goto('/cv.html');
-  const btn = page.locator('#theme');
-  await expect(btn).toHaveText('Dark');
-  await expect(btn).toHaveAttribute('aria-label', /Switch to Light mode/);
-  await btn.click();
-  await expect(btn).toHaveText('Light');
-  await btn.click();
-  await expect(btn).toHaveText('Dark');
+  const pick = page.locator('#theme');
+  await expect(pick).toHaveValue('broman');
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'broman');
+  expect(await pick.locator('option').count()).toBe(14);
+  await pick.selectOption('catppuccin-latte');
+  await expect(page.locator('html')).toHaveAttribute('data-skin', 'calm'); // a light theme sets light
+  await page.goto('/broman-os/blog/harness-fundamentals.html', { waitUntil: 'commit' });
+  await page.waitForFunction(() => !!document.documentElement.dataset.palette);
+  expect(await page.evaluate(() => document.documentElement.dataset.palette)).toBe('catppuccin-latte'); // a post, no flash
+  await expect(page.locator('header.tb select.theme')).toHaveValue('catppuccin-latte');
+  await page.locator('#theme-toggle').click(); // the post's own Dark mode button moves the theme to a dark one
+  await expect(page.locator('html')).toHaveAttribute('data-skin', 'hud');
+  await expect(page.locator('header.tb select.theme')).toHaveValue('broman');
+});
+
+test('with no saved choice a light browser still gets Broman, on a page and on a post', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const concept = ['hindsight-memory', 'ontology-hand-index', 'assessment-radar', 'human-psychology-clean-asks'].map((s) => `broman-os/blog/${s}.html`);
+  for (const file of ['cv.html', 'broman-os/blog/harness-fundamentals.html', ...concept]) {
+    await page.goto(`/${file}`);
+    await expect(page.locator('html'), file).toHaveAttribute('data-palette', 'broman');
+    await expect(page.locator('header.tb select.theme'), file).toHaveValue('broman');
+    if (file.startsWith('broman-os/blog/')) await expect(page.locator('#theme-toggle'), file).toHaveText('Light mode');
+  }
 });
 
 // ---- early access: the waitlist replaces the public download; no price words on the broman-os pages ----

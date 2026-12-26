@@ -7,74 +7,9 @@
 <meta name="description" content="Most people pick AI coding tools from demos and posts. Sorting them into four rings — Adopt, Trial, Assess, Hold — across six areas turns opinions into a plain list you can check.">
 <meta property="og:title" content="How We Score AI Tools: four rings, six areas, no hype">
 <meta property="og:type" content="article">
+<link rel="stylesheet" href="../site.css">
+<script src="../skin.js"></script>
 <style>
-:root {
-  --bg: #ffffff;
-  --surface: #f6f7f9;
-  --surface-2: #eef2f6;
-  --fg: #14171a;
-  --muted: #525c66;
-  --line: #d6dde4;
-  --accent: #1858a8;
-  --accent-soft: #e7f0fb;
-  --adopt-bg: #e3f5ec;
-  --adopt-fg: #13613c;
-  --trial-bg: #e7f0fb;
-  --trial-fg: #154d96;
-  --assess-bg: #fef4dc;
-  --assess-fg: #825600;
-  --hold-bg: #fbe9e7;
-  --hold-fg: #93271e;
-  --svg-card: #ffffff;
-  --svg-stroke: #3b4856;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1216;
-    --surface: #171c22;
-    --surface-2: #1f262e;
-    --fg: #edf1f5;
-    --muted: #a4b0bc;
-    --line: #2d3640;
-    --accent: #7ab3ff;
-    --accent-soft: #1a2a40;
-    --adopt-bg: #123324;
-    --adopt-fg: #7ce2af;
-    --trial-bg: #172b45;
-    --trial-fg: #8fc0ff;
-    --assess-bg: #36290c;
-    --assess-fg: #ffd166;
-    --hold-bg: #3b1917;
-    --hold-fg: #ff9b93;
-    --svg-card: #171c22;
-    --svg-stroke: #8a99a8;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #0f1216;
-  --surface: #171c22;
-  --surface-2: #1f262e;
-  --fg: #edf1f5;
-  --muted: #a4b0bc;
-  --line: #2d3640;
-  --accent: #7ab3ff;
-  --accent-soft: #1a2a40;
-  --adopt-bg: #123324;
-  --adopt-fg: #7ce2af;
-  --trial-bg: #172b45;
-  --trial-fg: #8fc0ff;
-  --assess-bg: #36290c;
-  --assess-fg: #ffd166;
-  --hold-bg: #3b1917;
-  --hold-fg: #ff9b93;
-  --svg-card: #171c22;
-  --svg-stroke: #8a99a8;
-}
-
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
@@ -539,7 +474,7 @@ footer.credits {
   }
   var saved = null;
   try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
-  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  applyTheme(saved || root.getAttribute("data-theme") || "dark");
   if (btn) {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";

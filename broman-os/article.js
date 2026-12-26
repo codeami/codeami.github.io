@@ -6,7 +6,7 @@
    the skin toggle. */
 (function () {
   const base = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, "") : "";
-  // skin.js sets the saved skin and runs the toggle; written in place so it runs before the body is drawn
+  // skin.js sets the saved theme and builds the theme picker; written in place so it runs before the body is drawn
   document.write('<script src="' + base + 'skin.js"></script>');
   if (!document.querySelector('link[href$="hud.css"]')) {
     const css = document.createElement("link");

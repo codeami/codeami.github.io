@@ -9,6 +9,7 @@
 <meta property="og:title" content="A model alone is not enough: the harness does the rest">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../site.css">
+<script src="../skin.js"></script>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -916,7 +917,7 @@ figure.fig-box svg.narrow { display: block; width: 100%; max-width: 440px; margi
   }
   var saved = null;
   try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
-  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  applyTheme(saved || root.getAttribute("data-theme") || "dark");
   if (btn) {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";

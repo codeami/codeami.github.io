@@ -7,65 +7,9 @@
 <meta name="description" content="We ran a memory layer on 80 of our notes. Plain files and search, once we widened the folders it reads, answered 14 of 20 test questions.">
 <meta property="og:title" content="Hindsight cost 46,000 tokens a note, and restated the note">
 <meta property="og:type" content="article">
+<link rel="stylesheet" href="../site.css">
+<script src="../skin.js"></script>
 <style>
-:root {
-  --bg: #ffffff;
-  --surface: #f6f7f9;
-  --surface-2: #eef2f6;
-  --fg: #14171a;
-  --muted: #525c66;
-  --line: #d6dde4;
-  --accent: #1858a8;
-  --accent-soft: #e7f0fb;
-  --owner-bg: #fff8e6;
-  --owner-border: #d99b00;
-  --owner-fg: #5c4000;
-  --svg-card: #ffffff;
-  --svg-head: #eef2f6;
-  --svg-stroke: #3b4856;
-  --svg-edge: #5a6877;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1216;
-    --surface: #171c22;
-    --surface-2: #1f262e;
-    --fg: #edf1f5;
-    --muted: #a4b0bc;
-    --line: #2d3640;
-    --accent: #7ab3ff;
-    --accent-soft: #1a2a40;
-    --owner-bg: #2e240b;
-    --owner-border: #e0a81b;
-    --owner-fg: #ffe08a;
-    --svg-card: #171c22;
-    --svg-head: #222a33;
-    --svg-stroke: #8a99a8;
-    --svg-edge: #9aa8b6;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #0f1216;
-  --surface: #171c22;
-  --surface-2: #1f262e;
-  --fg: #edf1f5;
-  --muted: #a4b0bc;
-  --line: #2d3640;
-  --accent: #7ab3ff;
-  --accent-soft: #1a2a40;
-  --owner-bg: #2e240b;
-  --owner-border: #e0a81b;
-  --owner-fg: #ffe08a;
-  --svg-card: #171c22;
-  --svg-head: #222a33;
-  --svg-stroke: #8a99a8;
-  --svg-edge: #9aa8b6;
-}
-
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
@@ -494,7 +438,7 @@ footer.credits {
   }
   var saved = null;
   try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
-  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  applyTheme(saved || root.getAttribute("data-theme") || "dark");
   if (btn) {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
