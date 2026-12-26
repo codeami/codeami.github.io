@@ -9,6 +9,7 @@
 <meta property="og:title" content="How to build a harness: five small steps">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../site.css">
+<script src="../skin.js"></script>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -936,7 +937,7 @@ A good answer: the number first, then one line on why.</pre>
   }
   var saved = null;
   try { saved = localStorage.getItem("broman-theme"); } catch (e) {}
-  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  applyTheme(saved || root.getAttribute("data-theme") || "dark");
   if (btn) {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
