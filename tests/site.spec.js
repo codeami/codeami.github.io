@@ -211,7 +211,8 @@ const productPageList = ['broman-os/features/index.html', 'broman-os/why/index.h
 test('old address: every page that was under /ai-life-os/ has a stub that lands on the same page under /broman-os/', async ({ page }) => {
   // Pages born after the move have no old address, so they need no stub.
   const harnessSeries = ['harness-fundamentals', 'how-to-build-a-harness', 'one-harness-any-provider-any-machine', 'harness-arena', 'harness-arena-reference'].map((s) => `broman-os/blog/${s}.html`);
-  const bornAfterMove = new Set(['broman-os/meta-factory.html', 'broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', ...productPageList, ...harnessSeries]);
+  const conceptPosts = ['hindsight-memory', 'ontology-hand-index', 'assessment-radar', 'human-psychology-clean-asks'].map((s) => `broman-os/blog/${s}.html`);
+  const bornAfterMove = new Set(['broman-os/meta-factory.html', 'broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', ...productPageList, ...harnessSeries, ...conceptPosts]);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));

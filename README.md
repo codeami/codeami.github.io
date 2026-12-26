@@ -12,7 +12,7 @@ The public pages. Five of them are the items of the one top bar (Home, Case stud
     Home            broman-os/index.html         the Broman launch page: star map, the crew, the workflow, the game preview, the idea posts, social links, the waitlist form
     Meta-Factory    broman-os/meta-factory.html  what we build and how it works (not in the bar; linked from the Home footer)
     Case studies    case-studies/index.html       the worked cases
-    Blog            broman-os/blog/              the post list, eight posts (four in the "Harness, step by step" series, with the Arena reference page harness-arena-reference.html and the post-3-example/ folder) and the harness arena post (broman-os/arena.html)
+    Blog            broman-os/blog/              the post list, twelve posts (four in the "Harness, step by step" series, with the Arena reference page harness-arena-reference.html and the post-3-example/ folder) and the harness arena post (broman-os/arena.html)
     About           about/index.html              who I am; cv.html is its child, the CV
     Work with me    work-with-me/index.html       how to ask for a factory; the contact is a mailto and LinkedIn
     Services        broman-os/services/index.html how a pilot runs (Diagnose, Prove, Run, with gates the client controls); public but not in the bar, linked from Work with me
