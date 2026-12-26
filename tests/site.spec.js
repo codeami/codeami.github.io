@@ -1211,12 +1211,13 @@ test('the theme picker shows the theme that is on, defaults to Broman, and the c
 
 test('with no saved choice a light browser still gets Broman, on a page and on a post', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  for (const file of ['cv.html', 'broman-os/blog/harness-fundamentals.html']) {
+  const concept = ['hindsight-memory', 'ontology-hand-index', 'assessment-radar', 'human-psychology-clean-asks'].map((s) => `broman-os/blog/${s}.html`);
+  for (const file of ['cv.html', 'broman-os/blog/harness-fundamentals.html', ...concept]) {
     await page.goto(`/${file}`);
     await expect(page.locator('html'), file).toHaveAttribute('data-palette', 'broman');
     await expect(page.locator('header.tb select.theme'), file).toHaveValue('broman');
+    if (file.startsWith('broman-os/blog/')) await expect(page.locator('#theme-toggle'), file).toHaveText('Light mode');
   }
-  await expect(page.locator('#theme-toggle')).toHaveText('Light mode');
 });
 
 // ---- early access: the waitlist replaces the public download; no price words on the broman-os pages ----
