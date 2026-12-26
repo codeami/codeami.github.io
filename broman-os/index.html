@@ -4,82 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>The Software Meta-Factory · Broman OS</title>
-<meta name="description" content="The Software Meta-Factory: how one captain runs a crew of AI agents, safely. A plain chat with the front agent, and the second brain drawn as one map.">
-<link rel="stylesheet" href="hud.css">
-<script src="article.js"></script>
-<meta name="panel-start" content="min">
-<meta name="panel-line" content="A team of AI helpers does computer jobs for you, and a person checks the work. Tap Show to read how.">
-<link rel="icon" href="kit/bosun.svg" type="image/svg+xml">
-<link rel="stylesheet" href="kit/kit.css">
+<script src="skin.js"></script>
+<title>Broman: a crew of AI helpers on your own computer · Broman OS</title>
+<meta name="description" content="Broman is a crew of AI helpers on your own computer. They do the work. You review and decide. Join the waitlist. Early access opening soon.">
+<meta name="purpose" content="Launch page for the Broman waitlist: the star map hero, the crew roles in words, the workflow, the game preview, the idea posts, social links and the sign-up form. Early access opening soon. The form posts to the online-clients Worker named in waitlist.config.js; with the placeholder URL it sends nothing.">
+<link rel="icon" href="kit/face.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="topbar.css">
-<style>
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.k-nav { position: sticky; top: 0; z-index: 2; }
-.k-nav nav { gap: 14px; align-items: center; }
-.theme { min-height: 44px; min-width: 44px; padding: 0 10px; font: 700 14px/1 var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; }
-
-.foot { max-width: 1120px; margin: 0 auto; padding: var(--space-4); font-size: 14px; color: var(--mute); border-top: 1px solid var(--line); }
-.foot p { margin: 0 0 6px; }
-/* What we build: the plain explainer. */
-.law { max-width: 1120px; margin: var(--space-4) auto 0; padding: 0 var(--space-4); }
-.law > div { padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--pop); border-radius: var(--radius); }
-.law h2 { margin: 0 0 6px; font-size: 13px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
-.law h3 { margin: var(--space-3) 0 4px; font-size: 15px; }
-.law h2#works-h { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
-.law blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 2px solid var(--accent); color: var(--mute); }
-.law p { margin: 0 0 6px; }
-.law ul { margin: 0 0 6px; padding-left: 20px; }
-.law li { margin: 0 0 4px; }
-.law .src { font-size: 13px; color: var(--mute); }
-.law svg { display: block; width: 100%; max-width: 700px; height: auto; margin: var(--space-2) 0; }
-.law .wb-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
-.law .wb-frame { fill: none; stroke: var(--pop); stroke-width: 2; stroke-dasharray: 6 4; }
-.law .wb-arrow { stroke: var(--mute); stroke-width: 1.5; fill: none; }
-.law .wb-head { fill: var(--mute); }
-.law .wb-t { fill: var(--ink); font: 700 19px/1 var(--font-body); }
-.law .wb-s { fill: var(--mute); font: 15px/1 var(--font-body); }
-.k-home { display: flex; align-items: center; gap: var(--space-3); min-width: 0; color: var(--ink); text-decoration: none; }
-.k-nav nav a { white-space: nowrap; }
-
-/* Proof strip: the day's true numbers under the chat. Each card links to the page that explains it. */
-.proof { max-width: 1120px; margin: 0 auto; padding: var(--space-5) var(--space-4); border-top: 1px solid var(--line); }
-.proof h2 { margin: 0 0 4px; font-size: 22px; }
-.proof .by { margin: 0 0 var(--space-4); color: var(--mute); }
-.proof .k-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-.proof a.k-card { color: var(--ink); text-decoration: none; }
-.proof a.k-card:hover { border-color: var(--accent); }
-.proof .k-l { margin-bottom: 0; }
-@media (max-width: 600px) {
-  .k-logo small { display: none; }
-  .k-nav { gap: 10px; }
-  .k-nav nav { gap: 10px; font-size: 14px; }
-}
-</style>
+<link rel="stylesheet" href="home/home.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Bosun, from kit/bosun.svg, drawn inline so it takes the page's colours. -->
-  <symbol id="bosun" viewBox="0 0 100 100">
-    <line x1="50" y1="19" x2="50" y2="5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-    <path d="M50 5h17l-4.5 5 4.5 5H50z" fill="var(--pop)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M25 33Q50 10 75 33Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-    <rect x="18" y="31" width="64" height="47" rx="17" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
-    <rect x="21" y="28" width="58" height="9" rx="4.5" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>
-    <circle cx="38" cy="54" r="6" fill="var(--ink)"/><circle cx="62" cy="54" r="6" fill="var(--ink)"/>
-    <circle cx="40" cy="52" r="2" fill="var(--surface)"/><circle cx="64" cy="52" r="2" fill="var(--surface)"/>
-    <path d="M41 66Q50 73 59 66" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-    <rect x="32" y="80" width="36" height="16" rx="6" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
-    <circle cx="50" cy="88" r="3" fill="var(--pop)"/>
-  </symbol>
-</svg>
-
-<header class="k-nav tb">
-  <a class="k-home tb-brand" href="../index.html"><svg class="k-mark" role="img" aria-label="Bosun, the Software Meta-Factory mascot"><use href="#bosun"/></svg>
-  <span class="k-logo">Ashish Raina</span> <span class="tb-badge">Powered by Broman OS</span></a>
+<header class="tb">
+  <a class="tb-brand" href="../index.html"><img src="kit/face.svg" alt="Polychora Labs logo" width="30" height="30"><span>Polychora Labs</span> <span class="tb-badge">Powered by Broman OS</span></a>
   <nav class="tb-links" id="tb-links" aria-label="Site">
-    <a href="index.html" aria-current="page">Meta-Factory</a>
+    <a href="index.html" aria-current="page">Home</a>
     <a href="../case-studies/index.html">Case studies</a>
     <a href="blog/index.html">Blog</a>
     <a href="../about/index.html">About</a>
@@ -88,70 +26,188 @@ html { scroll-behavior: smooth; }
   </nav>
 </header>
 
-<aside class="law" aria-labelledby="law-h"><div>
-  <h2 id="law-h">The Software Meta-Factory</h2>
-  <p><strong>I am Ashish Raina. I run a crew of AI helpers that does computer work. A person checks it before it counts.</strong></p>
-  <ul>
-    <li><strong>For a person:</strong> a helper that knows you and your notes.</li>
-    <li><strong>For a business:</strong> a helper that knows one job, like building software.</li>
-  </ul>
-  <p>Proof: in the arena test the crew passed 5 of 5 runs. The sample is small.</p>
-  <p><a class="k-btn primary" href="join/index.html">Join the waitlist</a> <a class="k-btn secondary" href="../case-studies/index.html">See the proof</a> <a class="k-btn secondary" href="../work-with-me/index.html">Talk to me</a></p>
-  <h3>How it is built</h3>
-  <p>Broman OS is the frame around the helpers. It holds three things.</p>
-  <ul>
-    <li><strong>A brain.</strong> An AI model you can swap for another one.</li>
-    <li><strong>Your things.</strong> Your notes and files, read where they are.</li>
-    <li><strong>A safe play box.</strong> The helper tries its work on a copy, so it cannot break the real thing.</li>
-  </ul>
-  <svg viewBox="0 0 700 250" role="img" aria-labelledby="wb-t wb-d">
-    <title id="wb-t">Three parts inside one harness, giving two kinds of helper</title>
-    <desc id="wb-d">Models, your data and a safe play box go into a frame called the harness, where a person says yes. Two arrows leave it: a personal helper and a work helper.</desc>
-    <defs><marker id="wb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="wb-head" d="M0 0L10 5L0 10z"/></marker></defs>
-    <rect class="wb-frame" x="8" y="8" width="400" height="234" rx="8"/>
-    <text class="wb-s" x="20" y="31">Harness: a person says yes</text>
-    <rect class="wb-box" x="28" y="46" width="360" height="52" rx="6"/><text class="wb-t" x="44" y="68">Models</text><text class="wb-s" x="44" y="86">The brain. Swap it any time.</text>
-    <rect class="wb-box" x="28" y="108" width="360" height="52" rx="6"/><text class="wb-t" x="44" y="130">Your data</text><text class="wb-s" x="44" y="148">Notes and files, read in place.</text>
-    <rect class="wb-box" x="28" y="170" width="360" height="52" rx="6"/><text class="wb-t" x="44" y="192">Safe play box</text><text class="wb-s" x="44" y="210">Work on a copy, not the real thing.</text>
-    <path class="wb-arrow" d="M408 90L462 60" marker-end="url(#wb-ah)"/>
-    <path class="wb-arrow" d="M408 160L462 190" marker-end="url(#wb-ah)"/>
-    <rect class="wb-box" x="466" y="30" width="226" height="56" rx="6"/><text class="wb-t" x="480" y="56">Personal AI</text><text class="wb-s" x="480" y="76">Knows you</text>
-    <rect class="wb-box" x="466" y="164" width="226" height="56" rx="6"/><text class="wb-t" x="480" y="190">Domain-specific AI</text><text class="wb-s" x="480" y="210">Knows one job</text>
-  </svg>
-  <p>There are two kinds of helper.</p>
-  <ul>
-    <li><strong>A personal helper.</strong> It knows you and your things.</li>
-    <li><strong>A work helper.</strong> It knows one job, like building software or running a shop.</li>
-  </ul>
-  <h3>Four cases from real work</h3>
-  <ul>
-    <li><strong>My notes helper (personal).</strong> All my notes are plain files that any AI can read. Two posts on the <a href="blog/index.html">blog</a> explain it.</li>
-    <li><strong>The software crew (work).</strong> Helpers write and test code on copies, and a person says yes before it joins the real code. In the <a href="arena.html">arena test</a> it passed 5 of 5 runs.</li>
-    <li><strong>The referee (work, AI safety).</strong> A helper that watches other AI helpers play games. Over 16 games it flagged all 6 planted colluding pairs, and 5 of 10 clean games.</li>
-  </ul>
-  <h2 id="works-h">How it works</h2>
-  <h3 id="how">How I work with agents</h3>
-  <p><strong>Think of each agent as a vendor.</strong> Each one gets a brief, a scope and a deliverable. I check what comes back, and work moves on only when its check passes.</p>
-  <h3 id="safety">What the crew may do, and what waits for me</h3>
-  <p>Helpers read, write and test on copies of the real thing.</p>
-  <p>A person approves anything that merges, deletes, spends money or leaves the machine.</p>
-  <p>Helpers never publish on their own.</p>
-  <h3 id="doors">Who it is for</h3>
-  <ul>
-    <li>A person: a life pointed at something you chose.</li>
-    <li>A company: one agreed goal.</li>
-    <li>A reader: the internet sorted by quality instead of popularity.</li>
-    <li>A beginner: AI explained without the panic.</li>
-  </ul>
-  <h3 id="credits">Credits</h3>
-  <p>Ideas and methods here come from <a href="https://github.com/danielmiessler/Telos">Daniel Miessler</a>, <a href="https://github.com/RinDig/Interpretable-Context-Methodology">Jake Van Clief</a>, <a href="https://github.com/kunchenguid">Kun Chen</a> and <a href="https://github.com/mattpocock/skills">Matt Pocock</a>.</p>
-</div></aside>
+<main>
+<!-- 1. Hero: the star map, full width. The still picture shows until the map loads (or if it never does). -->
+<section id="starmap" class="sm" aria-labelledby="hero-h">
+  <img class="sm-still" src="home/media/starmap-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
+  <div id="brain3d" class="sm-canvas" role="img" aria-label="A 3D star map: Bromni in the middle, one glowing cluster for each area of notes. Drag to turn it, scroll or pinch to zoom, tap a star to read it."></div>
+  <div id="brain2d" class="sm-flat" hidden></div>
+  <div id="brain-labels" class="sm-labels" aria-label="Areas of the map" hidden></div>
+  <div class="sm-copy brain-copy">
+    <p class="sm-kicker">Broman · early access opening soon</p>
+    <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You review and decide.</h1>
+    <p class="sm-lede">Broman plans the job, has another model check it, and asks you before anything counts.</p>
+    <p class="sm-actions"><a class="sm-btn" href="#join">Join the waitlist</a> <a class="sm-link" href="#crew">Meet the crew</a></p>
+  </div>
+  <div class="brain-controls">
+    <div class="brain-toggle" role="group" aria-label="View" hidden><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
+    <div class="brain-speed" role="group" aria-label="Speed" hidden><button type="button" data-speed="calm" aria-pressed="false">Calm</button><button type="button" data-speed="live" aria-pressed="true">Live</button></div>
+  </div>
+  <div class="brain-hud" id="brain-hud">
+    <p class="hud-title">Sample map <span>The public notes behind Broman. Try it: tap a star.</span></p>
+    <div class="hud-levels" role="group" aria-label="Zoom level" hidden>
+      <button type="button" data-level="1" aria-pressed="true">Vision star map</button>
+      <button type="button" data-level="2" aria-pressed="false">Intent star map</button>
+      <button type="button" data-level="3" aria-pressed="false">Goal and task star map</button>
+    </div>
+    <div class="hud-card" id="hud-card" aria-live="polite"><p class="hud-hint">Nothing picked yet. Tap a named star, or drag the map.</p></div>
+    <a class="hud-own" href="#join">Map your own</a>
+  </div>
+</section>
 
-<p class="handoff"><a href="../case-studies/index.html">Next: see the proof →</a></p>
+<!-- 2. Meet the crew -->
+<section id="crew" class="sec" aria-labelledby="crew-h">
+  <div class="wrap">
+    <p class="kick">The crew</p>
+    <h2 id="crew-h">Meet the crew</h2>
+    <p class="lead">Seven helpers, each with one job. Bromni, the first mate, hands out the work and the others do it.</p>
+    <article class="orch">
+      <div><h3>Orchestrator <span class="nick">Bromni, the first mate</span></h3><p>Takes what you ask for, splits it into jobs and hands each one to the right helper.</p></div>
+    </article>
+    <ul class="crew">
+      <li><h3>Researcher</h3><p>Reads and finds out what is true before anything is built.</p></li>
+      <li><h3>Librarian</h3><p>Keeps your notes in order and finds the right one fast.</p></li>
+      <li><h3>Guard</h3><p>Stops anything unsafe. Nothing leaves your computer without your yes.</p></li>
+      <li><h3>Builder</h3><p>Does the work, on a copy, so the real thing stays safe.</p></li>
+      <li><h3>Organizer</h3><p>Keeps the plan, the list and the next step in one place.</p></li>
+      <li><h3>Reviewer</h3><p>A different model checks the work before you see it.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. The workflow -->
+<section id="workflow" class="sec" aria-labelledby="wf-h">
+  <div class="wrap">
+    <p class="kick">The workflow</p>
+    <h2 id="wf-h">How a day flows</h2>
+    <p class="lead">Five steps, every time. You stay in charge of the first and the fourth.</p>
+    <ol class="wf-strip" aria-label="The five steps">
+      <li class="wf-step"><button type="button"><b>1</b><span>You say what you want</span></button></li>
+      <li class="wf-step"><button type="button"><b>2</b><span>The crew plans</span></button></li>
+      <li class="wf-step"><button type="button"><b>3</b><span>Another model checks</span></button></li>
+      <li class="wf-step"><button type="button"><b>4</b><span>You decide</span></button></li>
+      <li class="wf-step"><button type="button"><b>5</b><span>It remembers</span></button></li>
+    </ol>
+    <h3 class="sub">Your life as an Intent</h3>
+    <p class="lead small">The first screens of Broman. Answer a few questions and your life shows up as nine boxes, with one small next step.</p>
+    <ul class="shots">
+      <li><img loading="lazy" src="home/media/mandala-2-start.webp" width="640" height="427" alt="Broman asks you to begin"><span>Begin</span></li>
+      <li><img loading="lazy" src="home/media/mandala-3-question.webp" width="640" height="427" alt="Broman asks a short question about your life"><span>A short question</span></li>
+      <li><img loading="lazy" src="home/media/mandala-7-mandala.webp" width="640" height="427" alt="An Intent picture of nine life areas with one next step"><span>Your Intent</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4. The game preview -->
+<section id="game" class="sec alt" data-tone="coach" aria-labelledby="game-h">
+  <div class="wrap">
+    <p class="kick">The game preview</p>
+    <h2 id="game-h">Set up your life like a game</h2>
+    <p class="lead"><span class="t-coach">Five short stages. Go at your own pace; there are no wrong answers.</span><span class="t-roast" hidden>Five short stages. Yes, you will actually finish this one.</span> <a href="join/index.html">Play them now.</a></p>
+    <p class="tone"><button type="button" id="tone-btn" aria-pressed="false" data-coach="Roast me" data-roast="Back to gentle coach">Roast me</button> <span class="tone-note" id="tone-note">Gentle coach voice. Tap to hear it with a bit of teasing.</span></p>
+    <ol class="stages">
+      <li><span class="n">Stage 1</span><h3><span class="t-coach">Pick your three worlds</span><span class="t-roast" hidden>Pick your three worlds (no, "everything" is not one)</span></h3><p><span class="t-coach">Profession, Personal and Passion. All three start on. Switch off any you want to leave for later.</span><span class="t-roast" hidden>Profession, Personal and Passion. All on by default, because you will want to do it all anyway.</span></p>
+        <p class="chips"><i>Profession</i><i>Personal</i><i>Passion</i></p></li>
+      <li><span class="n">Stage 2</span><h3><span class="t-coach">Your universe</span><span class="t-roast" hidden>Your universe, mostly empty</span></h3><p><span class="t-coach">Eight pillars ring around you. Each holds stars for your goals and a small crew to help.</span><span class="t-roast" hidden>Eight pillars, eight goals you keep meaning to start. The crew is ready even if you are not.</span></p>
+        <svg class="uni" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="5" class="you"/><g class="ring"><circle cx="0" cy="-28" r="3.2"/><circle cx="19.8" cy="-19.8" r="3.2"/><circle cx="28" cy="0" r="3.2"/><circle cx="19.8" cy="19.8" r="3.2"/><circle cx="0" cy="28" r="3.2"/><circle cx="-19.8" cy="19.8" r="3.2"/><circle cx="-28" cy="0" r="3.2"/><circle cx="-19.8" cy="-19.8" r="3.2"/></g></svg>
+        <div class="pillars">
+          <p class="chips"><b>Profession</b><i>Work</i><i>Money</i><i>Learning</i></p>
+          <p class="chips"><b>Personal</b><i>Health</i><i>People</i><i>Home</i></p>
+          <p class="chips"><b>Passion</b><i>Play</i><i>Purpose</i></p>
+        </div></li>
+      <li><span class="n">Stage 3</span><h3><span class="t-coach">Build it</span><span class="t-roast" hidden>Build it (for real this time)</span></h3><p><span class="t-coach">Four small moves turn your own data into a twin that knows how you work.</span><span class="t-roast" hidden>Four small moves. Your twin learns how you work, including the tabs you never close.</span></p></li>
+      <li><span class="n">Stage 4</span><h3><span class="t-coach">Fit out your ship</span><span class="t-roast" hidden>Fit out your ship</span></h3><p><span class="t-coach">Five things go on board: this laptop, your phone, your AI providers, your connections and your goals.</span><span class="t-roast" hidden>Five things go on board. Your goals ride along, and yes, you have to look at them.</span></p></li>
+      <li><span class="n">Stage 5</span><h3><span class="t-coach">Your data stays yours</span><span class="t-roast" hidden>Your data stays yours (even the embarrassing bits)</span></h3><p><span class="t-coach">Everything is gathered onto your own computer first, and protected before anything else.</span><span class="t-roast" hidden>Everything stays on your computer first, so nobody sees the embarrassing bits.</span></p></li>
+    </ol>
+    <div class="share" id="share-sample">
+      <figure class="card" aria-labelledby="card-cap">
+        <p class="card-top">Sam's Intent</p>
+        <ul class="mand" aria-label="Eight pillars around Sam's purpose, two marked">
+          <li>Work</li><li class="care"><b>Money</b><span>Spending plan</span></li><li>Learning</li>
+          <li class="well"><b>Health</b><span>Sleep</span></li><li class="mid">A calm, useful life</li><li>People</li>
+          <li>Home</li><li>Play</li><li>Purpose</li>
+        </ul>
+        <blockquote class="card-roast">"Planned a 20 minute walk. Reorganised the spice rack instead."</blockquote>
+        <p class="card-cta">Make your own → join the waitlist</p>
+      </figure>
+      <div class="share-text">
+        <h3>Share only the card</h3>
+        <p id="card-cap">A sample card for a made-up person, Sam. Your roast stays private unless you share the card.</p>
+        <p>When you share, you pick the one line. Only the card goes out: your Intent picture and that line. Never your data.</p>
+        <p class="pillar-key"><b>Profession:</b> Work, Money, Learning. <b>Personal:</b> Health, People, Home. <b>Passion:</b> Play, Purpose.</p>
+      </div>
+    </div>
+    <p class="center"><a class="btn" href="join/index.html">Play the five stages</a></p>
+  </div>
+</section>
+
+<!-- 8. Read the ideas -->
+<section id="ideas" class="sec" aria-labelledby="ideas-h">
+  <div class="wrap">
+    <p class="kick">Read the ideas</p>
+    <h2 id="ideas-h">The ideas behind it</h2>
+    <p class="lead">Short posts on how Broman works and why. Written by the person who builds it.</p>
+    <ul class="cards">
+      <li><a href="blog/harness-fundamentals.html"><h3>A model alone is not enough: the harness does the rest</h3><p>Rules, notes, tools, checks and a person's yes. That wrapping is the harness.</p></a></li>
+      <li><a href="blog/how-to-build-a-harness.html"><h3>How to build a harness: five small steps</h3><p>A rules file, notes in folders, a few tools, a check, and a list of things that need your yes.</p></a></li>
+      <li><a href="blog/one-harness-any-provider-any-machine.html"><h3>One harness for any provider and any machine</h3><p>Write it down as plain files; a small program builds it for any app and any model.</p></a></li>
+      <li><a href="blog/harness-arena.html"><h3>Harness Arena: which harness should you run?</h3><p>Six ways to run AI agents, scored with the same short questions.</p></a></li>
+      <li><a href="blog/harness-arena-reference.html"><h3>Harness Arena: the full reference</h3><p>Twelve setups compared on lock-in, model routing, memory, gates and cost.</p></a></li>
+      <li><a href="blog/everything-is-a-file.html"><h3>Write it down once: a folder your AI can read</h3><p>Your folders are a library and the AI is the librarian.</p></a></li>
+      <li><a href="blog/one-harness-for-every-agent.html"><h3>One harness for every agent, model and machine</h3><p>One base map every tool loads first, and a way to rebuild it on each Mac.</p></a></li>
+      <li><a href="blog/second-brain-page.html"><h3>My second brain on one page</h3><p>My whole agent setup as rings around one file.</p></a></li>
+      <li><a href="blog/when-the-notes-are-wrong.html"><h3>When the notes are wrong</h3><p>What an agent does when a note is out of date.</p></a></li>
+      <li class="soon"><a href="blog/hindsight-memory.html"><h3>Hindsight memory</h3><p>How a crew remembers what worked and what did not.</p></a></li>
+      <li class="soon"><a href="blog/ontology-hand-index.html"><h3>The ontology and the hand index</h3><p>Two ways to keep a big pile of notes findable.</p></a></li>
+      <li class="soon"><a href="blog/assessment-radar.html"><h3>How We Score AI Tools: four rings, six areas, no hype</h3><p>Sort each tool into Adopt, Trial, Assess or Hold across six areas, so the choice is a plain list you can check.</p></a></li>
+      <li class="soon"><a href="blog/human-psychology-clean-asks.html"><h3>Human psychology and clean asks</h3><p>Why a clear, small ask gets a better answer from people and from AI.</p></a></li>
+    </ul>
+    <p class="center"><a class="btn alt" href="blog/index.html">All posts</a></p>
+  </div>
+</section>
+
+<!-- 9. Follow along. Only accounts that exist are linked. -->
+<section id="follow" class="sec alt" aria-labelledby="follow-h">
+  <div class="wrap">
+    <p class="kick">Follow along</p>
+    <h2 id="follow-h">Follow along</h2>
+    <ul class="social">
+      <li><a href="https://github.com/codeami" rel="me noopener">GitHub</a><span>The code and the notes.</span></li>
+      <li><a href="https://www.linkedin.com/in/ashish-raina-6308a28" rel="me noopener">LinkedIn</a><span>Polychora Labs, who builds Broman.</span></li>
+      <!-- Only accounts that exist are shown. To add later: Instagram and YouTube, once the real addresses are known. -->
+    </ul>
+  </div>
+</section>
+
+<!-- 10. Join the waitlist -->
+<section id="join" class="sec join" aria-labelledby="join-h">
+  <div class="wrap narrow">
+    <h2 id="join-h">Join the waitlist</h2>
+    <p class="lead">Early access opening soon. Join the list and you are first in line.</p>
+    <form class="wl-form" novalidate>
+      <div class="wl-fields">
+        <label class="wl-field">Email<input name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
+        <label class="wl-field">What would you use it for? <small>(optional)</small><input name="use" maxlength="140"></label>
+        <p class="wl-note">Privacy: we store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?". We store no IP address and use no cookies. We never sell your data.</p>
+        <p class="wl-err" role="alert" hidden>That did not go through. Please try again.</p>
+        <button class="wl-btn" type="submit">Join the waitlist</button>
+      </div>
+      <p class="wl-done" role="status" hidden>You are on the list. Thank you. We will write when it is your turn.</p>
+    </form>
+    <p class="note">Want to play first? <a href="join/index.html">Try the five game stages</a> and make your goals card.</p>
+  </div>
+</section>
+</main>
+
 <footer class="foot">
-  <p id="pages">Prefer to read? <a href="blog/index.html">Blog</a> · <a href="#how">How I work with agents</a> · <a href="#safety">What the crew may do</a> · <a href="arena.html">Harness arena</a> · <a href="https://github.com/codeami">GitHub</a></p>
-  <p>Broman OS: <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="try/index.html#join">Join the beta</a></p>
-  <p>The supervisor and most crew mechanics are upstream <a href="https://github.com/kunchenguid/firstmate">Firstmate</a>, MIT licence, by Kun Chen and contributors.</p>
+  <div class="wrap">
+    <p>Broman is built by Polychora Labs. <a href="meta-factory.html">The Software Meta-Factory</a> · <a href="blog/index.html">Blog</a> · <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="https://github.com/codeami">GitHub</a></p>
+    <p>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?" in our own list, which only the Broman Labs team can open. We store no IP address and use no cookies. We never sell your data. To have it deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
+  </div>
 </footer>
+
+<script defer src="waitlist.config.js"></script>
+<script defer src="waitlist-send.js"></script>
+<script defer src="home/home.js"></script>
 </body>
 </html>

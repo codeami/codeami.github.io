@@ -31,8 +31,8 @@
   let stage = 0; // 0 = not in the preview
   const worlds = { profession: true, personal: true, passion: true };
   const PILLARS = [ // the eight standard pillars; world decides the colour and whether a star ring is lit
-    ['Career', 'profession'], ['Money', 'profession'], ['Health', 'personal'], ['Mind', 'personal'],
-    ['Family', 'personal'], ['Home', 'personal'], ['Growth', 'passion'], ['Fun', 'passion'],
+    ['Work', 'profession'], ['Money', 'profession'], ['Learning', 'profession'], ['Health', 'personal'],
+    ['People', 'personal'], ['Home', 'personal'], ['Play', 'passion'], ['Purpose', 'passion'],
   ];
   const WORLD_COLOUR = { profession: 'var(--r3)', personal: 'var(--r4)', passion: 'var(--r2)' };
   const ptsOf = (n, r, rot) => Array.from({ length: n }, (_, i) => {
@@ -218,7 +218,7 @@
     $('#nc').textContent = nodes;
     $('#rg').style.strokeDashoffset = String(276.46 * (1 - Math.min(1, nodes / THRESH)));
     $('#m4').textContent = nodes >= THRESH
-      ? 'Half built. Finish it on your own machine from 4 January.'
+      ? 'Half built. Early access opening soon: finish it on your own machine.'
       : nodes + ' of ' + THRESH + ' nodes. Add people or more detail to grow it.';
   }
   $('#ppl').addEventListener('input', drawBrain);

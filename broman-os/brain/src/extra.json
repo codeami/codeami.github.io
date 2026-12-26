@@ -72,13 +72,13 @@
   {"id":"giant-import-ai","group":"giants","folder":"Blogs and newsletters","label":"Import AI","text":["Jack Clark's weekly newsletter on AI research and what it means."],"idea":["Import AI","https://importai.substack.com"],"use":["It is where research on harnesses and agents reaches us first.","../blog/one-harness-for-every-agent.html"],"links":[]},
   {"id":"giant-lenny-rachitsky","group":"giants","folder":"Blogs and newsletters","label":"Lenny's Newsletter","text":["Lenny Rachitsky on product, growth and careers, with concrete examples."],"idea":["Lenny's Newsletter","https://www.lennysnewsletter.com"],"use":["It shapes how we explain a service in terms of the reader's problem.","../../work-with-me/index.html"],"links":[]},
   {"id":"giant-anthropic-engineering","group":"giants","folder":"Blogs and newsletters","label":"Anthropic Engineering blog","text":["How the lab that makes Claude builds agents, and what it learned."],"idea":["Building effective agents","https://www.anthropic.com/engineering/building-effective-agents"],"use":["Start with the simplest workflow that works, and add agents only when it needs them.","../blog/one-harness-for-every-agent.html"],"links":[]},
-  {"id":"giant-lilian-weng","group":"giants","folder":"Blogs and newsletters","label":"Lilian Weng's blog","text":["Deep, well-sourced surveys of AI topics."],"idea":["LLM Powered Autonomous Agents","https://lilianweng.github.io/posts/2023-06-23-agent/"],"use":["The picture of an agent as a model plus planning, memory and tools is what our harness diagram draws.","../index.html"],"links":[]},
+  {"id":"giant-lilian-weng","group":"giants","folder":"Blogs and newsletters","label":"Lilian Weng's blog","text":["Deep, well-sourced surveys of AI topics."],"idea":["LLM Powered Autonomous Agents","https://lilianweng.github.io/posts/2023-06-23-agent/"],"use":["The picture of an agent as a model plus planning, memory and tools is what our harness diagram draws.","../meta-factory.html"],"links":[]},
   {"id":"giant-eugene-yan","group":"giants","folder":"Blogs and newsletters","label":"Eugene Yan's writing","text":["Practical notes on building machine-learning and LLM systems that work in production."],"idea":["Eugene Yan","https://eugeneyan.com"],"use":["Checks on the output, not hope, decide whether the system works.","notes/validate-dont-review.md"],"links":[]},
   {"id":"giant-stratechery","group":"giants","folder":"Blogs and newsletters","label":"Stratechery","text":["Ben Thompson on how technology companies win, one daily analysis at a time."],"idea":["Stratechery","https://stratechery.com"],"use":["It teaches us to ask who controls the layer, which is the lock-in question in the arena.","../arena.html"],"links":[]},
   {"id":"giant-dieter-rams","group":"giants","folder":"Classic thinkers","label":"Dieter Rams","text":["Ten principles of good design: useful, honest, long-lasting, and as little design as possible."],"idea":["Ten principles for good design","https://www.vitsoe.com/gb/about/good-design"],"use":["Less, but better: a page stays only if it earns its place.","notes/ste100-mode.md"],"links":[]},
   {"id":"giant-christopher-alexander","group":"giants","folder":"Classic thinkers","label":"Christopher Alexander","text":["A pattern is a reusable answer to a problem that keeps coming back."],"idea":["A Pattern Language","https://en.wikipedia.org/wiki/A_Pattern_Language"],"use":["We write down what works as a named pattern, then reuse it.","notes/icm-routing-table-is-the-core-pattern.md"],"links":[]},
   {"id":"giant-douglas-engelbart","group":"giants","folder":"Classic thinkers","label":"Douglas Engelbart","text":["Computers should make people more capable, not replace them."],"idea":["Augmenting Human Intellect","https://en.wikipedia.org/wiki/Augmenting_Human_Intellect"],"use":["The crew does the work. A person decides.","notes/human-in-the-loop.md"],"links":[]},
-  {"id":"giant-alan-kay","group":"giants","folder":"Classic thinkers","label":"Alan Kay","text":["The computer as a personal medium you shape, not just a tool you use."],"idea":["Personal Dynamic Media","https://www.mprove.de/diplom/gui/kay77.html"],"use":["We build the tools we think with, like the map of this site.","../index.html#map"],"links":[["The Dynabook","https://en.wikipedia.org/wiki/Dynabook"]]},
+  {"id":"giant-alan-kay","group":"giants","folder":"Classic thinkers","label":"Alan Kay","text":["The computer as a personal medium you shape, not just a tool you use."],"idea":["Personal Dynamic Media","https://www.mprove.de/diplom/gui/kay77.html"],"use":["We build the tools we think with, like the map of this site.","../meta-factory.html#map"],"links":[["The Dynabook","https://en.wikipedia.org/wiki/Dynabook"]]},
   {"id":"giant-donella-meadows","group":"giants","folder":"Classic thinkers","label":"Donella Meadows","text":["In any system, a few places give you the most leverage. Most effort goes to the weak ones."],"idea":["Leverage Points: Places to Intervene in a System","https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/"],"use":["We fix how work is set up before we fix the work itself.","notes/structure-decides-what-matters.md"],"links":[]},
   {"id":"giant-james-c-scott","group":"giants","folder":"Classic thinkers","label":"James C. Scott","text":["Neat, top-down plans lose the local knowledge that made things work."],"idea":["Seeing Like a State","https://yalebooks.yale.edu/book/9780300078152/seeing-like-a-state/"],"use":["Notes drift from reality unless someone checks them against it.","../blog/when-the-notes-are-wrong.html"],"links":[]},
   {"id":"giant-richard-feynman","group":"giants","folder":"Classic thinkers","label":"Richard Feynman","text":["The first rule is that you must not fool yourself, and you are the easiest person to fool."],"idea":["Cargo Cult Science","https://calteches.library.caltech.edu/51/2/CargoCult.htm"],"use":["A claim stands only when we ran the check and can say how.","notes/reproduce-bugs-end-to-end.md"],"links":[]},
@@ -117,7 +117,7 @@
     ],
     [
      "All pages",
-     "../index.html#pages"
+     "../meta-factory.html#pages"
     ]
    ]
   },
@@ -440,7 +440,7 @@
    "links": [
     [
      "All pages",
-     "../index.html#pages"
+     "../meta-factory.html#pages"
     ],
     [
      "Harness flow map",

@@ -9,6 +9,7 @@
   {"path": "intent/index.html", "level": "public"},
   {"path": "blog/index.html", "level": "public"},
   {"path": "broman-os/index.html", "level": "public"},
+  {"path": "broman-os/meta-factory.html", "level": "public"},
   {"path": "broman-os/arena.html", "level": "public"},
   {"path": "broman-os/services/index.html", "level": "public"},
   {"path": "broman-os/try/index.html", "level": "public"},
