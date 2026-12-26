@@ -1934,7 +1934,7 @@ test('join page: a typical run reaches half built and sends nothing after the em
   expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
 
-test('home page: seven sections in order, the captain\'s hero line, the crew in words with no crew-shape pictures, a disabled "Opening soon" form while the Worker URL is a placeholder, marked placeholders for missing social accounts', async ({ page }) => {
+test('home page: seven sections in order, the captain\'s hero line, the crew in words with no crew-shape pictures, a disabled "Opening soon" form while the Worker URL is a placeholder, only real social accounts', async ({ page }) => {
   const requested = [];
   page.on('request', (r) => requested.push(r.url()));
   await page.goto('/broman-os/index.html');
@@ -1961,8 +1961,10 @@ test('home page: seven sections in order, the captain\'s hero line, the crew in 
   await expect(page.locator('#share-sample figure.card')).toHaveCount(1); // one sample card, for a made-up person
   await expect(page.locator('#share-sample')).toContainText('roast stays private unless you share the card');
   await expect(page.locator('#share-sample .card-cta')).toContainText('join the waitlist');
-  await expect(page.locator('#follow .ph')).toHaveCount(2);
-  await expect(page.locator('#follow .ph').first()).toContainText('PLACEHOLDER');
+  // only accounts that exist: GitHub and LinkedIn, no placeholder cards
+  await expect(page.locator('#follow .social > li')).toHaveCount(2);
+  await expect(page.locator('#follow')).not.toContainText(/PLACEHOLDER|Instagram|YouTube/);
+  await expect(page.locator('#ideas .cards a[href$="assessment-radar.html"] h3')).toHaveText('How We Score AI Tools: four rings, six areas, no hype');
   await expect(page.locator('form.wl-form button.wl-btn')).toHaveText('Opening soon');
   await expect(page.locator('form.wl-form button.wl-btn')).toBeDisabled();
   await expect(page.locator('body')).not.toContainText(/skydive|first 100/i);
