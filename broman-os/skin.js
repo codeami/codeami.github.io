@@ -1,6 +1,6 @@
 /* The one saved site-wide colour theme, kept in localStorage as "palette" (an id from the desktop app's theme list; the list below is generated
    by tools/gen-themes.mjs). Each theme is dark or light, and that decides the skin: "hud" (dark) or "calm" (light), kept as "skin" and as "broman-theme"
-   ("dark" or "light", shared with the harness posts) so older code and the posts agree. Also the map look (below).
+   ("dark" or "light", shared with the harness and concept blog posts) so older code and the posts agree. Also the map look (below).
    With no saved choice the theme is the app's default (Broman) for everyone, whatever the browser asks for; an older saved dark or light skin picks Broman or Rosé Pine Dawn.
    Every page loads this in the head, so data-palette, data-skin and data-theme are set before the body is drawn and no page flashes the wrong colours.
    The picker is a <select class="theme"> that takes the place of the old Dark/Light button (id "theme") and is added to any top bar without one;
@@ -79,7 +79,7 @@
   }
   function bind() {
     [].forEach.call(document.querySelectorAll("button.theme, button#theme"), function (b) { makePicker(b); });
-    // a top bar with no theme control gets the picker at the end of its links (the harness posts)
+    // a top bar with no theme control gets the picker at the end of its links (the harness and concept blog posts)
     [].forEach.call(document.querySelectorAll("header.tb .tb-links"), function (nav) {
       if (!nav.querySelector("select.theme")) nav.appendChild(makePicker(null));
     });

@@ -286,7 +286,7 @@ or `"light"` beside it, and `data-palette` names the colour theme (site.css read
 `broman-os/skin.js`, owns all three. Every page loads that file first in the head, so the
 saved theme is on `<html>` before the body is drawn and no page flashes the wrong colours. It
 reads `localStorage` (`palette`, then `broman-theme`, then `skin`, wrapped in try/catch) and, with no
-saved choice, uses Broman for everyone, whatever the browser asks for. The harness posts keep
+saved choice, uses Broman for everyone, whatever the browser asks for. The harness and concept blog posts keep
 the same choice as `broman-theme`, so a post and the rest of the site agree. The
 top-bar picker (`select.theme`, which replaces the old Dark and Light button) lists the 14 themes and saves the choice; a change
 in one tab reaches the others. No page sets `data-skin` in its markup.
