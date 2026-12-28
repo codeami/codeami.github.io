@@ -2099,3 +2099,24 @@ test('tester guide and privacy holding page: site look, 12 picture files, fixed 
   expect(privText).not.toMatch(/infinitary|infinibro|\bcompany\b|Ashish/i);
 });
 
+test('try page: how testing works sits under the form with four plain steps, no dates, no number of places, and no installer or folder link', async ({ page }) => {
+  expect(existsSync(join(root, 'broman-os/testers/index.html')), 'no separate testers page').toBe(false);
+  await page.goto('/broman-os/try/index.html');
+  const formBox = await page.locator('#join').boundingBox();
+  const how = page.locator('#how-testing-works');
+  await expect(how.locator('h2')).toHaveText('How testing works');
+  const howBox = await how.boundingBox();
+  expect(howBox.y, 'sits under the waitlist block').toBeGreaterThan(formBox.y);
+
+  const steps = how.locator('ol.try-steps > li');
+  await expect(steps).toHaveCount(4);
+  await expect(steps.nth(0)).toContainText('Join the list');
+  await expect(steps.nth(1)).toContainText('We write to you when there is room');
+  await expect(steps.nth(2)).toContainText('short tester agreement');
+  await expect(steps.nth(3)).toContainText('installer and the guide');
+
+  await expect(how.locator('a')).toHaveCount(0);
+  const text = await how.innerText();
+  expect(text).not.toMatch(/\b(January|February|March|April|May|June|July|August|September|October|November|December|202\d)\b|\b\d+\s*(testers|places|spots|seats)\b|drive\.google\.com|checksum|sha-?256|infinitary|infinibro|\bcompany\b/i);
+});
+
