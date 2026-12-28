@@ -120,7 +120,8 @@
   // ---- Step 1: join ----
   $('#f1').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = e.target, err = $('#e1');
+    const f = e.target, err = $('#e1'), errMail = $('#e1-mail');
+    if (errMail) errMail.hidden = true;
     const name = f.name.value.trim(), email = f.email.value.trim();
     if (!name || (ready && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       err.textContent = ready ? 'Please add your first name and a valid email.' : 'Please add your first name.'; err.hidden = false; return;
@@ -131,7 +132,20 @@
       btn.disabled = true;
       const ok = await send(who.email, '');
       btn.disabled = false;
-      if (!ok) { err.textContent = 'We could not save that. Please try again.'; err.hidden = false; return; }
+      if (!ok) {
+        err.textContent = 'We could not save that. Please try again.';
+        err.hidden = false;
+        if (errMail) {
+          errMail.textContent = 'Or email ';
+          const a = document.createElement('a');
+          a.href = 'mailto:bromanlabs@gmail.com';
+          a.textContent = 'bromanlabs@gmail.com';
+          errMail.appendChild(a);
+          errMail.appendChild(document.createTextNode(' to join the waiting list.'));
+          errMail.hidden = false;
+        }
+        return;
+      }
     }
     show(2);
   });

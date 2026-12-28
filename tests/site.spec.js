@@ -1232,15 +1232,21 @@ test('Meta-Factory page: no pending sign-up form until a working one exists', as
   await expect(page.locator('section.wl, form.wl-form')).toHaveCount(0);
 });
 
+const placeholderConfig = "window.BROMAN_WAITLIST = { endpoint: 'https://online-clients.PLACEHOLDER-SUBDOMAIN.workers.dev/' };";
+
 for (const url of ['/broman-os/index.html', '/broman-os/try/index.html']) {
-  if (url.includes('/try/')) test(`${url}: waitlist block hides the form and shows a plain email-us line while the form is a placeholder`, async ({ page }) => {
+  if (url.includes('/try/')) test(`${url}: waitlist block shows the live form by default, and falls back to a plain email-us line when the config is a placeholder`, async ({ page }) => {
     await page.goto(`${url}#join`);
     const block = page.locator('section.wl');
     await expect(block.locator('h2')).toHaveText('Join the beta');
-    await expect(block.locator('form.wl-form')).toBeHidden();
-    await expect(block.locator('a[href="mailto:bromanlabs@gmail.com"]')).toHaveText('bromanlabs@gmail.com');
-    await expect(block.locator('a[href="../guide/index.html"]')).toHaveText('tester guide');
+    await expect(block.locator('form.wl-form')).toBeVisible();
     await expect(block).not.toContainText('Google');
+
+    await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: placeholderConfig }));
+    await page.reload();
+    await expect(block.locator('form.wl-form')).toBeHidden();
+    await expect(block.locator('a[href="mailto:bromanlabs@gmail.com"]').first()).toHaveText('bromanlabs@gmail.com');
+    await expect(block.locator('a[href="../guide/index.html"]')).toHaveText('tester guide');
   });
 
   test(`${url}: no visible download link`, async ({ page }) => {
@@ -1285,15 +1291,49 @@ test('waitlist form: with the Worker URL set, it posts the email, answer, screen
   });
 });
 
-test('waitlist form: when the Worker cannot be reached it shows an error and lets the visitor try again', async ({ page }) => {
+test('waitlist form: when the Worker cannot be reached it shows an error with the email fallback and lets the visitor try again', async ({ page }) => {
   await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
   await page.route(WORKER_URL, (r) => r.abort());
+  for (const url of ['/broman-os/try/index.html', '/broman-os/index.html#join']) {
+    await page.goto(url);
+    await page.locator('form.wl-form input[type=email]').fill('someone@example.com');
+    await page.locator('form.wl-form button.wl-btn').click();
+    await expect(page.locator('form.wl-form .wl-err')).toBeVisible();
+    await expect(page.locator('form.wl-form .wl-err a[href="mailto:bromanlabs@gmail.com"]')).toHaveText('bromanlabs@gmail.com');
+    await expect(page.locator('form.wl-form button.wl-btn')).toBeEnabled();
+    await expect(page.locator('form.wl-form .wl-done')).toBeHidden();
+  }
+});
+
+test('try page: live receiver configured, fast two-line intro with form in view on 390 px, and 1200x630 orange-cube Open Graph preview', async ({ page }) => {
+  const cfgText = readFileSync(join(root, 'broman-os/waitlist.config.js'), 'utf8');
+  expect(cfgText).toContain('https://online-clients.rainaash.workers.dev/');
+  const tomlText = readFileSync(join(root, 'worker/wrangler.toml'), 'utf8');
+  expect(tomlText).toContain('18294809-9213-4e7b-9a1c-337fe08b0a93');
+
+  const ogPng = readFileSync(join(root, 'broman-os/try/og-try.png'));
+  expect(ogPng.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), 'valid PNG').toBe(true);
+  expect(ogPng.readUInt32BE(16), 'PNG width').toBe(1200);
+  expect(ogPng.readUInt32BE(20), 'PNG height').toBe(630);
+  expect(ogPng.length, 'under 300 KB for WhatsApp preview').toBeLessThan(300 * 1024);
+
   await page.goto('/broman-os/try/index.html');
-  await page.locator('input[type=email]').fill('someone@example.com');
-  await page.locator('button.wl-btn').click();
-  await expect(page.locator('.wl-err')).toBeVisible();
-  await expect(page.locator('button.wl-btn')).toBeEnabled();
-  await expect(page.locator('.wl-done')).toBeHidden();
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Join the Broman OS beta');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /crew of AI helpers on your own computer/i);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://codeami.github.io/broman-os/try/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://codeami.github.io/broman-os/try/og-try.png');
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+
+  const lines = await page.locator('.try-head .p-sub').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return Math.round(el.getBoundingClientRect().height / parseFloat(cs.lineHeight));
+  });
+  expect(lines, 'two-line description of Broman').toBe(2);
+
+  const btnBox = await page.locator('form.wl-form button.wl-btn').boundingBox();
+  expect(btnBox.y + btnBox.height, 'form submit button visible without scrolling far').toBeLessThanOrEqual(page.viewportSize().height);
 });
 
 test('launch page waitlist: after a sign-up the fields go away and only the thank-you shows', async ({ page }) => {
@@ -1831,7 +1871,7 @@ test('join page: opens on five short game stages, one screen each, by Next or th
   await page.keyboard.press('ArrowDown');
   await expect(stage(5).locator('h1')).toHaveText('Your data stays yours');
   await expect(stage(5)).toContainText('Coming later');
-  await expect(page.locator('#gnext')).toHaveText('Make my 2027 card');
+  await expect(page.locator('#gnext')).toHaveText('Join the waitlist');
   await page.click('#gnext');
   await expect(page.locator('#s1')).toBeVisible();
   await expect(page.locator('.j-step:visible')).toHaveCount(1);
@@ -1866,6 +1906,7 @@ test('join page: when the Worker refuses the sign-up, step 1 shows a retry messa
   await page.fill('#f1 [name=email]', 'asha@example.com');
   await page.click('#f1 button');
   await expect(page.locator('#e1')).toHaveText('We could not save that. Please try again.');
+  await expect(page.locator('#e1-mail a[href="mailto:bromanlabs@gmail.com"]')).toHaveText('bromanlabs@gmail.com');
   await expect(page.locator('#s1')).toBeVisible();
   await expect(page.locator('#s2')).toBeHidden();
   await expect(page.locator('#f1 button')).toBeEnabled();
@@ -1875,6 +1916,7 @@ test('join page: when the Worker refuses the sign-up, step 1 shows a retry messa
 });
 
 test('join page: preview mode asks for no email, shows an honest mailto line, sends nothing, shows one step at a time, no download', async ({ page }) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: placeholderConfig }));
   const sent = [];
   page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
   await openJoinStep1(page);
@@ -1949,7 +1991,7 @@ test('join page: a typical run reaches half built and sends nothing after the em
   expect(posts[0].postData()).not.toMatch(/Mira|Dev|marathon|Asha/);
 });
 
-test('home page: eight sections in order, the hero line, the tester section, the crew in words with no crew-shape pictures, an honest email-us waitlist line while the Worker URL is a placeholder, only real social accounts', async ({ page }) => {
+test('home page: eight sections in order, the hero line, the tester section, the crew in words with no crew-shape pictures, the live waitlist form, only real social accounts', async ({ page }) => {
   const requested = [];
   page.on('request', (r) => requested.push(r.url()));
   await page.goto('/broman-os/index.html');
@@ -1986,8 +2028,7 @@ test('home page: eight sections in order, the hero line, the tester section, the
   await expect(page.locator('#follow .social > li')).toHaveCount(2);
   await expect(page.locator('#follow')).not.toContainText(/PLACEHOLDER|Instagram|YouTube/);
   await expect(page.locator('#ideas .cards a[href$="assessment-radar.html"] h3')).toHaveText('How We Score AI Tools: four rings, six areas, no hype');
-  await expect(page.locator('form.wl-form')).toBeHidden();
-  await expect(page.locator('#join a[href="mailto:bromanlabs@gmail.com"]')).toHaveText('bromanlabs@gmail.com');
+  await expect(page.locator('form.wl-form')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/skydive|first 100/i);
   // with reduced motion (the test default) the flat 2D map shows and three.js is not loaded; the 3D button still starts it
   await page.waitForFunction(() => document.documentElement.classList.contains('brain-2d'), null, { timeout: 20000 });

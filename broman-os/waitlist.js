@@ -19,16 +19,18 @@
   for (const el of document.querySelectorAll('.wl-worker-only')) el.hidden = false;
   form.hidden = false;
 
+  const err = form.querySelector('.wl-err');
   const label = btn.textContent;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (err) err.hidden = true;
     btn.disabled = true;
     btn.textContent = 'Saving…';
     send(form.querySelector('[name=email]').value.trim(), form.querySelector('[name=use]').value.trim()).then((ok) => {
       if (!ok) {
         btn.disabled = false;
         btn.textContent = label;
-        form.querySelector('.wl-err').hidden = false;
+        if (err) err.hidden = false;
         return;
       }
       form.querySelector('.wl-fields').hidden = true;
