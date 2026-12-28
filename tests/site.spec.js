@@ -1268,7 +1268,6 @@ const routeWorker = async (page, posts) => {
 test('waitlist form: with the Worker URL set, it posts the email, answer, screen, language, time zone, referrer and page URL', async ({ page }) => {
   const posts = [];
   await routeWorker(page, posts);
-  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 404, body: '' }));
   await page.goto('/broman-os/try/index.html?utm_source=x#join');
   const form = page.locator('form.wl-form');
   await expect(form.locator('button.wl-btn')).toHaveText('Join the beta');
@@ -1389,33 +1388,24 @@ test('Why Broman OS: one comparison table and one short page for each tool, each
   }
 });
 
-test('waitlist: the saved message shows the download only when the trial zip is in the site', async ({ page }) => {
+test('waitlist: a successful save shows the thank-you, resets the button from Saving, and never requests a trial zip or link', async ({ page }) => {
+  expect(share.find((r) => r.path === 'broman-os/try/index.html')?.level).toBe('public');
+  const requests = [];
+  const badResponses = [];
+  page.on('request', (r) => requests.push(r.url()));
+  page.on('response', (r) => r.status() >= 400 && badResponses.push(`${r.status()}: ${r.url()}`));
   await routeWorker(page, []);
-  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 404, body: '' }));
   await page.goto('/broman-os/try/index.html');
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await page.locator('input[type="email"]').fill('someone@example.com');
   await page.locator('button.wl-btn').click();
   const done = page.locator('.wl-done');
-  await expect(done).toContainText('Your email is saved. Thank you.');
-  await expect(done).toContainText('We will write to you when your access is ready.');
+  await expect(done).toHaveText('Your email is saved. Thank you. We will write to you when your access is ready.');
   await expect(done.locator('a')).toHaveCount(0);
-});
-
-test('waitlist: when the trial zip is in the site, the saved message links it and shows its SHA-256', async ({ page }) => {
-  const hash = 'a'.repeat(64);
-  await routeWorker(page, []);
-  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip', (r) => r.fulfill({ status: 200, contentType: 'application/zip', body: '' }));
-  await page.route('**/broman-os/try/broman-os-trial-0.1.0.zip.sha256', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: `${hash}  broman-os-trial-0.1.0.zip\n` }));
-  await page.goto('/broman-os/try/index.html');
-  await page.locator('input[type="email"]').fill('someone@example.com');
-  await page.locator('button.wl-btn').click();
-  const done = page.locator('.wl-done');
-  await expect(done).toContainText('Your email is saved. Thank you.');
-  const link = done.locator('a');
-  await expect(link).toHaveText('Download Broman OS (trial)');
-  expect(new URL(await link.evaluate((a) => a.href)).pathname).toBe('/broman-os/try/broman-os-trial-0.1.0.zip');
-  await expect(done.locator('code')).toHaveText(`SHA-256: ${hash}`);
-  await expect(done).not.toContainText('We will write to you when your access is ready.');
+  await expect(page.locator('form.wl-form .wl-fields')).toBeHidden();
+  await expect(page.locator('form.wl-form button.wl-btn')).toHaveText('Join the beta');
+  expect(requests.filter((u) => /\.zip|\.sha256/i.test(u)), 'no trial zip or checksum requested').toEqual([]);
+  expect(badResponses, 'no 404 or failed response after save').toEqual([]);
 });
 
 test('broman-os pages: no price, plan or free/pro wording', () => {
