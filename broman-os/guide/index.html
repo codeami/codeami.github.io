@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script src="../skin.js"></script>
+<title>Broman OS tester guide · Broman OS</title>
+<meta name="description" content="Broman OS tester guide (version 0.3.0): your first ten minutes, seven step-by-step recipes, and settings, limits and privacy facts.">
+<meta name="purpose" content="The three Broman OS tester documents: first ten minutes, recipes, and settings, limits and privacy facts.">
+<link rel="icon" href="../kit/face.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../hud.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../panel.css">
+<link rel="stylesheet" href="../labs.css">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header class="p-nav lb">
+  <a class="p-brand" href="../index.html"><img src="../kit/face.svg" alt="Polychora Labs logo" width="28" height="28"><span>Broman OS</span> <span class="lb-by">Polychora Labs</span></a>
+  <nav aria-label="Broman OS"><a href="../index.html">Home</a><a href="index.html" aria-current="page">Tester guide</a><a href="../privacy/index.html">Privacy</a><button class="theme" id="theme" type="button"></button></nav>
+</header>
+
+<main class="gd-main" id="top">
+<p class="p-kicker"><span>Tester guide</span><span>Version 0.3.0</span></p>
+<h1>Broman OS tester guide</h1>
+<p class="gd-meta">Test version 0.3.0. Made by Polychora Labs. Written 28 December 2026.</p>
+<p>Thank you for testing. When something is confusing or broken, email <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>. Say what you pressed and what you saw. A screenshot helps. Leave private things out of it.</p>
+
+<nav class="gd-box" aria-label="Index">
+<b>What is here</b>
+<ol>
+<li><a href="#ten">Your first ten minutes</a>: start here</li>
+<li><a href="#recipes">Recipes</a>: seven jobs, step by step</li>
+<li><a href="#facts">Settings, limits and privacy facts</a></li>
+</ol>
+<ul class="gd-sublinks">
+<li><a href="#known">Known problems</a></li>
+<li><a href="#windows">On Windows</a></li>
+</ul>
+</nav>
+
+<div class="gd-box">
+<b>Three words the app uses</b>
+<ul>
+<li><b>First mate</b>: the helper you talk to.</li>
+<li><b>Crew</b>: the workers it hands jobs to.</li>
+<li><b>Card</b>: a small box that tells you something or asks you to choose.</li>
+</ul>
+<p>The app calls you <b>Captain</b>.</p>
+</div>
+
+<h2 id="ten">1. Your first ten minutes</h2>
+<p>You will install Broman OS on a Mac and get one answer from it. On Windows, read <a href="#windows">On Windows</a> first.</p>
+
+<div class="gd-box">
+<b>Have these ready</b>
+<ul>
+<li>A Mac with macOS 12 or newer.</li>
+<li>A ChatGPT Plus or Pro plan. This is the easiest start. Broman OS uses your own AI account.</li>
+<li>The internet.</li>
+</ul>
+</div>
+
+<div class="gd-step">
+<h3>Step 1. Install it</h3>
+<p>Open the file we sent you. A window opens. Drag <b>Broman OS</b> onto <b>Applications</b>.</p>
+<figure><img src="media/01-dmg-drag-to-applications.jpg" width="900" height="540" alt="The download window background: Drag to Applications, then open Broman OS"><figcaption>The background of the download window. The two icons sit on top of it.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 2. Open it</h3>
+<p>Open <b>Applications</b>. Double-click <b>Broman OS</b>. If the Mac asks whether you are sure, press <b>Open</b>.</p>
+</div>
+
+<div class="gd-step">
+<h3>Step 3. Choose where it lives</h3>
+<p>You see <b>Where should I live?</b> Press <b>This computer</b>.</p>
+<p>You may also see <b>Set your intent</b> or <b>Open the Bridge</b>. Leave them for later.</p>
+<figure><img src="media/02-where-should-i-live.jpg" width="760" height="360" alt="Three choices: This computer, Another computer, One already running"><figcaption>Press the box on the left.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 4. Pick your AI account</h3>
+<p>With ChatGPT Plus or Pro, press <b>Codex</b>. Claude works too, but your Mac needs the program <b>Claude Code</b> first.</p>
+<figure><img src="media/03-pick-ai-account-codex.jpg" width="840" height="300" alt="Buttons for each AI account, with Codex first"><figcaption>Codex is the first button.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 5. Sign in</h3>
+<p>Press <b>Browser login (default)</b>. Your web browser opens. Sign in to ChatGPT there. Then come back to Broman OS.</p>
+<p>If no browser opens, press <b>Open the sign-in page</b>.</p>
+<figure><img src="media/04-browser-login.jpg" width="600" height="170" alt="Choice of Browser login or Device code login"><figcaption>Use the first button.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 6. Make it ask you first</h3>
+<p>Do this before you give it any work.</p>
+<ol>
+<li>Press the gear at the top right, or press Command and comma.</li>
+<li>Stay on <b>General</b>. Find <b>Crew actions</b>.</li>
+<li>Choose <b>Ask first</b>. If it already says Ask first, leave it.</li>
+<li>Press the back arrow next to Settings.</li>
+</ol>
+<figure><img src="media/05-settings-crew-actions.jpg" width="1040" height="300" alt="The Crew actions row in Settings, General, with a drop-down list on the right"><figcaption>The Crew actions row. This picture shows Full access. Change it to Ask first. Tap to enlarge.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 7. Ask for one thing</h3>
+<p>You see <b>What should we work on first?</b> Press <b>Find something out</b>. The message box starts your sentence. Finish it, for example:</p>
+<p><code>Find out how to plan five simple dinners for one person</code></p>
+<p>Press the arrow to send. A card may ask for your yes before it goes to the web or runs something. Read it, then choose.</p>
+<figure><img src="media/06-what-to-work-on-first.jpg" width="640" height="230" alt="What should we work on first, with four starting buttons and the message box"><figcaption>Find something out is on the right.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 8. Wait a little</h3>
+<p>The first mate may answer at once, or give the job to a crew member. If you see <b>A crewmate is on it</b>, press <b>Got it</b>.</p>
+<figure class="phone"><img src="media/07-crewmate-is-on-it-card.jpg" width="580" height="510" alt="A note card saying A crewmate is on it, with a Got it button"><figcaption>Our pictures use a practice stand-in, not a real AI. Your words and answers will differ.</figcaption></figure>
+</div>
+
+<div class="gd-step">
+<h3>Step 9. Read your first answer</h3>
+<p>A card comes back with what it found, or with a question. Read it. Press one of its buttons. To say something else, type in <b>anything to add?</b></p>
+<figure class="phone"><img src="media/08-first-decision-card.jpg" width="580" height="360" alt="A decision card with three buttons"><figcaption>A card from the practice stand-in. It was for a different job.</figcaption></figure>
+</div>
+
+<p><b>Done.</b> You have your first result. Closing the window does not stop the work. To stop it, see <a href="#r7">Stop Broman OS completely</a>.</p>
+
+<div class="gd-box" id="windows">
+<h3>On Windows</h3>
+<p>The Windows version has had much less testing than the Mac one. It needs Windows 11 on an Intel or AMD 64-bit PC.</p>
+<ol>
+<li>If your browser says the file is not commonly downloaded, choose <b>Keep</b>, then <b>Keep anyway</b>.</li>
+<li>Open the file. On <b>Windows protected your PC</b>, choose <b>More info</b>, then <b>Run anyway</b>. We have not signed it yet.</li>
+<li>If <b>Smart App Control</b> blocks it, stop and tell us. Do not turn it off.</li>
+<li>It installs for you only and needs no admin password. If it asks to install Git for Windows, say yes.</li>
+<li>Carry on from <a href="#ten">Step 3</a>. Some screens may look a little different.</li>
+</ol>
+<p>For Claude on Windows, Claude Code must be installed in Windows itself. A copy inside WSL does not count.</p>
+</div>
+<p class="gd-up"><a href="#top">Back to the top</a></p>
+
+<h2 id="recipes">2. Recipes</h2>
+
+<h3 id="r1">Work on a folder on your computer</h3>
+<ol>
+<li>Make a copy of the folder. Use the copy while testing.</li>
+<li>On a new install, press <b>Work in a folder on my computer</b>. Later, just type in the message box.</li>
+<li>Say which folder, and what you want done.</li>
+<li>Press the arrow.</li>
+<li>Answer the cards as they come.</li>
+</ol>
+
+<h3 id="r2">Choose what the crew may do without asking</h3>
+<ol>
+<li>Open <b>Settings</b>, then <b>General</b>.</li>
+<li>Find <b>Crew actions</b>.</li>
+<li>Choose <b>Ask first</b> to say yes on a card before commands and web requests.</li>
+<li>Or choose <b>Automatic review</b> to let a reviewer check them for you.</li>
+<li>Or choose <b>Full access</b> to let everything run.</li>
+</ol>
+
+<h3 id="r3">Set a spending limit</h3>
+<ol>
+<li>Open <b>Settings</b>, then <b>Intelligence</b>.</li>
+<li>Find <b>Ask before a task spends more than</b>.</li>
+<li>Make sure its switch is on.</li>
+<li>Type your amount in dollars.</li>
+<li>When a task passes it, a card asks you: allow more, set no limit for this task, or stop.</li>
+</ol>
+<p class="gd-meta">The amount is the app's estimate, not your bill. Check your AI account for real charges.</p>
+
+<h3 id="r4">Join your phone</h3>
+<p>You need the phone app from us. Put the phone and the computer on the same Wi-Fi.</p>
+<ol>
+<li>On the computer, open <b>Settings</b>, then <b>Devices</b>.</li>
+<li>Press <b>Add</b>, then <b>A phone</b>. A code appears. It works once.</li>
+<li>On the phone, press <b>Scan the code</b> and point the camera at it. Or press <b>Copy link</b> on the computer and use <b>Paste its link</b> on the phone.</li>
+<li>Check the name, then press <b>Join</b>.</li>
+</ol>
+<figure class="phone"><img src="media/09-android-paste-its-link.jpg" width="351" height="780" alt="Android phone: the Paste its link box"><figcaption>Android: Paste its link.</figcaption></figure>
+<figure class="phone"><img src="media/10-iphone-join-computer.jpg" width="359" height="780" alt="iPhone asking to join, with Cancel and Join buttons"><figcaption>iPhone: check, then Join. The name here is from our test.</figcaption></figure>
+
+<h3 id="r5">Answer a card from your phone</h3>
+<ol>
+<li>Open the app. Keep the computer on and awake.</li>
+<li>Read the card on the home screen. It may take a few seconds to fill in.</li>
+<li>Press one of its buttons.</li>
+<li>Or type in <b>anything to add?</b> and press the arrow.</li>
+</ol>
+<figure class="phone"><img src="media/11-iphone-card-thread.jpg" width="359" height="780" alt="A card thread on an iPhone with your message and the first mate's reply"><figcaption>Your words, then the first mate's reply.</figcaption></figure>
+
+<h3 id="r6">Try the phone app with made-up work</h3>
+<p>No computer is needed.</p>
+<ol>
+<li>Open the app.</li>
+<li>Press <b>Look around a sample</b>. On iPhone, scroll down to find it.</li>
+<li>Press a button on a card, or type a message.</li>
+<li>Press <b>Leave the sample</b> when you are done.</li>
+</ol>
+<figure class="phone"><img src="media/12-android-sample-card.jpg" width="351" height="780" alt="Android sample screen with a made-up decision card"><figcaption>The sample says at the top that the work is made up.</figcaption></figure>
+
+<h3 id="r7">Stop Broman OS completely</h3>
+<p>Quitting closes only the window. The first mate and crew keep working.</p>
+<ol>
+<li>Open <b>Settings</b>, then <b>General</b>.</li>
+<li>Find <b>Your first mate keeps working without this window</b>.</li>
+<li>Press <b>Stop</b>.</li>
+<li>Press <b>Confirm stop</b>.</li>
+</ol>
+<p>They start again the next time you open Broman OS.</p>
+<p class="gd-up"><a href="#top">Back to the top</a></p>
+
+<h2 id="facts">3. Settings, limits and privacy facts</h2>
+
+<h3>Main settings on the computer</h3>
+<p class="gd-meta">On a phone, slide the tables sideways to see all of them.</p>
+<div class="gd-scroll"><table class="gd-table wide">
+<thead><tr><th scope="col">Setting</th><th scope="col">Starts as</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><b>Start at login</b><br><span class="gd-meta">General</span></td><td>Off</td><td>Starts your first mate and crew when you sign in to the computer.</td></tr>
+<tr><td><b>Notify me when my first mate needs me</b><br><span class="gd-meta">General</span></td><td>On</td><td>A quiet notice on your computer while the window is in the background.</td></tr>
+<tr><td><b>Crew actions</b><br><span class="gd-meta">General</span></td><td>Full access. We ask you to choose Ask first.</td><td><b>Full access</b>: commands and edits run without asking. <b>Automatic review</b>: a reviewer checks commands, web requests and edits outside the working folder. <b>Ask first</b>: you say yes on a card for those, and before anything is sent through a connected service. In every choice, reading files and editing inside the working folder run without asking.</td></tr>
+<tr><td><b>Dictation</b><br><span class="gd-meta">General</span></td><td>On, right Option key</td><td>Talk instead of typing.</td></tr>
+<tr><td><b>Diagnostics</b><br><span class="gd-meta">General</span></td><td>On</td><td>Usage counts. If the row says <b>This build has nowhere to send them</b>, nothing leaves. You can turn it off.</td></tr>
+<tr><td><b>Purge task data</b><br><span class="gd-meta">General</span></td><td>Button</td><td>Deletes every task with its notes and cards, and what the crew learned. Keeps projects, sign-ins and settings. Cannot be undone.</td></tr>
+<tr><td><b>Reset Broman OS</b><br><span class="gd-meta">General</span></td><td>Button</td><td>Deletes what Broman OS keeps on this computer, including sign-ins and paired phones. Your own project folders stay.</td></tr>
+<tr><td><b>Theme, text size, Language</b><br><span class="gd-meta">Appearance</span></td><td>Broman theme, dark, 100%, English</td><td>How the app looks. The language also changes how the crew writes to you.</td></tr>
+<tr><td><b>AI subscriptions</b><br><span class="gd-meta">Intelligence</span></td><td>None until you add one</td><td>Your AI accounts. The first mate's model is chosen for you unless you pick one.</td></tr>
+<tr><td><b>Ask before a task spends more than</b><br><span class="gd-meta">Intelligence</span></td><td>On, $50 (estimate)</td><td>The task pauses and asks you. A project or task with its own limit still uses that one.</td></tr>
+<tr><td><b>Web search</b><br><span class="gd-meta">Intelligence</span></td><td>On, includes Exa Free</td><td>Where the crew searches. Each source has its own switch.</td></tr>
+<tr><td><b>A phone</b><br><span class="gd-meta">Devices, then Add</span></td><td>No phone joined</td><td>Shows the code and link that join your phone.</td></tr>
+</tbody>
+</table></div>
+<p class="gd-meta">Other tabs: Panels, Keyboard, Projects, Runbooks, Usage, Automation, Integrations and Secrets.</p>
+
+<h3>Settings on the phone</h3>
+<div class="gd-scroll"><table class="gd-table">
+<thead><tr><th scope="col">Side</th><th scope="col">What is there</th></tr></thead>
+<tbody>
+<tr><td><b>First mate</b></td><td>Your computer (leave or forget it), Projects, Intelligence, Runbooks, Usage, Automation, Integrations. There is no Crew actions here. Change that on the computer.</td></tr>
+<tr><td><b>This phone</b></td><td>Appearance (theme follows the phone), Swipe to decide (off), Secrets approvals when offered, About. There is no Notifications row in this test version.</td></tr>
+</tbody>
+</table></div>
+
+<h3>What this test version cannot do yet</h3>
+<ul>
+<li><b>No alerts on your phone.</b> It does not buzz when a card arrives. Open the app to look. The computer has its own notice setting.</li>
+<li><b>No sharing a card as a link.</b></li>
+<li><b>No feedback button.</b> Email <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>. A flag may show on phone cards, but it cannot send reports yet.</li>
+<li><b>No updates by itself.</b> <b>Check for updates</b> finds nothing. We send you a new file. Install it over the old one; your work stays.</li>
+<li><b>No store listing.</b> The phone apps are not in the App Store or Google Play. We send them to testers.</li>
+<li><b>No sample on the computer.</b> Without an AI account, the crew cannot work. Only the Set your intent questions work.</li>
+<li><b>Calls need their own voice model.</b> A Grok plan, a Gemini key, or an OpenAI, Amazon Bedrock or OpenRouter connection. A ChatGPT sign-in does not give call voice. Your provider may charge.</li>
+<li><b>Your computer must stay on and awake</b> for the phone to work. Away from home, both need a private network such as Tailscale.</li>
+</ul>
+
+<h3>What you need</h3>
+<div class="gd-scroll"><table class="gd-table">
+<thead><tr><th scope="col">Device</th><th scope="col">Oldest that works</th></tr></thead>
+<tbody>
+<tr><td>Mac</td><td>macOS 12</td></tr>
+<tr><td>Windows PC</td><td>Windows 11, 64-bit Intel or AMD (early version)</td></tr>
+<tr><td>iPhone or iPad</td><td>iOS or iPadOS 18</td></tr>
+<tr><td>Android phone</td><td>Android 10</td></tr>
+</tbody>
+</table></div>
+<p>AI accounts that can run the first mate: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with a key, Amazon Bedrock, or your own API connection. Antigravity and Cursor can run crew only.</p>
+
+<h3 id="privacy">Privacy: what leaves your computer</h3>
+<p class="gd-meta">On a phone, slide the table sideways to see when each thing is sent.</p>
+<div class="gd-scroll"><table class="gd-table wide">
+<thead><tr><th scope="col">Goes to</th><th scope="col">What</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><b>Your AI provider</b></td><td>Your words, and what the model reads for the job: files, web pages, connected mail.</td><td>Whenever the first mate or crew works.</td></tr>
+<tr><td><b>Your AI provider</b></td><td>A check of how much of your plan is used, with your sign-in.</td><td>By itself, about every 5 minutes (Claude, ChatGPT, Grok, Kimi, Copilot, OpenCode Go).</td></tr>
+<tr><td><b>pi.dev</b>, a model list service</td><td>A request for new model names. No sign-in is sent.</td><td>By itself, at most every 4 hours, and when you ask.</td></tr>
+<tr><td><b>GitHub</b>, a public page run by another developer</td><td>Downloads a list of suggested AI models. Your work is not sent. GitHub sees your network address.</td><td>At start, then about once a day.</td></tr>
+<tr><td><b>Exa</b>, a search service</td><td>Search words. Exa may keep them.</td><td>When the crew searches and no source ahead of it answers. On until you switch it off.</td></tr>
+<tr><td><b>Websites</b></td><td>The crew's visit, like your own visit.</td><td>When a job needs a site.</td></tr>
+<tr><td><b>Anywhere a command reaches</b></td><td>Whatever that command sends.</td><td>When the crew runs commands. Ask first lets you see them before.</td></tr>
+<tr><td><b>Hugging Face</b></td><td>A download of the voice typing model.</td><td>Only after you press Download.</td></tr>
+<tr><td><b>Your voice provider</b></td><td>What you say, the card in front, and the replies.</td><td>Only on a call you approved.</td></tr>
+<tr><td><b>Services you connect</b></td><td>What you ask of them. Google sign-in asks for mail, calendar and all of Drive. GitHub, GitLab or Bitbucket get code and changes. Slack, X and other tools get what you send.</td><td>Only if you connect them.</td></tr>
+<tr><td><b>Extra decision models</b></td><td>The facts of a decision.</td><td>Only if you turn one on and approve it.</td></tr>
+<tr><td><b>Tailscale</b></td><td>Network details of your devices.</td><td>Only if you turn it on.</td></tr>
+<tr><td><b>Your employer</b></td><td>A usage report, which can include your Claude email.</td><td>Only if your employer already set up Claude Code reporting on this computer.</td></tr>
+</tbody>
+</table></div>
+<p>AI makers' own programs, such as Claude Code, may send their own data. We cannot see or control that.</p>
+
+<h3>Privacy: what does not leave</h3>
+<ul>
+<li>We run no cloud copy of your files. You need no Broman account.</li>
+<li>This test version is not set up to send Polychora Labs any usage data.</li>
+<li>The sound from voice typing stays on your computer.</li>
+<li>No phone alert server and no card sharing server is used.</li>
+<li>No update check is made.</li>
+</ul>
+
+<h3>Where your things are kept</h3>
+<ul>
+<li>Mac: <code>~/Library/Application Support/broman-os-desktop</code></li>
+<li>Windows: <code>%APPDATA%\broman-os-desktop</code></li>
+<li>Tasks and conversations are in a database that is <b>not encrypted</b>.</li>
+<li>ChatGPT and Grok sign-ins made in the app, and keys for your own API connection, are in files that only your computer account can read. They are <b>not encrypted</b>.</li>
+<li>Claude's sign-in is kept by Claude Code, in the Mac's Keychain.</li>
+<li>Google and GitHub sign-ins, tool keys and saved Secrets are <b>encrypted</b>.</li>
+<li>Your phone keeps its link to the computer and your settings. Its Home Screen widget also keeps card and task titles.</li>
+<li>Deleting the data folder does not remove everything. Saved passwords, logs, caches and Claude's own folders stay. Email us if you want the full steps.</li>
+</ul>
+<p class="gd-meta">These facts come from reading the app's code. We did not record its network traffic.</p>
+<p class="gd-up"><a href="#top">Back to the top</a></p>
+
+<h2 id="known">Known problems</h2>
+<p>You do not need to report these. Tell us if one stops you.</p>
+<h3>On the computer</h3>
+<ul>
+<li>Task codes such as <b>SCR-1</b> are only labels.</li>
+<li data-fix="help-links">If a help link opens pages about a different app, do not download anything there.</li>
+</ul>
+<h3>On the phone</h3>
+<ul>
+<li data-fix="iphone-camera">iPhone: if you said no to the camera, allow it in the iPhone's Settings, or use <b>Paste its link</b>.</li>
+<li data-fix="code-where">"Under A phone in Devices" means: on the computer, Settings, Devices, Add, A phone.</li>
+<li data-fix="address">Skip <b>Join by its address</b>. It is for technical set-ups and does not cover Windows.</li>
+<li data-fix="download-link">Ignore <b>Get Broman OS for your computer</b>. Use the file we sent you.</li>
+<li data-fix="sample-photos">A sample card talks about two photos but shows none.</li>
+<li data-fix="widget">The widget may say "0 Waiting on you" above a card that is waiting.</li>
+</ul>
+
+<p class="gd-meta">Questions: <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a></p>
+<p class="gd-up"><a href="#top">Back to the top</a></p>
+</main>
+
+<footer class="p-foot lb-foot">
+  <p>Broman OS, made by Polychora Labs · <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a></p>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="index.html" aria-current="page">Tester guide</a></li>
+    <li><a href="../privacy/index.html">Privacy</a></li>
+    <li><a href="../features/index.html">Features</a></li>
+    <li><a href="../why/index.html">Why Broman OS</a></li>
+  </ul>
+</footer>
+<script defer src="guide.js"></script>
+</body>
+</html>

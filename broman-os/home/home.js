@@ -59,12 +59,15 @@
     if (c && window.__brain) window.__brain.flyTo(c.id);
   };
 
-  /* ---------- waitlist forms: same Worker as the join page; with the placeholder URL they say "Opening soon" and send nothing ---------- */
+  /* ---------- waitlist forms: same Worker as the join page; with the placeholder URL a plain email-us line shows instead of a form ---------- */
   var send = window.BROMAN_WAITLIST_SEND || { ready: false };
   var f = document.querySelector("form.wl-form");
   if (f) (function () {
     var btn = f.querySelector(".wl-btn"), done = f.querySelector(".wl-done"), err = f.querySelector(".wl-err"), label = btn.textContent;
-    if (!send.ready) { btn.textContent = "Opening soon"; btn.disabled = true; f.dataset.state = "opening-soon"; return; }
+    if (!send.ready) { f.hidden = true; f.dataset.state = "email-fallback"; return; }
+    [].forEach.call(document.querySelectorAll(".wl-honest"), function (e) { e.hidden = true; });
+    [].forEach.call(document.querySelectorAll(".wl-worker-only"), function (e) { e.hidden = false; });
+    f.hidden = false;
     f.addEventListener("submit", function (e) {
       e.preventDefault(); if (err) err.hidden = true; btn.disabled = true; btn.textContent = "Saving…";
       send.send(f.querySelector("[name=email]").value.trim(), (f.querySelector("[name=use]") || {}).value || "").then(function (ok) {

@@ -1,0 +1,30 @@
+/* Broman OS tester guide (broman-os/guide/).
+   Uses only role tokens from ../hud.css (../site.css) and spacing steps 3, 6, 12, 16, 24px.
+   Works in every dark and light theme via ../skin.js. */
+.gd-main { max-width: var(--card-max); margin: 0 auto; padding: var(--s-xl) var(--gutter) 48px; font: 16px/1.55 var(--f-read); color: var(--ink); }
+.gd-main h1 { margin: var(--s-sm) 0 var(--s-md); font: 600 clamp(1.75rem, 5vw, 2.3rem)/1.15 var(--f-head); letter-spacing: -.01em; }
+.gd-main h2 { margin: 36px 0 var(--s-md); padding-top: var(--s-lg); border-top: 1px solid var(--line-2); font: 600 1.35rem/1.25 var(--f-head); color: var(--accent); }
+.gd-main h3 { margin: var(--s-xl) 0 var(--s-sm); font: 600 1.08rem/1.25 var(--f-head); color: var(--ink); }
+.gd-main p { margin: var(--s-sm) 0; }
+.gd-main ol, .gd-main ul { margin: var(--s-sm) 0; padding-left: 22px; }
+.gd-main li { margin: var(--s-xs) 0; }
+.gd-main a { color: var(--accent); }
+.gd-main code { padding: 1px 6px; font: .88em var(--font-mono); background: var(--accent-dim); border-radius: 4px; overflow-wrap: anywhere; }
+.gd-meta { color: var(--mute); font-size: .92rem; }
+.gd-box { margin: var(--s-lg) 0; padding: var(--s-md) var(--s-lg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.gd-box h3 { margin-top: 0; }
+.gd-sublinks { display: flex; flex-wrap: wrap; gap: var(--s-md); margin: var(--s-sm) 0 0; padding: 0; list-style: none; }
+.gd-step { margin: var(--s-xl) 0; }
+.gd-main figure { margin: var(--s-md) 0; padding: var(--s-md); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.gd-main figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; cursor: zoom-in; }
+.gd-main figure.phone img { max-width: 290px; }
+.gd-main figure.zoom img { width: 220%; max-width: none; cursor: zoom-out; }
+.gd-main figure.phone.zoom img { width: 160%; }
+.gd-main figcaption { position: sticky; left: 0; margin-top: var(--s-sm); font-size: .88rem; color: var(--mute); }
+.gd-scroll { overflow-x: auto; margin: var(--s-md) 0; border: 1px solid var(--line); border-radius: 8px; }
+.gd-table { width: 100%; border-collapse: collapse; font-size: .93rem; background: var(--bg); }
+.gd-table.wide { min-width: 34rem; }
+.gd-table th, .gd-table td { padding: var(--s-sm) var(--s-md); text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.gd-table th { background: var(--sunk); color: var(--ink); font: 600 .88rem/1.3 var(--f-ui); }
+.gd-table tbody tr:nth-child(even) td { background: var(--panel); }
+.gd-up { margin-top: var(--s-lg); font-size: .9rem; }

@@ -1,6 +1,7 @@
 /* Join page: role tokens from ../kit/tokens.css (hud = dark, calm = light, set from prefers-color-scheme in the head). */
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--f-read); }
+a { color: var(--accent-text, var(--accent)); }
 .j-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-md); padding: var(--s-md) var(--s-lg); border-bottom: 1px solid var(--line); }
 .j-brand { display: flex; align-items: center; gap: var(--s-md); color: var(--ink); text-decoration: none; font-weight: 700; }
 .j-brand small { font-weight: 400; color: var(--mute); }

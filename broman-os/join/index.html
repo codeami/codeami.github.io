@@ -73,13 +73,15 @@
 
 <section id="s1" class="j-step" aria-labelledby="h1">
 <h1 id="h1">Join the waitlist</h1>
-<p class="j-lead">We are building Broman. Early access opening soon. Register, and you are first in line when it opens.</p>
+<p class="j-lead wl-honest">Email us at <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a> to join the waiting list. Below, add your first name to make your 2027 goals card in your browser.</p>
+<p class="j-lead wl-worker-only" hidden>We are building Broman. Early access opening soon. Register, and you are first in line when it opens.</p>
 <form id="f1" novalidate>
 <label>First name<input name="name" required autocomplete="given-name" maxlength="60"></label>
-<label>Email<input name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
-<p class="j-note" id="n1">We save your email, country and device type to contact you about early access. Nothing else.</p>
+<label class="wl-worker-only" hidden>Email<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
+<p class="j-note wl-honest">Nothing is sent from this page. Your name and answers stay in this browser.</p>
+<p class="j-note wl-worker-only" id="n1" hidden>We save your email, country and device type to contact you about early access. Nothing else.</p>
 <p class="j-err" id="e1" role="alert" hidden></p>
-<button class="j-btn" type="submit">Join the waitlist</button>
+<button class="j-btn" type="submit">Make my 2027 card</button>
 </form>
 </section>
 
@@ -130,7 +132,8 @@
 
 <section class="j-priv" aria-labelledby="hp">
 <h2 id="hp">Privacy</h2>
-<p>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from and the page URL in our own list, which only the Broman Labs team can open. We store no IP address and use no cookies. Your first name and answers stay in your browser. We never sell your data. To have it deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
+<p class="wl-honest">Nothing is sent from this page. Your first name and answers stay in your browser, and we use no cookies. Questions or waiting list: <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p>
+<p class="wl-worker-only" hidden>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from and the page URL in our own list, which only the Polychora Labs team can open. We store no IP address and use no cookies. Your first name and answers stay in your browser. We never sell your data. To have it deleted, write to <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p>
 <p class="j-by">Ashish Raina, Broman Labs</p>
 </section>
 </main>

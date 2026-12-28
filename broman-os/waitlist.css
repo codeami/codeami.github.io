@@ -11,3 +11,5 @@
 .wl-btn:disabled { cursor: default; opacity: .75; }
 .wl-note { margin: 0; font-size: 13px; color: var(--mute); }
 .wl-done { margin: 0; font-weight: 600; }
+.wl-honest a { color: var(--accent); }
+.wl-form[hidden], .wl-honest[hidden], .wl-worker-only[hidden] { display: none; }

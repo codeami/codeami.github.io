@@ -37,7 +37,7 @@
     <p class="sm-kicker">Broman · early access opening soon</p>
     <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You review and decide.</h1>
     <p class="sm-lede">Broman plans the job, has another model check it, and asks you before anything counts.</p>
-    <p class="sm-actions"><a class="sm-btn" href="#join">Join the waitlist</a> <a class="sm-link" href="#crew">Meet the crew</a></p>
+    <p class="sm-actions"><a class="sm-btn" href="#join">Join the waitlist</a> <a class="sm-link" href="#testers">Testing Broman?</a> <a class="sm-link" href="#crew">Meet the crew</a></p>
   </div>
   <div class="brain-controls">
     <div class="brain-toggle" role="group" aria-label="View" hidden><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
@@ -52,6 +52,16 @@
     </div>
     <div class="hud-card" id="hud-card" aria-live="polite"><p class="hud-hint">Nothing picked yet. Tap a named star, or drag the map.</p></div>
     <a class="hud-own" href="#join">Map your own</a>
+  </div>
+</section>
+
+<!-- 1b. For testers and people arriving from the phone app -->
+<section id="testers" class="sec alt" aria-labelledby="testers-h">
+  <div class="wrap narrow">
+    <p class="kick">For testers</p>
+    <h2 id="testers-h">Testing Broman? Use the link we sent you.</h2>
+    <p class="lead">Broman OS runs on your Mac or Windows PC, and the iPhone and Android apps connect to your computer so you can read and answer cards from your phone.</p>
+    <p class="testers-actions"><a class="btn" href="guide/index.html">Read the tester guide</a> <a class="btn alt" href="mailto:bromanlabs@gmail.com">Email bromanlabs@gmail.com</a></p>
   </div>
 </section>
 
@@ -157,10 +167,10 @@
       <li><a href="blog/one-harness-for-every-agent.html"><h3>One harness for every agent, model and machine</h3><p>One base map every tool loads first, and a way to rebuild it on each Mac.</p></a></li>
       <li><a href="blog/second-brain-page.html"><h3>My second brain on one page</h3><p>My whole agent setup as rings around one file.</p></a></li>
       <li><a href="blog/when-the-notes-are-wrong.html"><h3>When the notes are wrong</h3><p>What an agent does when a note is out of date.</p></a></li>
-      <li class="soon"><a href="blog/hindsight-memory.html"><h3>Hindsight memory</h3><p>How a crew remembers what worked and what did not.</p></a></li>
-      <li class="soon"><a href="blog/ontology-hand-index.html"><h3>The ontology and the hand index</h3><p>Two ways to keep a big pile of notes findable.</p></a></li>
-      <li class="soon"><a href="blog/assessment-radar.html"><h3>How We Score AI Tools: four rings, six areas, no hype</h3><p>Sort each tool into Adopt, Trial, Assess or Hold across six areas, so the choice is a plain list you can check.</p></a></li>
-      <li class="soon"><a href="blog/human-psychology-clean-asks.html"><h3>Human psychology and clean asks</h3><p>Why a clear, small ask gets a better answer from people and from AI.</p></a></li>
+      <li><a href="blog/hindsight-memory.html"><h3>Hindsight memory</h3><p>How a crew remembers what worked and what did not.</p></a></li>
+      <li><a href="blog/ontology-hand-index.html"><h3>The ontology and the hand index</h3><p>Two ways to keep a big pile of notes findable.</p></a></li>
+      <li><a href="blog/assessment-radar.html"><h3>How We Score AI Tools: four rings, six areas, no hype</h3><p>Sort each tool into Adopt, Trial, Assess or Hold across six areas, so the choice is a plain list you can check.</p></a></li>
+      <li><a href="blog/human-psychology-clean-asks.html"><h3>Human psychology and clean asks</h3><p>Why a clear, small ask gets a better answer from people and from AI.</p></a></li>
     </ul>
     <p class="center"><a class="btn alt" href="blog/index.html">All posts</a></p>
   </div>
@@ -183,8 +193,9 @@
 <section id="join" class="sec join" aria-labelledby="join-h">
   <div class="wrap narrow">
     <h2 id="join-h">Join the waitlist</h2>
-    <p class="lead">Early access opening soon. Join the list and you are first in line.</p>
-    <form class="wl-form" novalidate>
+    <p class="lead wl-honest">Early access is opening soon. Email us at <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a> and tell us what you would use Broman for.</p>
+    <p class="lead wl-worker-only" hidden>Early access opening soon. Join the list and you are first in line.</p>
+    <form class="wl-form" novalidate hidden>
       <div class="wl-fields">
         <label class="wl-field">Email<input name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
         <label class="wl-field">What would you use it for? <small>(optional)</small><input name="use" maxlength="140"></label>
@@ -201,8 +212,9 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p>Broman is built by Polychora Labs. <a href="meta-factory.html">The Software Meta-Factory</a> · <a href="blog/index.html">Blog</a> · <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="https://github.com/codeami">GitHub</a></p>
-    <p>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?" in our own list, which only the Broman Labs team can open. We store no IP address and use no cookies. We never sell your data. To have it deleted, write to <span class="j-mail">rainaash@gmail.com</span>.</p>
+    <p>Broman is built by Polychora Labs. <a href="guide/index.html">Tester guide</a> · <a href="privacy/index.html">Privacy</a> · <a href="meta-factory.html">The Software Meta-Factory</a> · <a href="blog/index.html">Blog</a> · <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="https://github.com/codeami">GitHub</a></p>
+    <p class="wl-honest">This site uses no cookies and stores no visitor data. Questions or waiting list: <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p>
+    <p class="wl-worker-only" hidden>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?" in our own list, which only the Polychora Labs team can open. We store no IP address and use no cookies. We never sell your data. To have it deleted, write to <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p>
   </div>
 </footer>
 
