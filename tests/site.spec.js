@@ -1359,9 +1359,9 @@ test('product pages: one bar (Features, Why Broman OS, Join the beta) and one fo
     await expect(bar.locator('.p-brand img'), file).toHaveAttribute('src', /kit\/face\.svg$/);
     await expect(page.locator('link[rel="icon"]'), file).toHaveAttribute('href', /kit\/face\.svg$/);
     const foot = page.locator('footer.lb-foot a');
-    await expect(foot, file).toHaveText(['Features', 'Why Broman OS', 'Join the beta']);
-    const paths = await foot.evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-    expect(paths, file).toEqual(['/broman-os/features/index.html', '/broman-os/why/index.html', '/broman-os/try/index.html']);
+    await expect(foot, file).toHaveText(['Features', 'Why Broman OS', 'Join the beta', 'Polychora Labs']);
+    const paths = await foot.evaluateAll((as) => as.map((a) => (new URL(a.href).origin === location.origin ? new URL(a.href).pathname : a.href)));
+    expect(paths, file).toEqual(['/broman-os/features/index.html', '/broman-os/why/index.html', '/broman-os/try/index.html', 'https://polychora-labs.pages.dev/']);
     expect(await bar.evaluate((b) => b.scrollWidth <= b.clientWidth + 1), `${file}: bar fits the width`).toBe(true);
   }
 });
@@ -1370,8 +1370,40 @@ test('Features: the five ways of working, each stated as an outcome', async ({ p
   await page.goto('/broman-os/features/index.html');
   await expect(page.locator('h1')).toContainText('Put an AI crew to work');
   await expect(page.locator('#ways ~ ul h3, #ways + ul h3')).toHaveText([
-    'Your secrets are never shared', 'Any AI providers', 'A council of models', 'Nothing happens without your yes', 'Tests checked by another model',
+    'No Broman cloud copy', 'Any AI providers', 'A council of models', 'You choose what waits for your yes', 'Checked at the Careful setting',
   ]);
+});
+
+test('Broman pages: careful Crew actions and Careful-review wording, no absolute claims, and footer links to Polychora Labs', async ({ page }) => {
+  const carefulPages = [
+    'broman-os/index.html',
+    ...productPageList,
+    'broman-os/guide/index.html',
+    'broman-os/privacy/index.html',
+    'broman-os/join/index.html',
+    'broman-os/meta-factory.html',
+    'broman-os/services/index.html',
+  ];
+  const absoluteClaims = /nothing (ever )?(leaves your computer|happens) without your yes|your secrets are never shared|always asks|safe by default|waits for your yes before anything goes out|starts on Full access|so change it first|Full access\. We ask you to choose Ask first/i;
+  for (const file of carefulPages) {
+    const html = readFileSync(join(root, file), 'utf8');
+    expect(html.match(absoluteClaims)?.[0] ?? null, `${file}: no absolute or stale Full-access-default claim`).toBeNull();
+    expect((html.match(/new installs start on Ask first/gi) || []).length, `${file}: states default at most once`).toBeLessThanOrEqual(1);
+    await page.goto(`/${file}`);
+    await expect(page.locator('footer a[href="https://polychora-labs.pages.dev"]'), `${file}: footer links to Polychora Labs`).toHaveCount(1);
+  }
+  await page.goto('/broman-os/index.html');
+  await expect(page.locator('#crew')).toContainText('New installs start on Ask first');
+  await expect(page.locator('#crew')).toContainText('spending limit');
+  await expect(page.locator('#crew')).toContainText('Careful');
+  await page.goto('/broman-os/features/index.html');
+  const ways = page.locator('section[aria-labelledby="ways"]');
+  await expect(ways).toContainText('New installs start on Ask first');
+  await expect(ways).toContainText('spending limit');
+  await expect(ways).toContainText('another provider when you have one');
+  await page.goto('/broman-os/guide/index.html');
+  await expect(page.locator('.gd-main')).toContainText('New installs start on Ask first');
+  await expect(page.locator('table.gd-table').first()).toContainText(/Crew actions[\s\S]*Ask first/);
 });
 
 test('Why Broman OS: one comparison table and one short page for each tool, each page names its sources and links back', async ({ page }) => {
