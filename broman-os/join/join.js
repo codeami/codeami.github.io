@@ -6,6 +6,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const { ready, send } = window.BROMAN_WAITLIST_SEND;
   if (!ready) $('#mode').hidden = false;
+  else {
+    document.querySelectorAll('.wl-honest').forEach((el) => { el.hidden = true; });
+    document.querySelectorAll('.wl-worker-only').forEach((el) => { el.hidden = false; });
+    $('#f1 [name=email]').required = true;
+    $('#f1 button[type=submit]').textContent = 'Join the waitlist';
+  }
 
   const who = { email: '', name: '' };
 
@@ -82,7 +88,7 @@
     $('#gnav').hidden = false;
     if (n === 2) drawUniverse();
     $('#gback').disabled = n === 1;
-    $('#gnext').textContent = n === STAGES ? 'Join the waitlist' : 'Next';
+    $('#gnext').textContent = n === STAGES ? (ready ? 'Join the waitlist' : 'Make my 2027 card') : 'Next';
     view('st' + n);
   }
   $('#gnext').addEventListener('click', () => goStage(stage + 1));
@@ -116,10 +122,10 @@
     e.preventDefault();
     const f = e.target, err = $('#e1');
     const name = f.name.value.trim(), email = f.email.value.trim();
-    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      err.textContent = 'Please add your first name and a valid email.'; err.hidden = false; return;
+    if (!name || (ready && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      err.textContent = ready ? 'Please add your first name and a valid email.' : 'Please add your first name.'; err.hidden = false; return;
     }
-    err.hidden = true; who.name = name; who.email = email;
+    err.hidden = true; who.name = name; who.email = ready ? email : '';
     if (ready) {
       const btn = f.querySelector('button');
       btn.disabled = true;

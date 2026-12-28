@@ -1,6 +1,6 @@
 // @flow site/try-waitlist (waitlist)
 // Early-access form: posts to our own online-clients Worker (see waitlist-send.js and waitlist.config.js).
-// With the placeholder URL the button reads "Opening soon" and the form sends nothing.
+// With the placeholder URL the form stays hidden and a plain email-us line is shown instead.
 (() => {
   const form = document.querySelector('form.wl-form');
   if (!form) return;
@@ -10,11 +10,14 @@
   const { ready, send } = window.BROMAN_WAITLIST_SEND;
 
   if (!ready) {
-    btn.textContent = 'Opening soon';
-    btn.disabled = true;
-    form.dataset.state = 'opening-soon';
+    form.hidden = true;
+    form.dataset.state = 'email-fallback';
     return;
   }
+
+  for (const el of document.querySelectorAll('.wl-honest')) el.hidden = true;
+  for (const el of document.querySelectorAll('.wl-worker-only')) el.hidden = false;
+  form.hidden = false;
 
   const label = btn.textContent;
   form.addEventListener('submit', (e) => {
