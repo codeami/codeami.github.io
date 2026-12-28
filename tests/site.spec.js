@@ -1384,24 +1384,26 @@ test('Broman pages: careful Crew actions and Careful-review wording, no absolute
     'broman-os/meta-factory.html',
     'broman-os/services/index.html',
   ];
-  const absoluteClaims = /nothing (ever )?(leaves your computer|happens) without your yes|your secrets are never shared|always asks|safe by default|waits for your yes before anything goes out/i;
+  const absoluteClaims = /nothing (ever )?(leaves your computer|happens) without your yes|your secrets are never shared|always asks|safe by default|waits for your yes before anything goes out|starts on Full access|so change it first|Full access\. We ask you to choose Ask first/i;
   for (const file of carefulPages) {
     const html = readFileSync(join(root, file), 'utf8');
-    expect(html.match(absoluteClaims)?.[0] ?? null, `${file}: no absolute claim`).toBeNull();
+    expect(html.match(absoluteClaims)?.[0] ?? null, `${file}: no absolute or stale Full-access-default claim`).toBeNull();
+    expect((html.match(/new installs start on Ask first/gi) || []).length, `${file}: states default at most once`).toBeLessThanOrEqual(1);
     await page.goto(`/${file}`);
     await expect(page.locator('footer a[href="https://polychora-labs.pages.dev"]'), `${file}: footer links to Polychora Labs`).toHaveCount(1);
   }
   await page.goto('/broman-os/index.html');
-  await expect(page.locator('#crew')).toContainText('Ask first');
-  await expect(page.locator('#crew')).toContainText('Full access');
+  await expect(page.locator('#crew')).toContainText('New installs start on Ask first');
   await expect(page.locator('#crew')).toContainText('spending limit');
   await expect(page.locator('#crew')).toContainText('Careful');
   await page.goto('/broman-os/features/index.html');
   const ways = page.locator('section[aria-labelledby="ways"]');
-  await expect(ways).toContainText('Ask first');
-  await expect(ways).toContainText('Full access');
+  await expect(ways).toContainText('New installs start on Ask first');
   await expect(ways).toContainText('spending limit');
   await expect(ways).toContainText('another provider when you have one');
+  await page.goto('/broman-os/guide/index.html');
+  await expect(page.locator('.gd-main')).toContainText('New installs start on Ask first');
+  await expect(page.locator('table.gd-table').first()).toContainText(/Crew actions[\s\S]*Ask first/);
 });
 
 test('Why Broman OS: one comparison table and one short page for each tool, each page names its sources and links back', async ({ page }) => {
