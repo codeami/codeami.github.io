@@ -71,7 +71,8 @@
     f.addEventListener("submit", function (e) {
       e.preventDefault(); if (err) err.hidden = true; btn.disabled = true; btn.textContent = "Saving…";
       send.send(f.querySelector("[name=email]").value.trim(), (f.querySelector("[name=use]") || {}).value || "").then(function (ok) {
-        if (!ok) { btn.disabled = false; btn.textContent = label; if (err) err.hidden = false; return; }
+        btn.disabled = false; btn.textContent = label;
+        if (!ok) { if (err) err.hidden = false; return; }
         f.querySelector(".wl-fields").hidden = true; done.hidden = false;
       });
     });

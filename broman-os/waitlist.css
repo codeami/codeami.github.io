@@ -14,4 +14,4 @@
 .wl-err a { color: var(--accent); }
 .wl-done { margin: 0; font-weight: 600; }
 .wl-honest a { color: var(--accent); }
-.wl-form[hidden], .wl-honest[hidden], .wl-worker-only[hidden], .wl-err[hidden], .wl-done[hidden] { display: none; }
+.wl-form[hidden], .wl-fields[hidden], .wl-honest[hidden], .wl-worker-only[hidden], .wl-err[hidden], .wl-done[hidden] { display: none; }

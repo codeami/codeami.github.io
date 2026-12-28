@@ -45,7 +45,7 @@ export function readUserAgent(ua = '') {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
-    if (origin !== env.ALLOWED_ORIGIN) return reply(403, { error: 'origin not allowed' });
+    if (!origin || !env.ALLOWED_ORIGIN.split(',').includes(origin)) return reply(403, { error: 'origin not allowed' });
     const cors = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
 
     if (request.method === 'OPTIONS') {
