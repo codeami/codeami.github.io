@@ -5,8 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script src="../skin.js"></script>
-<title>Join the beta · Broman OS</title>
-<meta name="description" content="Join the Broman OS beta: one screen where a crew of AI helpers shows its work and waits for your yes. Leave your email to be on the list.">
+<title>Join the Broman OS beta · Broman OS</title>
+<meta name="description" content="A crew of AI helpers on your own computer. They do the work; you review and decide. Join the Broman OS waiting list.">
+<link rel="canonical" href="https://codeami.github.io/broman-os/try/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Broman OS">
+<meta property="og:title" content="Join the Broman OS beta">
+<meta property="og:description" content="A crew of AI helpers on your own computer. They do the work; you review and decide.">
+<meta property="og:url" content="https://codeami.github.io/broman-os/try/">
+<meta property="og:image" content="https://codeami.github.io/broman-os/try/og-try.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Broman OS orange cube mark with the line: A crew of AI helpers on your own computer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Join the Broman OS beta">
+<meta name="twitter:description" content="A crew of AI helpers on your own computer. They do the work; you review and decide.">
+<meta name="twitter:image" content="https://codeami.github.io/broman-os/try/og-try.png">
 <link rel="stylesheet" href="../hud.css">
 <link rel="icon" href="../kit/face.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../kit/kit.css">
@@ -22,10 +37,10 @@
 </header>
 <main class="p-page">
 
-<header class="p-head">
+<header class="p-head try-head">
 <p class="p-kicker"><span>Beta</span><span>Broman OS</span></p>
 <h1 class="p-title">Join the Broman OS <mark class="p-hl">beta</mark></h1>
-<p class="p-sub">Broman OS is one screen where a crew of AI helpers shows its work and waits for your yes. Set Crew actions to Ask first so a card asks you before commands and web requests run.</p>
+<p class="p-sub">A crew of AI helpers on your own computer.<br>They do the work; you review and decide.</p>
 </header>
 
 <section class="wl" id="join" aria-labelledby="wl-h" data-flow="site/try-waitlist" data-flow-kind="waitlist">
@@ -34,11 +49,10 @@
 <p class="wl-honest">Testing Broman? Use the link we sent you, or read the <a href="../guide/index.html">tester guide</a>.</p>
 <form class="wl-form" method="POST" hidden>
 <div class="wl-fields">
-<label class="wl-field"><span>Your email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
-<label class="wl-field"><span>What would you use it for? <small>(optional)</small></span><input type="text" name="use" autocomplete="off"></label>
+<label class="wl-field"><span>Your email</span><input type="email" name="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
+<label class="wl-field"><span>What would you use it for? <small>(optional)</small></span><input type="text" name="use" autocomplete="off" maxlength="140"></label>
 <button class="wl-btn" type="submit">Join the beta</button>
-<p class="wl-note">We save your email, country and device type to contact you about early access. Nothing else.</p>
-<p class="wl-note wl-err" role="alert" hidden>We could not save that. Please try again.</p>
+<p class="wl-note wl-err" role="alert" hidden>We could not save that. Please try again, or email <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a> to join the waiting list.</p>
 </div>
 <p class="wl-done" role="status" hidden></p>
 </form>
@@ -69,8 +83,8 @@
 
 </main>
 <footer class="p-foot lb-foot"><p>Broman OS by Broman Labs</p><ul><li><a href="../features/index.html">Features</a></li><li><a href="../why/index.html">Why Broman OS</a></li><li><a href="index.html#join" aria-current="page">Join the beta</a></li></ul></footer>
-<script src="../waitlist.config.js"></script>
-<script src="../waitlist-send.js"></script>
-<script src="../waitlist.js"></script>
+<script defer src="../waitlist.config.js"></script>
+<script defer src="../waitlist-send.js"></script>
+<script defer src="../waitlist.js"></script>
 </body>
 </html>

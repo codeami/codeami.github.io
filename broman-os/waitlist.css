@@ -10,6 +10,8 @@
 .wl-btn { justify-self: start; min-height: 44px; padding: 0 24px; font-family: inherit; font-size: .95rem; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
 .wl-btn:disabled { cursor: default; opacity: .75; }
 .wl-note { margin: 0; font-size: 13px; color: var(--mute); }
+.wl-err { color: var(--warn); font-weight: 600; }
+.wl-err a { color: var(--accent); }
 .wl-done { margin: 0; font-weight: 600; }
 .wl-honest a { color: var(--accent); }
-.wl-form[hidden], .wl-honest[hidden], .wl-worker-only[hidden] { display: none; }
+.wl-form[hidden], .wl-fields[hidden], .wl-honest[hidden], .wl-worker-only[hidden], .wl-err[hidden], .wl-done[hidden] { display: none; }

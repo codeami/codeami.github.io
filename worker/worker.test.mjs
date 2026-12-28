@@ -116,6 +116,21 @@ test('the export command writes online-clients.csv with a header and the stored 
   assert.match(lines[2], /"'=HYPERLINK\(""x""\), ""quoted"""/);
 });
 
+test('multiple comma-separated allowed origins pass while an unlisted origin is refused', async () => {
+  const first = await post({ ...GOOD, email: 'origin1@example.com' }, { Origin: 'https://codeami.github.io' });
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('access-control-allow-origin'), 'https://codeami.github.io');
+
+  const second = await post({ ...GOOD, email: 'origin2@example.com' }, { Origin: 'https://polychora-labs.pages.dev' });
+  assert.equal(second.status, 200);
+  assert.equal(second.headers.get('access-control-allow-origin'), 'https://polychora-labs.pages.dev');
+
+  const unlisted = await post({ ...GOOD, email: 'unlisted@example.com' }, { Origin: 'https://unlisted.example' });
+  assert.equal(unlisted.status, 403);
+  assert.equal(sql("SELECT COUNT(*) AS n FROM online_clients WHERE email='unlisted@example.com'")[0].n, 0);
+  assert.equal(sql("SELECT COUNT(*) AS n FROM online_clients WHERE email IN ('origin1@example.com','origin2@example.com')")[0].n, 2);
+});
+
 test('after 30 new sign-ups in a minute the next one gets 429', async () => {
   let last;
   for (let i = 0; i < 30; i++) last = await post({ email: `bulk${i}@example.com` });

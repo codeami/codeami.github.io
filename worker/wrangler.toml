@@ -3,11 +3,11 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 
 [vars]
-# Only this origin may post. To change it, edit this line and deploy again (DEPLOY.md step 5).
-ALLOWED_ORIGIN = "https://codeami.github.io"
+# Only these comma-separated origins may post. To change them, edit this line and deploy again (DEPLOY.md step 5).
+ALLOWED_ORIGIN = "https://codeami.github.io,https://polychora-labs.pages.dev,https://staging.polychora-labs.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "online-clients"
-# Placeholder. DEPLOY.md step 2 prints the real id; paste it here before deploying.
-database_id = "PLACEHOLDER-D1-DATABASE-ID"
+# Deployed 28 December 2026 (see DEPLOY.md).
+database_id = "18294809-9213-4e7b-9a1c-337fe08b0a93"
