@@ -1,5 +1,12 @@
-/* Early-access page: the feature cards under the waitlist block (the block itself is in ../waitlist.css).
+/* Early-access page: compact two-line intro for mobile + feature cards under the waitlist block.
    Link after panel.css. Role tokens only; spacing steps 3, 6, 12, 16, 24. */
+.try-head .p-title { margin: var(--s-sm) 0; font-size: clamp(1.65rem, 5.4vw, 2.5rem); }
+.try-head .p-sub { margin: 0 0 var(--s-lg); font: 400 1.05rem/1.45 var(--f-read); color: var(--ink); }
+.wl .wl-worker-only { margin: var(--s-md) 0 0; }
+@media (max-width: 560px) {
+  .p-page { padding-top: var(--s-lg); }
+  .try-head .p-sub { margin-bottom: var(--s-md); font-size: .95rem; }
+}
 .try-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--panel-gap); margin: 0; padding: 0; list-style: none; }
 @media (min-width: 760px) { .try-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .try-grid h3 { margin: 0 0 var(--s-sm); font: 500 1.2rem/1.2 var(--f-head); letter-spacing: 0; }
