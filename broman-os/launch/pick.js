@@ -1,10 +1,10 @@
 // @flow site/try-waitlist (waitlist)
-// Pick three jobs, see those three, join the waiting list with them.
-// Sign-ups go through ../waitlist-send.js to the same Worker and table as the other forms; the three jobs are saved in use_for.
+// See a campaign from one idea, choose the jobs to hand over, see your list, and join the waiting list with them.
+// Sign-ups go through ../waitlist-send.js to the same Worker and table as the other forms; the short job ids are saved in use_for.
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behavior = still ? 'auto' : 'smooth';
-  const start = { work: ['posts', 'report', 'sheet'], life: ['files', 'papers', 'bills'] }; // our own suggestion behind "Choose for me"
+  const scans = ['scan', 'scan-life'];
   const title = (id) => $(`[data-id="${id}"] span`).firstChild.textContent; // the name only, not the line under it
   // Only these hosts hold real sign-ups. Anywhere else (staging, previews, a local copy) is saved as a test.
   const live = ['codeami.github.io', 'polychora-labs.pages.dev'].includes(location.hostname);
@@ -17,54 +17,95 @@
     ['work', 'life'].forEach((k) => { $('#o-' + k).hidden = k !== m; });
     $('#fact').hidden = m !== 'work';
   };
-  const paint = () => {
-    const c = mine.length;
-    $$('[data-id]').forEach((b) => { const on = mine.includes(b.dataset.id); b.setAttribute('aria-pressed', on); b.disabled = c === 3 && !on; });
-    $('#go').disabled = c < 3;
-    $('#go').textContent = c === 3 ? 'Show me my three' : c ? `Pick ${3 - c} more` : 'Pick three';
-    $('#for').hidden = c > 0;
-    if (c < 3) $('#yours').hidden = $('#join').hidden = true;
-  };
-  const show = () => {
-    const box = $('#cards');
-    $$('.mine').forEach((x) => { x.hidden = true; x.querySelectorAll('video').forEach((q) => q.pause()); });
-    mine.forEach((id) => { const x = $('#c-' + id); x.hidden = false; box.append(x); });
-    $('#list').replaceChildren(...mine.map((id) => Object.assign(document.createElement('li'), { textContent: title(id) })));
-    $('#yours').hidden = $('#join').hidden = false;
-    $('#yours h2').focus({ preventScroll: true });
-    $('#yours').scrollIntoView({ behavior });
+  // The scan always comes first in the list; it decides what comes second.
+  const order = () => [...mine].sort((a, b) => scans.includes(b) - scans.includes(a));
+  const playClips = () => {
     if (still) return;
     mine.forEach((id) => {
       const q = $(`#c-${id} video`);
       if (!q) return;
       if (!q.src) q.src = q.dataset.src;
-      q.play().catch(() => {});
+      if (q.paused) q.play().catch(() => {});
     });
   };
+  const fill = () => {
+    const box = $('#cards'), l = order();
+    $$('.mine').forEach((x) => { x.hidden = true; if (!mine.includes(x.id.slice(2))) x.querySelectorAll('video').forEach((q) => q.pause()); });
+    l.forEach((id) => { const x = $('#c-' + id); x.hidden = false; box.append(x); });
+    const has = l.some((id) => scans.includes(id));
+    $('#nudge').hidden = has;
+    $('#how').textContent = has
+      ? (l.length > 1
+        ? 'Start with the scan. It tells you which of the others to do next. Then do one job at a time.'
+        : 'The scan ends with a list of jobs. You choose which one to hand over next.')
+      : 'Do one job at a time, starting at the top.';
+    $('#list').replaceChildren(...l.map((id) => Object.assign(document.createElement('li'), { textContent: title(id) })));
+    playClips();
+  };
+  const paint = () => {
+    const c = mine.length;
+    $$('[data-id]').forEach((b) => b.setAttribute('aria-pressed', mine.includes(b.dataset.id)));
+    $('#go').disabled = !c;
+    $('#go').textContent = c ? `Show my list (${c} job${c === 1 ? '' : 's'})` : 'Tick at least one job';
+    $('#for').hidden = c > 0;
+    if (!c) $('#yours').hidden = $('#join').hidden = true;
+    else if (!$('#yours').hidden) fill();
+  };
+  const show = () => {
+    $('#yours').hidden = $('#join').hidden = false;
+    fill();
+    $('#yours h2').focus({ preventScroll: true });
+    $('#yours').scrollIntoView({ behavior });
+  };
 
+  const styles = $$('[data-style]');
+  const setStyle = (b, focus) => {
+    styles.forEach((x) => x.setAttribute('aria-pressed', x === b));
+    $$('[data-in]').forEach((p) => { p.hidden = p.dataset.in !== b.dataset.style; });
+    if (focus) b.focus();
+  };
+  styles.forEach((b, i) => {
+    b.onclick = () => setStyle(b);
+    b.onkeydown = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setStyle(styles[(i + (e.key === 'ArrowRight' ? 1 : styles.length - 1)) % styles.length], true);
+      }
+    };
+  });
+  $('#want').onclick = () => {
+    if (!mine.includes('campaign')) mine = [...mine, 'campaign'];
+    flip('work');
+    paint();
+    $('#pick').scrollIntoView({ behavior });
+    $('[data-id="campaign"]').focus({ preventScroll: true });
+  };
   $$('[data-tab]').forEach((b) => {
     b.onclick = () => flip(b.dataset.tab);
     b.onkeydown = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); flip(tab === 'work' ? 'life' : 'work', true); } };
   });
-  $$('[data-id]').forEach((b) => { b.onclick = () => { const id = b.dataset.id; mine = mine.includes(id) ? mine.filter((x) => x !== id) : [...mine, id].slice(0, 3); paint(); }; });
-  $('#for').onclick = () => { mine = [...start[tab]]; paint(); $('#go').focus(); };
+  $$('[data-id]').forEach((b) => { b.onclick = () => { const id = b.dataset.id; mine = mine.includes(id) ? mine.filter((x) => x !== id) : [...mine, id]; paint(); }; });
+  $('#for').onclick = () => { mine = [scans[tab === 'work' ? 0 : 1]]; paint(); show(); };
+  $('#add').onclick = () => { const s = scans[tab === 'work' ? 0 : 1]; if (!mine.includes(s)) mine = [s, ...mine]; paint(); show(); };
   $('#go').onclick = show;
-  $('#again').onclick = () => { mine = []; paint(); $('#pick').scrollIntoView({ behavior }); $('[data-tab][aria-selected=true]').focus({ preventScroll: true }); };
+  $('#again').onclick = () => { $('#pick').scrollIntoView({ behavior }); $('[data-tab][aria-selected="true"]').focus({ preventScroll: true }); };
 
   const form = $('#join form'), btn = form.querySelector('button'), label = btn.textContent;
   const { ready, send } = window.BROMAN_WAITLIST_SEND;
   if (!ready) {
     form.hidden = true;
-    $('#said').textContent = 'Email us at bromanlabs@gmail.com with your three jobs to join.';
+    $('#said').textContent = 'Email us at bromanlabs@gmail.com with the jobs you picked to join.';
     $('#said').hidden = false;
   }
   form.onsubmit = (e) => {
     e.preventDefault();
-    const picked = mine.map(title).join('; ');
+    const l = order();
+    const ids = l.join(', ');
+    const picked = l.map(title).join('; ');
     $('#err').hidden = true;
     btn.disabled = true;
     btn.textContent = 'Saving…';
-    send($('#mail').value.trim(), (live ? '' : 'TEST: ') + picked).then((ok) => {
+    send($('#mail').value.trim(), (live ? '' : 'TEST: ') + ids).then((ok) => {
       btn.disabled = false;
       btn.textContent = label;
       if (!ok) { $('#err').hidden = false; return; }

@@ -1,7 +1,7 @@
 # online-clients Worker: deploy steps (for the captain)
 
 This is a small Cloudflare Worker plus one D1 table, `online_clients`. It saves sign-ups from the waitlist forms
-(`broman-os/`, `broman-os/try/`, `broman-os/join/` and the kept `broman-os/versions/launch-2026-12-25/`). Deployed since 28 December 2026 at
+(`broman-os/`, `broman-os/try/`, `broman-os/join/` and the kept `broman-os/versions/launch-2026-12-25/` and `broman-os/versions/launch-2026-12-30/`). Deployed since 28 December 2026 at
 `https://online-clients.rainaash.workers.dev/` (D1 database `18294809-9213-4e7b-9a1c-337fe08b0a93`). The steps below
 record how it was set up and how to redeploy it from the repo root.
 
