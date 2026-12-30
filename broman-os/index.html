@@ -1,225 +1,37 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<script src="skin.js"></script>
-<title>Broman: a crew of AI helpers on your own computer · Broman OS</title>
-<meta name="description" content="Broman is a crew of AI helpers on your own computer. They do the work. You review and decide. Join the waitlist. Early access opening soon.">
-<meta name="purpose" content="Launch page for the Broman waitlist: the star map hero, the crew roles in words, the workflow, the game preview, the idea posts, social links and the sign-up form. Early access opening soon. The form posts to the online-clients Worker named in waitlist.config.js; with the placeholder URL it sends nothing.">
-<link rel="icon" href="kit/face.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="topbar.css">
-<link rel="stylesheet" href="home/home.css">
-</head>
-<body>
-<header class="tb">
-  <a class="tb-brand" href="../index.html"><img src="kit/face.svg" alt="Polychora Labs logo" width="30" height="30"><span>Polychora Labs</span> <span class="tb-badge">Powered by Broman OS</span></a>
-  <nav class="tb-links" id="tb-links" aria-label="Site">
-    <a href="index.html" aria-current="page">Home</a>
-    <a href="../case-studies/index.html">Case studies</a>
-    <a href="blog/index.html">Blog</a>
-    <a href="../about/index.html">About</a>
-    <a href="../work-with-me/index.html">Work with me</a>
-    <button class="theme" id="theme" type="button"></button>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><script src="skin.js"></script><link rel="canonical" href="https://codeami.github.io/broman-os/"><meta property="og:type" content="website"><meta property="og:url" content="https://codeami.github.io/broman-os/"><meta property="og:title" content="More life, less work: Broman OS"><meta property="og:description" content="Pick three jobs to hand over. A small AI crew on your own computer does the boring part. You keep the choices."><meta property="og:image" content="https://codeami.github.io/broman-os/launch/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="More life, less work: Broman OS"><meta name="twitter:description" content="Pick three jobs to hand over. A small AI crew on your own computer does the boring part. You keep the choices."><meta name="twitter:image" content="https://codeami.github.io/broman-os/launch/og.png"><title>More life, less work: Broman OS</title><meta name="description" content="Pick three jobs to hand over. A small AI crew on your own computer does the boring part. You keep the choices."><meta name="purpose" content="Public launch page: pick three jobs, see only those three, join the waiting list with them. Sign-ups go to the online-clients Worker (waitlist.config.js)."><link rel="stylesheet" href="launch/pick.css"><link rel="icon" href="data:,"></head><body><div id="top"></div><header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Broman OS, back to the top">
+    
+    <span>Broman OS</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    
+    <a href="guide/index.html">Guide</a>
+    <a class="btn pill" href="#pick">Pick three</a>
   </nav>
-</header>
+</header><section class="hero">
+    <div class="wrap">
+      <h1 aria-label="More life, less work"><span class="word" style="--w:0">More</span> <span class="word" style="--w:1">life,</span> <span class="word" style="--w:2">less</span> <span class="word" style="--w:3">work.</span></h1>
+      <p class="lead">A small AI crew on your own computer does the boring, repeated parts. You keep the choices worth making, and the rest of your day.</p>
+      <div class="cta-row">
+        <a class="btn" href="#pick">Pick your three jobs</a>
+        <a class="btn ghost" href="guide/index.html">Read the guide</a>
+      </div>
+      
+      <p class="fine"><span>Mac and Windows. Phone apps in testing</span><span>Your own AI subscriptions</span><span>New installs ask you first</span></p>
 
+      <div class="stage" aria-hidden="true">
+        <canvas id="stars"></canvas>
+        
+      </div>
+    </div>
+  </section><div class="v5">
 <main>
-<!-- 1. Hero: the star map, full width. The still picture shows until the map loads (or if it never does). -->
-<section id="starmap" class="sm" aria-labelledby="hero-h">
-  <img class="sm-still" src="home/media/starmap-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
-  <div id="brain3d" class="sm-canvas" role="img" aria-label="A 3D star map: Bromni in the middle, one glowing cluster for each area of notes. Drag to turn it, scroll or pinch to zoom, tap a star to read it."></div>
-  <div id="brain2d" class="sm-flat" hidden></div>
-  <div id="brain-labels" class="sm-labels" aria-label="Areas of the map" hidden></div>
-  <div class="sm-copy brain-copy">
-    <p class="sm-kicker">Broman · early access opening soon</p>
-    <h1 id="hero-h">A crew of AI helpers on your own computer. They do the work. You review and decide.</h1>
-    <p class="sm-lede">Broman hands out the job, brings cards back for your call, and follows your Crew actions setting.</p>
-    <p class="sm-actions"><a class="sm-btn" href="#join">Join the waitlist</a> <a class="sm-link" href="#testers">Testing Broman?</a> <a class="sm-link" href="#crew">Meet the crew</a></p>
-  </div>
-  <div class="brain-controls">
-    <div class="brain-toggle" role="group" aria-label="View" hidden><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="2d" aria-pressed="false">2D map</button></div>
-    <div class="brain-speed" role="group" aria-label="Speed" hidden><button type="button" data-speed="calm" aria-pressed="false">Calm</button><button type="button" data-speed="live" aria-pressed="true">Live</button></div>
-  </div>
-  <div class="brain-hud" id="brain-hud">
-    <p class="hud-title">Sample map <span>The public notes behind Broman. Try it: tap a star.</span></p>
-    <div class="hud-levels" role="group" aria-label="Zoom level" hidden>
-      <button type="button" data-level="1" aria-pressed="true">Vision star map</button>
-      <button type="button" data-level="2" aria-pressed="false">Intent star map</button>
-      <button type="button" data-level="3" aria-pressed="false">Goal and task star map</button>
-    </div>
-    <div class="hud-card" id="hud-card" aria-live="polite"><p class="hud-hint">Nothing picked yet. Tap a named star, or drag the map.</p></div>
-    <a class="hud-own" href="#join">Map your own</a>
-  </div>
-</section>
-
-<!-- 1b. For testers and people arriving from the phone app -->
-<section id="testers" class="sec alt" aria-labelledby="testers-h">
-  <div class="wrap narrow">
-    <p class="kick">For testers</p>
-    <h2 id="testers-h">Testing Broman? Use the link we sent you.</h2>
-    <p class="lead">Broman OS runs on your Mac or Windows PC, and the iPhone and Android apps connect to your computer so you can read and answer cards from your phone.</p>
-    <p class="testers-actions"><a class="btn" href="guide/index.html">Read the tester guide</a> <a class="btn alt" href="mailto:bromanlabs@gmail.com">Email bromanlabs@gmail.com</a></p>
-  </div>
-</section>
-
-<!-- 2. Meet the crew -->
-<section id="crew" class="sec" aria-labelledby="crew-h">
-  <div class="wrap">
-    <p class="kick">The crew</p>
-    <h2 id="crew-h">Meet the crew</h2>
-    <p class="lead">Seven helpers, each with one job. Bromni, the first mate, hands out the work and the others do it.</p>
-    <article class="orch">
-      <div><h3>Orchestrator <span class="nick">Bromni, the first mate</span></h3><p>Takes what you ask for, splits it into jobs and hands each one to the right helper.</p></div>
-    </article>
-    <ul class="crew">
-      <li><h3>Researcher</h3><p>Reads and finds out what is true before anything is built.</p></li>
-      <li><h3>Librarian</h3><p>Keeps your notes in order and finds the right one fast.</p></li>
-      <li><h3>Guard</h3><p>New installs start on Ask first: commands, web requests and connected services wait for your yes, while reading files and editing in the working folder run without asking. A task passing your spending limit pauses and asks (the app's estimate, not your bill).</p></li>
-      <li><h3>Builder</h3><p>Does the work, on a copy, so the real thing stays safe.</p></li>
-      <li><h3>Organizer</h3><p>Keeps the plan, the list and the next step in one place.</p></li>
-      <li><h3>Reviewer</h3><p>At the Careful setting, an independent review checks the work before the merge card, on a model from another provider when you have one.</p></li>
-    </ul>
-  </div>
-</section>
-
-<!-- 3. The workflow -->
-<section id="workflow" class="sec" aria-labelledby="wf-h">
-  <div class="wrap">
-    <p class="kick">The workflow</p>
-    <h2 id="wf-h">How a day flows</h2>
-    <p class="lead">Five steps from ask to card. You lead the first and make the call on the fourth.</p>
-    <ol class="wf-strip" aria-label="The five steps">
-      <li class="wf-step"><button type="button"><b>1</b><span>You say what you want</span></button></li>
-      <li class="wf-step"><button type="button"><b>2</b><span>The crew plans</span></button></li>
-      <li class="wf-step"><button type="button"><b>3</b><span>Checked at Careful</span></button></li>
-      <li class="wf-step"><button type="button"><b>4</b><span>You decide</span></button></li>
-      <li class="wf-step"><button type="button"><b>5</b><span>It remembers</span></button></li>
-    </ol>
-    <h3 class="sub">Your life as an Intent</h3>
-    <p class="lead small">The first screens of Broman. Answer a few questions and your life shows up as nine boxes, with one small next step.</p>
-    <ul class="shots">
-      <li><img loading="lazy" src="home/media/mandala-2-start.webp" width="640" height="427" alt="Broman asks you to begin"><span>Begin</span></li>
-      <li><img loading="lazy" src="home/media/mandala-3-question.webp" width="640" height="427" alt="Broman asks a short question about your life"><span>A short question</span></li>
-      <li><img loading="lazy" src="home/media/mandala-7-mandala.webp" width="640" height="427" alt="An Intent picture of nine life areas with one next step"><span>Your Intent</span></li>
-    </ul>
-  </div>
-</section>
-
-<!-- 4. The game preview -->
-<section id="game" class="sec alt" data-tone="coach" aria-labelledby="game-h">
-  <div class="wrap">
-    <p class="kick">The game preview</p>
-    <h2 id="game-h">Set up your life like a game</h2>
-    <p class="lead"><span class="t-coach">Five short stages. Go at your own pace; there are no wrong answers.</span><span class="t-roast" hidden>Five short stages. Yes, you will actually finish this one.</span> <a href="join/index.html">Play them now.</a></p>
-    <p class="tone"><button type="button" id="tone-btn" aria-pressed="false" data-coach="Roast me" data-roast="Back to gentle coach">Roast me</button> <span class="tone-note" id="tone-note">Gentle coach voice. Tap to hear it with a bit of teasing.</span></p>
-    <ol class="stages">
-      <li><span class="n">Stage 1</span><h3><span class="t-coach">Pick your three worlds</span><span class="t-roast" hidden>Pick your three worlds (no, "everything" is not one)</span></h3><p><span class="t-coach">Profession, Personal and Passion. All three start on. Switch off any you want to leave for later.</span><span class="t-roast" hidden>Profession, Personal and Passion. All on by default, because you will want to do it all anyway.</span></p>
-        <p class="chips"><i>Profession</i><i>Personal</i><i>Passion</i></p></li>
-      <li><span class="n">Stage 2</span><h3><span class="t-coach">Your universe</span><span class="t-roast" hidden>Your universe, mostly empty</span></h3><p><span class="t-coach">Eight pillars ring around you. Each holds stars for your goals and a small crew to help.</span><span class="t-roast" hidden>Eight pillars, eight goals you keep meaning to start. The crew is ready even if you are not.</span></p>
-        <svg class="uni" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="5" class="you"/><g class="ring"><circle cx="0" cy="-28" r="3.2"/><circle cx="19.8" cy="-19.8" r="3.2"/><circle cx="28" cy="0" r="3.2"/><circle cx="19.8" cy="19.8" r="3.2"/><circle cx="0" cy="28" r="3.2"/><circle cx="-19.8" cy="19.8" r="3.2"/><circle cx="-28" cy="0" r="3.2"/><circle cx="-19.8" cy="-19.8" r="3.2"/></g></svg>
-        <div class="pillars">
-          <p class="chips"><b>Profession</b><i>Work</i><i>Money</i><i>Learning</i></p>
-          <p class="chips"><b>Personal</b><i>Health</i><i>People</i><i>Home</i></p>
-          <p class="chips"><b>Passion</b><i>Play</i><i>Purpose</i></p>
-        </div></li>
-      <li><span class="n">Stage 3</span><h3><span class="t-coach">Build it</span><span class="t-roast" hidden>Build it (for real this time)</span></h3><p><span class="t-coach">Four small moves turn your own data into a twin that knows how you work.</span><span class="t-roast" hidden>Four small moves. Your twin learns how you work, including the tabs you never close.</span></p></li>
-      <li><span class="n">Stage 4</span><h3><span class="t-coach">Fit out your ship</span><span class="t-roast" hidden>Fit out your ship</span></h3><p><span class="t-coach">Five things go on board: this laptop, your phone, your AI providers, your connections and your goals.</span><span class="t-roast" hidden>Five things go on board. Your goals ride along, and yes, you have to look at them.</span></p></li>
-      <li><span class="n">Stage 5</span><h3><span class="t-coach">Your data stays yours</span><span class="t-roast" hidden>Your data stays yours (even the embarrassing bits)</span></h3><p><span class="t-coach">Your files live on your own computer, with no Broman cloud copy. What a model reads for a job goes to your AI provider.</span><span class="t-roast" hidden>Your files live on your own computer, with no Broman cloud copy (what a model reads for a job goes to your AI provider).</span></p></li>
-    </ol>
-    <div class="share" id="share-sample">
-      <figure class="card" aria-labelledby="card-cap">
-        <p class="card-top">Sam's Intent</p>
-        <ul class="mand" aria-label="Eight pillars around Sam's purpose, two marked">
-          <li>Work</li><li class="care"><b>Money</b><span>Spending plan</span></li><li>Learning</li>
-          <li class="well"><b>Health</b><span>Sleep</span></li><li class="mid">A calm, useful life</li><li>People</li>
-          <li>Home</li><li>Play</li><li>Purpose</li>
-        </ul>
-        <blockquote class="card-roast">"Planned a 20 minute walk. Reorganised the spice rack instead."</blockquote>
-        <p class="card-cta">Make your own → join the waitlist</p>
-      </figure>
-      <div class="share-text">
-        <h3>Share only the card</h3>
-        <p id="card-cap">A sample card for a made-up person, Sam. Your roast stays private unless you share the card.</p>
-        <p>When you share, you pick the one line. Only the card goes out: your Intent picture and that line. Never your data.</p>
-        <p class="pillar-key"><b>Profession:</b> Work, Money, Learning. <b>Personal:</b> Health, People, Home. <b>Passion:</b> Play, Purpose.</p>
-      </div>
-    </div>
-    <p class="center"><a class="btn" href="join/index.html">Play the five stages</a></p>
-  </div>
-</section>
-
-<!-- 8. Read the ideas -->
-<section id="ideas" class="sec" aria-labelledby="ideas-h">
-  <div class="wrap">
-    <p class="kick">Read the ideas</p>
-    <h2 id="ideas-h">The ideas behind it</h2>
-    <p class="lead">Short posts on how Broman works and why. Written by the person who builds it.</p>
-    <ul class="cards">
-      <li><a href="blog/harness-fundamentals.html"><h3>A model alone is not enough: the harness does the rest</h3><p>Rules, notes, tools, checks and a person's yes. That wrapping is the harness.</p></a></li>
-      <li><a href="blog/how-to-build-a-harness.html"><h3>How to build a harness: five small steps</h3><p>A rules file, notes in folders, a few tools, a check, and a list of things that need your yes.</p></a></li>
-      <li><a href="blog/one-harness-any-provider-any-machine.html"><h3>One harness for any provider and any machine</h3><p>Write it down as plain files; a small program builds it for any app and any model.</p></a></li>
-      <li><a href="blog/harness-arena.html"><h3>Harness Arena: which harness should you run?</h3><p>Six ways to run AI agents, scored with the same short questions.</p></a></li>
-      <li><a href="blog/harness-arena-reference.html"><h3>Harness Arena: the full reference</h3><p>Twelve setups compared on lock-in, model routing, memory, gates and cost.</p></a></li>
-      <li><a href="blog/everything-is-a-file.html"><h3>Write it down once: a folder your AI can read</h3><p>Your folders are a library and the AI is the librarian.</p></a></li>
-      <li><a href="blog/one-harness-for-every-agent.html"><h3>One harness for every agent, model and machine</h3><p>One base map every tool loads first, and a way to rebuild it on each Mac.</p></a></li>
-      <li><a href="blog/second-brain-page.html"><h3>My second brain on one page</h3><p>My whole agent setup as rings around one file.</p></a></li>
-      <li><a href="blog/when-the-notes-are-wrong.html"><h3>When the notes are wrong</h3><p>What an agent does when a note is out of date.</p></a></li>
-      <li><a href="blog/hindsight-memory.html"><h3>Hindsight memory</h3><p>How a crew remembers what worked and what did not.</p></a></li>
-      <li><a href="blog/ontology-hand-index.html"><h3>The ontology and the hand index</h3><p>Two ways to keep a big pile of notes findable.</p></a></li>
-      <li><a href="blog/assessment-radar.html"><h3>How We Score AI Tools: four rings, six areas, no hype</h3><p>Sort each tool into Adopt, Trial, Assess or Hold across six areas, so the choice is a plain list you can check.</p></a></li>
-      <li><a href="blog/human-psychology-clean-asks.html"><h3>Human psychology and clean asks</h3><p>Why a clear, small ask gets a better answer from people and from AI.</p></a></li>
-    </ul>
-    <p class="center"><a class="btn alt" href="blog/index.html">All posts</a></p>
-  </div>
-</section>
-
-<!-- 9. Follow along. Only accounts that exist are linked. -->
-<section id="follow" class="sec alt" aria-labelledby="follow-h">
-  <div class="wrap">
-    <p class="kick">Follow along</p>
-    <h2 id="follow-h">Follow along</h2>
-    <ul class="social">
-      <li><a href="https://github.com/codeami" rel="me noopener">GitHub</a><span>The code and the notes.</span></li>
-      <li><a href="https://www.linkedin.com/in/ashish-raina-6308a28" rel="me noopener">LinkedIn</a><span>Polychora Labs, who builds Broman.</span></li>
-      <!-- Only accounts that exist are shown. To add later: Instagram and YouTube, once the real addresses are known. -->
-    </ul>
-  </div>
-</section>
-
-<!-- 10. Join the waitlist -->
-<section id="join" class="sec join" aria-labelledby="join-h">
-  <div class="wrap narrow">
-    <h2 id="join-h">Join the waitlist</h2>
-    <p class="lead wl-honest">Early access is opening soon. Email us at <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a> and tell us what you would use Broman for.</p>
-    <p class="lead wl-worker-only" hidden>Early access opening soon. Join the list and you are first in line.</p>
-    <form class="wl-form" novalidate hidden>
-      <div class="wl-fields">
-        <label class="wl-field">Email<input name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
-        <label class="wl-field">What would you use it for? <small>(optional)</small><input name="use" maxlength="140"></label>
-        <p class="wl-note">Privacy: we store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?". We store no IP address and use no cookies. We never sell your data.</p>
-        <p class="wl-err" role="alert" hidden>That did not go through. Please try again, or email <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a> to join the waiting list.</p>
-        <button class="wl-btn" type="submit">Join the waitlist</button>
-      </div>
-      <p class="wl-done" role="status" hidden>You are on the list. Thank you. We will write when it is your turn.</p>
-    </form>
-    <p class="note">Want to play first? <a href="join/index.html">Try the five game stages</a> and make your goals card.</p>
-  </div>
-</section>
-</main>
-
-<footer class="foot">
-  <div class="wrap">
-    <p>Broman is built by <a href="https://polychora-labs.pages.dev">Polychora Labs</a>. <a href="guide/index.html">Tester guide</a> · <a href="privacy/index.html">Privacy</a> · <a href="meta-factory.html">The Software Meta-Factory</a> · <a href="blog/index.html">Blog</a> · <a href="features/index.html">Features</a> · <a href="why/index.html">Why Broman OS</a> · <a href="https://github.com/codeami">GitHub</a></p>
-    <p class="wl-honest">This site uses no cookies and stores no visitor data. Questions or waiting list: <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p>
-    <p class="wl-worker-only" hidden>We store your email, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from, the page URL and your optional answer to "What would you use it for?" in our own list, which only the Polychora Labs team can open. We store no IP address and use no cookies. We never sell your data. To have it deleted, write to <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p>
-  </div>
-</footer>
-
-<script defer src="waitlist.config.js"></script>
-<script defer src="waitlist-send.js"></script>
-<script defer src="home/home.js"></script>
-</body>
-</html>
+<section class="pickbox" id="pick" aria-labelledby="pick-h"><h2 id="pick-h">Which three jobs would you hand over first?</h2><div class="tabs2" role="tablist" aria-label="Work or life"><button type="button" role="tab" data-tab="work" aria-controls="o-work">Work</button><button type="button" role="tab" data-tab="life" aria-controls="o-life">Life</button></div>
+<div class="jobs" id="o-work" role="group" aria-label="Work jobs"><button type="button" data-id="posts" aria-pressed="false"><i aria-hidden="true"></i><span>Turn my notes into social posts<small>A rough note or a spoken idea becomes drafts for LinkedIn or Instagram.</small></span></button><button type="button" data-id="notes" aria-pressed="false"><i aria-hidden="true"></i><span>Turn meeting notes into a task list<small>Who does what, and by when.</small></span></button><button type="button" data-id="report" aria-pressed="false"><i aria-hidden="true"></i><span>Prepare my monthly report<small>Collects the numbers from your files and writes a first draft.</small></span></button><button type="button" data-id="sheet" aria-pressed="false"><i aria-hidden="true"></i><span>Clean up a messy spreadsheet<small>Finds doubles, gaps and odd numbers.</small></span></button><button type="button" data-id="change" aria-pressed="false"><i aria-hidden="true"></i><span>Fix something on my website<small>One AI makes the change on a copy. Another checks it.</small></span></button><button type="button" data-id="reel" aria-pressed="false"><i aria-hidden="true"></i><span>Study a reel or video for ideas<small>See why it works, then get a script you could film.</small></span></button></div><div class="jobs" id="o-life" role="group" aria-label="Life jobs"><button type="button" data-id="files" aria-pressed="false"><i aria-hidden="true"></i><span>Organise my files and folders<small>Finds copies, old versions and things in the wrong place.</small></span></button><button type="button" data-id="papers" aria-pressed="false"><i aria-hidden="true"></i><span>Stay on top of letters and forms<small>Lists the dates and fills in the dull parts.</small></span></button><button type="button" data-id="bills" aria-pressed="false"><i aria-hidden="true"></i><span>Find savings in my bills<small>Spots what went up and drafts a polite letter.</small></span></button><button type="button" data-id="photos" aria-pressed="false"><i aria-hidden="true"></i><span>Pick the best photos from a trip<small>Groups the near-copies and suggests the best few.</small></span></button><button type="button" data-id="trip" aria-pressed="false"><i aria-hidden="true"></i><span>Plan a trip from a rough idea<small>Compares places, dates and costs in one short list.</small></span></button><button type="button" data-id="learn" aria-pressed="false"><i aria-hidden="true"></i><span>Learn a new topic<small>Three good sources and a short plan.</small></span></button></div><div class="go"><button type="button" class="big" id="go">Pick three</button><button type="button" class="big no" id="for">Not sure? Choose for me</button></div>
+<p class="tiny" id="fact" style="margin:14px 0 0">Where others start: of the small US firms that use AI, 83% use it for writing or marketing. <a href="https://www.fedsmallbusiness.org/reports/survey/2026/2026-report-on-employer-firms" target="_blank" rel="noopener">Federal Reserve survey of 6,525 firms, autumn 2025</a></p>
+<details class="later"><summary>See what could come later</summary><div data-later="work"><h3>Ideas for next</h3><ul><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Follow up with customers</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Chase unpaid invoices</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>The Monday report, by itself</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Get me ready for each meeting</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Sort leads as they come in</span></li></ul><h3>Ideas for after that</h3><ul><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>A crew for my whole team</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>One memory for every customer</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Stock alerts across my shops</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Learn how I decide</span></li></ul></div><div data-later="life"><h3>Ideas for next</h3><ul><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Calm my inbox</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>More time with the kids</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>The next free day to dive or cycle</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Catch subscriptions I forgot</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Watch prices for my holiday</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Doctor, dentist and renewals</span></li></ul><h3>Ideas for after that</h3><ul><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Social media by mood</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>An evening with friends</span></li><li><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5a1.9 1.9 0 0 0-3.8 0z" fill="currentColor"/></svg><span>Family stories, kept</span></li></ul></div><p class="tiny">Not in the test version yet.</p></details></section>
+<section class="sec5" id="yours" hidden aria-labelledby="yours-h"><h2 id="yours-h" tabindex="-1">Your three</h2><p>Start with just these.</p><div id="cards"><article class="mine" id="c-posts" hidden><h3>Turn my notes into social posts</h3><dl><dt>The crew</dt><dd>Reads your notes, or listens to your idea, and writes two or three drafts.</dd><dt>You decide</dt><dd><strong>The idea, and what goes out.</strong></dd><dt>First step</dt><dd>Say one opinion out loud. Record it.</dd></dl></article><article class="mine" id="c-notes" hidden><h3>Turn meeting notes into a task list</h3><dl><dt>The crew</dt><dd>Reads the notes and lists each action with a name and a date.</dd><dt>You decide</dt><dd><strong>Who really does it.</strong></dd><dt>First step</dt><dd>Drop in the notes from your last meeting.</dd></dl></article><article class="mine" id="c-report" hidden><h3>Prepare my monthly report</h3><dl><dt>The crew</dt><dd>Collects the numbers and writes the first version.</dd><dt>You decide</dt><dd><strong>What it means.</strong></dd><dt>First step</dt><dd>Put last month's report and its numbers in one folder.</dd></dl><div class="win"><video class="clip " muted playsinline loop preload="none" width="1280" height="720" data-src="launch/media/note-card.mp4" poster="launch/media/note-card.jpg" aria-label="A recording of the app"></video></div><p class="tiny">The app is real. The question and answer are scripted, so you see a clean run.</p></article><article class="mine" id="c-sheet" hidden><h3>Clean up a messy spreadsheet</h3><dl><dt>The crew</dt><dd>Finds doubles, gaps and odd numbers, and lists them.</dd><dt>You decide</dt><dd><strong>Which ones are real.</strong></dd><dt>First step</dt><dd>Take your messiest sheet. Work on a copy.</dd></dl></article><article class="mine" id="c-change" hidden><h3>Fix something on my website</h3><dl><dt>The crew</dt><dd>One AI makes the change on a copy. Another checks it.</dd><dt>You decide</dt><dd><strong>Whether it goes live.</strong></dd><dt>First step</dt><dd>Write down one thing on your site that annoys you.</dd></dl><div class="win"><video class="clip left" muted playsinline loop preload="none" width="1280" height="720" data-src="launch/media/build-check-ship.mp4" poster="launch/media/build-check-ship.jpg" aria-label="A recording of the app"></video></div><p class="tiny">The app is real. The question and answer are scripted, so you see a clean run.</p></article><article class="mine" id="c-reel" hidden><h3>Study a reel or video for ideas</h3><dl><dt>The crew</dt><dd>Breaks it down: how it opens, what holds you, how it ends. Then drafts a script of your own.</dd><dt>You decide</dt><dd><strong>Whether it sounds like you.</strong></dd><dt>First step</dt><dd>Save one reel you wish you had made.</dd></dl><div class="win"><video class="clip left" muted playsinline loop preload="none" width="1280" height="720" data-src="launch/media/reel-read.mp4" poster="launch/media/reel-read.jpg" aria-label="A recording of the app"></video></div><p class="tiny">The app is real. The question and answer are scripted, so you see a clean run.</p></article><article class="mine" id="c-files" hidden><h3>Organise my files and folders</h3><dl><dt>The crew</dt><dd>Finds copies, old versions and things in the wrong place.</dd><dt>You decide</dt><dd><strong>What goes.</strong></dd><dt>First step</dt><dd>Copy your Downloads folder and ask what is in it.</dd></dl></article><article class="mine" id="c-papers" hidden><h3>Stay on top of letters and forms</h3><dl><dt>The crew</dt><dd>Reads the letters, lists the dates and fills in the dull parts.</dd><dt>You decide</dt><dd><strong>Your signature.</strong></dd><dt>First step</dt><dd>Put every open letter in one folder.</dd></dl></article><article class="mine" id="c-bills" hidden><h3>Find savings in my bills</h3><dl><dt>The crew</dt><dd>Reads the bills, spots what went up and writes a polite letter.</dd><dt>You decide</dt><dd><strong>Whether to send it.</strong></dd><dt>First step</dt><dd>Put your last three internet bills in a folder.</dd></dl></article><article class="mine" id="c-photos" hidden><h3>Pick the best photos from a trip</h3><dl><dt>The crew</dt><dd>Groups the 40 shots of one sunset and picks the best three.</dd><dt>You decide</dt><dd><strong>Which three.</strong></dd><dt>First step</dt><dd>Pick one trip. Keep twenty.</dd></dl></article><article class="mine" id="c-trip" hidden><h3>Plan a trip from a rough idea</h3><dl><dt>The crew</dt><dd>Compares places, dates and costs, and keeps one short list.</dd><dt>You decide</dt><dd><strong>Beach or mountains.</strong></dd><dt>First step</dt><dd>Choose a month. Not a place, just a month.</dd></dl><div class="win"><video class="clip " muted playsinline loop preload="none" width="1280" height="720" data-src="launch/media/decision-card.mp4" poster="launch/media/decision-card.jpg" aria-label="A recording of the app"></video></div><p class="tiny">The app is real. The question and answer are scripted, so you see a clean run.</p></article><article class="mine" id="c-learn" hidden><h3>Learn a new topic</h3><dl><dt>The crew</dt><dd>Finds the best three sources and makes a short plan.</dd><dt>You decide</dt><dd><strong>What you are curious about.</strong></dd><dt>First step</dt><dd>Read ten pages a day for a week.</dd></dl></article></div><button type="button" class="big no" id="again">Change my three</button></section>
+<section class="sec5 join" id="join" data-flow="site/try-waitlist" data-flow-kind="waitlist" hidden aria-labelledby="join-h"><h2 id="join-h">Try them with us</h2><p>Leave your email. We invite testers in small groups. It is a test version, so tell us when a job fails. You would start with these:</p><ol id="list"></ol><form><label for="mail">Your email</label><input id="mail" type="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="An email address, like you@example.com" autocomplete="email" maxlength="120" placeholder="you@example.com"><p class="tiny" style="margin:8px 0 0"><a href="privacy/index.html">Privacy</a></p><div class="go"><button class="big">Join the waiting list</button></div><p class="wl-err" id="err" role="alert" hidden>We could not save that. Check your connection and try again, or email <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p></form><p id="said" role="status" hidden></p><p class="tiny">You need a Mac or a Windows PC, and one paid AI account.</p><p class="tiny">Privacy: we store your email, your three jobs, country, city, device type, operating system, browser, screen size, language, time zone, the page you came from and the page URL. We store no IP address and use no cookies. We never sell your data. To have it deleted, write to <a href="mailto:bromanlabs@gmail.com">bromanlabs@gmail.com</a>.</p></section>
+<section class="sec5" aria-labelledby="gave-h"><h2 id="gave-h">What it did for me in four weeks</h2><p>I run my own work on the setup Broman grew out of. My records, 1 to 28 December 2026:</p><div class="nums"><div><b>859</b><span>tasks finished</span></div><div><b>12 min</b><span>of my time for each one</span></div><div><b>1,429</b><span>updates dealt with without asking me</span></div></div><p class="tiny">One person, one month. I build software with it, so yours will differ.</p></section>
+<section class="sec5" aria-label="Questions"><details><summary>Does it do things without asking?</summary><p>New installs ask first before they run commands, use the web or touch your connected accounts. Reading files, and editing inside the work folder, happen without asking.</p></details><details><summary>Where do my files go?</summary><p>They stay on your computer. What the AI reads for a job goes to the AI company you chose.</p></details><details><summary>Which AI does it use?</summary><p>The one you already pay for, such as Claude or ChatGPT. You can change it later.</p></details></section></main>
+<footer>Broman OS, by Broman Labs<ul class="foot-links"><li><a href="guide/index.html">Tester guide</a></li><li><a href="try/index.html">Join the beta</a></li><li><a href="features/index.html">Features</a></li><li><a href="why/index.html">Why Broman OS</a></li><li><a href="blog/index.html">Blog</a></li><li><a href="privacy/index.html">Privacy</a></li><li><a href="https://polychora-labs.pages.dev">Polychora Labs</a></li></ul></footer></div><script src="launch/stars.js"></script><script src="waitlist.config.js"></script><script src="waitlist-send.js"></script><script src="launch/pick.js"></script></body></html>
