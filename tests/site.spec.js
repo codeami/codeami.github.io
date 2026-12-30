@@ -61,8 +61,9 @@ function selectScreenshotPages(allPages) {
 }
 
 // The home page cards link four concept posts that another branch publishes at these exact addresses. Delete each entry once its post is in the site.
-// The launch page of 25 December 2026, kept openable after the pick-three page took its address.
+// The launch pages of 25 December and 30 December 2026, kept openable after newer versions took their address.
 const oldHome = 'broman-os/versions/launch-2026-12-25/index.html';
+const prevPickHome = 'broman-os/versions/launch-2026-12-30/index.html';
 const pendingPosts =new Set(['hindsight-memory', 'ontology-hand-index', 'assessment-radar', 'human-psychology-clean-asks'].map((s) => `broman-os/blog/${s}.html`));
 
 const screenshotPages = selectScreenshotPages(pages);
@@ -214,7 +215,7 @@ test('old address: every page that was under /ai-life-os/ has a stub that lands 
   // Pages born after the move have no old address, so they need no stub.
   const harnessSeries = ['harness-fundamentals', 'how-to-build-a-harness', 'one-harness-any-provider-any-machine', 'harness-arena', 'harness-arena-reference'].map((s) => `broman-os/blog/${s}.html`);
   const conceptPosts = ['hindsight-memory', 'ontology-hand-index', 'assessment-radar', 'human-psychology-clean-asks'].map((s) => `broman-os/blog/${s}.html`);
-  const bornAfterMove = new Set(['broman-os/meta-factory.html', 'broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', 'broman-os/pick/index.html', oldHome, ...productPageList, ...harnessSeries, ...conceptPosts]);
+  const bornAfterMove = new Set(['broman-os/meta-factory.html', 'broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', 'broman-os/pick/index.html', oldHome, prevPickHome, ...productPageList, ...harnessSeries, ...conceptPosts]);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -538,7 +539,7 @@ test('landing: the purpose line, the pipeline clip, three numbers that each name
     await expect(li.locator('.src')).toContainText(/Source: .*\b(20\d\d)\b/);
     await expect(li.locator('.src')).toContainText(/\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d/);
   }
-  await expect(hook.locator('.next-links a')).toHaveText(['Pick your three jobs', 'Talk to me']);
+  await expect(hook.locator('.next-links a')).toHaveText(['Choose your jobs', 'Talk to me']);
   expect(await hook.locator('.next-links a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['broman-os/index.html', 'work-with-me/index.html']);
   // the old first-visit trip and the eight-step walk are gone
   for (const gone of ['#trip', '#explain', '#flow', '#step-1', '#step-8', '#replay']) await expect(page.locator(gone), gone).toHaveCount(0);
@@ -646,7 +647,7 @@ test('landing: Me is a short block with the title, the About and CV links, and t
 // ---- one top bar on every page, and a last-line hand-off to the next page in the bar order ----
 // No skip list: every public page carries the bar. The one exception is blog/index.html, a redirect that never shows.
 const redirects = ['blog/index.html', 'intent/index.html']; // stubs that never show: the Blog list and Intent both moved
-const standalonePages = ['broman-os/join/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', 'broman-os/pick/index.html', 'broman-os/index.html', oldHome]; // the launch page has its own top bar.// standalone Broman pages with their own header
+const standalonePages = ['broman-os/join/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', 'broman-os/pick/index.html', 'broman-os/index.html', oldHome, prevPickHome]; // the launch page has its own top bar.// standalone Broman pages with their own header
 const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f) && !productPageList.includes(f) && !standalonePages.includes(f));
 const barItems = ['Home', 'Case studies', 'Blog', 'About', 'Work with me'];
 const barPaths = ['/broman-os/index.html', '/case-studies/index.html', '/broman-os/blog/index.html', '/about/index.html', '/work-with-me/index.html'];
@@ -1447,8 +1448,10 @@ test('broman-os pages: no price, plan or free/pro wording', () => {
   expect(files).toContain('broman-os/try/index.html');
   const bad = /\$\s?\d|\bpric(e|es|ing)\b|\bfree\b|\bpro\b|\bpremium\b|\bsubscription\b|\bper month\b|\bcountdown\b|\bonly \d+ (spots|places|seats)\b/i;
   for (const f of files) {
-    // The pick page's locked list names jobs a visitor may want done ("Watch prices for my holiday"); it is not our pricing.
-    const text = readFileSync(join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<details class="later">[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
+    // Locked planned jobs ("Watch prices for my holiday"), the supplier-quote job description, and the made-up bike-shop campaign example ("$25") are not our pricing.
+    let raw = readFileSync(join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<details class="later"[^>]*>[\s\S]*?<\/details>/g, '');
+    if (f === 'broman-os/index.html') raw = raw.replace(/<section class="camp"[\s\S]*?<\/section>|Puts price, terms and small print side by side\./g, '');
+    const text = raw.replace(/<[^>]+>/g, ' ');
     expect(text.match(bad)?.[0] ?? null, `${f} price wording`).toBeNull();
   }
 });
@@ -1507,7 +1510,7 @@ test('flows: surviving flows carry data-flow tags in the page and removed demos 
   await cap.getByRole('button', { name: 'Done' }).click();
 });
 
-test('broman-os/pick: pick three, see only those three, join with them; off the live hosts the row is marked as a test', async ({ page }) => {
+test('broman-os launch v7: campaign styles work by mouse and keyboard, scan nudge works, all 22 jobs can be ticked and saved as short ids with TEST: off live hosts', async ({ page }) => {
   const sent = [];
   let up = false;
   await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
@@ -1518,25 +1521,76 @@ test('broman-os/pick: pick three, see only those three, join with them; off the 
   });
   await page.goto('/broman-os/index.html');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator('#campaign h2')).toHaveText('Give it one idea. Get every message.');
+  await expect(page.locator('#msgs article')).toHaveCount(7);
+  await expect(page.locator('[data-style]')).toHaveText(['Facts first', 'Story', 'Short and bold', 'Helpful']);
+  await expect(page.locator('.m-email p:visible')).toContainText('Subject: Before winter');
+
+  // Keyboard navigation across style buttons (ArrowRight, ArrowLeft, Tab + Space)
+  const firstStyle = page.locator('[data-style="facts"]');
+  await firstStyle.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('[data-style="story"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.m-email p:visible')).toContainText('Subject: The click on the hill');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(page.locator('[data-style="short"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.m-email p:visible')).toContainText('Subject: Winter check');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('[data-style="story"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-style="help"]').click();
+  await expect(page.locator('.m-email p:visible')).toContainText('Subject: One thing to try today');
+
+  // "Put this on my list" ticks campaign; picking without scan shows the scan nudge, and "Add the scan" prepends scan
   await expect(page.locator('#go')).toBeDisabled();
-  for (const id of ['notes', 'sheet', 'change']) await page.locator(`[data-id="${id}"]`).click();
-  await expect(page.locator('[data-id="posts"]')).toBeDisabled();
+  await page.locator('#want').click();
+  await expect(page.locator('[data-id="campaign"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-id="sheet"]').click();
   await page.locator('#go').click();
-  await expect(page.locator('.mine:visible')).toHaveCount(3);
-  await expect(page.locator('body')).not.toContainText(/picked this|most people/i);
+  await expect(page.locator('#nudge')).toBeVisible();
+  await page.locator('#add').click();
+  await expect(page.locator('#nudge')).toBeHidden();
+  await expect(page.locator('#list li').first()).toHaveText('Scan my organisation');
+
+  // Tick all remaining jobs across Work and Life (22 in all; no limit of three)
+  await expect(page.locator('[data-id]')).toHaveCount(22);
+  for (const id of ['posts', 'reel', 'change', 'report', 'forecast', 'quotes', 'notes', 'contract']) {
+    await page.locator(`[data-id="${id}"]`).click();
+  }
+  await page.locator('[data-tab="life"]').click();
+  for (const id of ['scan-life', 'papers', 'bills', 'files', 'photos', 'safe', 'week', 'dinner', 'trip', 'learn', 'call']) {
+    await page.locator(`[data-id="${id}"]`).click();
+  }
+  await expect(page.locator('#go')).toHaveText('Show my list (22 jobs)');
+  await expect(page.locator('.mine:visible')).toHaveCount(22);
+  await expect(page.locator('#list li')).toHaveCount(22);
+  await expect(page.locator('body')).not.toContainText(/picked this|most people|your three jobs/i);
+  await expect(page.locator('#join')).toContainText('the jobs you picked');
+
   await page.locator('#mail').fill('wrong@example');
   await page.getByRole('button', { name: 'Join the waiting list' }).click();
   await expect(page.locator('#mail:invalid')).toHaveCount(1);
-  await page.locator('#mail').fill('stranger@example.com');
+  await page.locator('#mail').fill('TEST-stranger@example.com');
   await page.getByRole('button', { name: 'Join the waiting list' }).click();
   await expect(page.locator('#err')).toBeVisible();
   up = true;
   await page.getByRole('button', { name: 'Join the waiting list' }).click();
-  await expect(page.locator('#said')).toContainText('You are on the list with: Turn meeting notes into a task list; Clean up a messy spreadsheet; Fix something on my website.');
-  expect(sent.map((b) => [b.email, b.use_for])).toEqual([['stranger@example.com', 'TEST: Turn meeting notes into a task list; Clean up a messy spreadsheet; Fix something on my website']]);
+  await expect(page.locator('#said')).toContainText('You are on the list with: Scan my organisation;');
+  await expect(page.locator('#said')).toContainText('Keep in touch with people I miss.');
+  const expectedIds = 'scan, scan-life, campaign, sheet, posts, reel, change, report, forecast, quotes, notes, contract, papers, bills, files, photos, safe, week, dinner, trip, learn, call';
+  expect(expectedIds.length).toBe(165);
+  expect(sent.map((b) => [b.email, b.use_for])).toEqual([['TEST-stranger@example.com', `TEST: ${expectedIds}`]]);
 });
 
-test('launch page: on the public address a sign-up is saved as real, with a privacy link by the email field and a link preview', async ({ page }) => {
+test('launch page: placeholder waitlist config falls back to the Email us line with "the jobs you picked"', async ({ page }) => {
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: placeholderConfig }));
+  await page.goto('/broman-os/index.html');
+  await page.locator('#for').click();
+  await expect(page.locator('#join form')).toBeHidden();
+  await expect(page.locator('#said')).toHaveText('Email us at bromanlabs@gmail.com with the jobs you picked to join.');
+});
+
+test('launch page: on the public address a sign-up is saved as real short ids without TEST:, with a privacy link by the email field and a link preview', async ({ page }) => {
   const sent = [];
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -1549,13 +1603,13 @@ test('launch page: on the public address a sign-up is saved as real, with a priv
     return route.fulfill({ response: await route.fetch({ url: origin + url.pathname.replace(/\/$/, '/index.html') }) });
   });
   await page.goto('https://codeami.github.io/broman-os/');
-  await page.locator('#for').click();
+  for (const id of ['scan', 'campaign', 'sheet']) await page.locator(`[data-id="${id}"]`).click();
   await page.locator('#go').click();
   await expect(page.locator('#join a[href="privacy/index.html"]')).toBeVisible();
   await page.locator('#mail').fill('TEST-stranger@example.com');
   await page.getByRole('button', { name: 'Join the waiting list' }).click();
-  await expect(page.locator('#said')).toBeVisible();
-  expect(sent.map((b) => b.use_for)).toEqual(['Turn my notes into social posts; Prepare my monthly report; Clean up a messy spreadsheet']);
+  await expect(page.locator('#said')).toContainText('You are on the list with: Scan my organisation; Write a whole campaign from one idea; Clean up a messy spreadsheet.');
+  expect(sent.map((b) => b.use_for)).toEqual(['scan, campaign, sheet']);
 
   const meta = (p) => page.locator(`meta[property="${p}"]`).getAttribute('content');
   expect(await meta('og:url')).toBe('https://codeami.github.io/broman-os/');
@@ -1565,31 +1619,44 @@ test('launch page: on the public address a sign-up is saved as real, with a priv
   expect(png.length).toBeLessThan(300 * 1024);
 });
 
-test('broman-os/pick/: the old draft address leads to the front page; the earlier launch page stays openable and unindexed', async ({ page }) => {
+test('broman-os/pick/: the old draft address leads to the front page; the 25 and 30 December launch pages stay openable and unindexed', async ({ page }) => {
   await page.goto('/broman-os/pick/index.html');
   await page.waitForURL(/\/broman-os\/index\.html$/);
   await page.goto(`/${oldHome}`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('#hero-h')).toBeVisible();
-  for (const e of [share.find((r) => r.path === oldHome), share.find((r) => r.path === 'broman-os/pick/index.html')]) expect(e?.level).toBe('link-only');
+  await page.goto(`/${prevPickHome}`);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('#pick-h')).toHaveText('Which three jobs would you hand over first?');
+  for (const e of [share.find((r) => r.path === oldHome), share.find((r) => r.path === prevPickHome), share.find((r) => r.path === 'broman-os/pick/index.html')]) {
+    expect(e?.level).toBe('link-only');
+  }
 });
 
-test('broman-os/pick: the later jobs are shut away, follow Work and Life, and cannot be picked', async ({ page }) => {
+test('broman-os launch v7: the planned jobs are shut away with a line each, follow Work and Life, and cannot be picked', async ({ page }) => {
   await page.goto('/broman-os/index.html');
-  const later = page.locator('.later');
-  await expect(later.locator('li').first()).toBeHidden();
-  await later.locator('summary').click();
-  await expect(later.locator('[data-later="work"] li').first()).toBeVisible();
-  await expect(later.locator('[data-later="life"]')).toBeHidden();
-  await expect(later.locator('button, a, input, [data-id], [tabindex]')).toHaveCount(0);
-  await later.locator('[data-later="work"] li').first().click();
+  const workLater = page.locator('details.later[data-later="work"]');
+  const lifeLater = page.locator('details.later[data-later="life"]');
+  await expect(workLater.locator('li').first()).toBeHidden();
+  await expect(lifeLater).toBeHidden();
+  await workLater.locator('summary').click();
+  await expect(workLater.locator('li')).toHaveCount(8);
+  await expect(workLater.locator('li small')).toHaveCount(8);
+  await expect(workLater.locator('li').first()).toBeVisible();
+  await expect(workLater.locator('ul').locator('button, a, input, [data-id], [tabindex]')).toHaveCount(0);
+  await workLater.locator('li').first().click();
   await expect(page.locator('[data-id][aria-pressed="true"]')).toHaveCount(0);
   await page.locator('[data-tab="life"]').click();
-  await expect(later.locator('[data-later="life"] li').first()).toBeVisible();
-  await expect(later.locator('[data-later="work"]')).toBeHidden();
+  await expect(workLater).toBeHidden();
+  await expect(lifeLater).toBeVisible();
+  await expect(lifeLater.locator('li').first()).toBeHidden();
+  await lifeLater.locator('summary').click();
+  await expect(lifeLater.locator('li')).toHaveCount(8);
+  await expect(lifeLater.locator('li small')).toHaveCount(8);
+  await expect(lifeLater.locator('li').first()).toBeVisible();
 });
 
-test('broman-os/pick: the opening stars drift, hold still under reduced motion, and the first button leads to the choices', async ({ page }) => {
+test('broman-os launch v7: the opening stars drift, hold still under reduced motion (including after resize), and Choose your jobs leads to the choices', async ({ page }) => {
   const frames = async () => {
     await page.goto('/broman-os/index.html');
     await page.waitForTimeout(800);
@@ -1603,8 +1670,18 @@ test('broman-os/pick: the opening stars drift, hold still under reduced motion, 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const still = await frames();
   expect(still[1]).toBe(still[0]);
-  await page.getByRole('link', { name: 'Pick your three jobs' }).click();
-  await expect(page.locator('[data-id="posts"]')).toBeInViewport();
+  const vp = page.viewportSize();
+  await page.setViewportSize({ width: 844, height: 390 });
+  const drawn = await page.locator('#stars').evaluate((c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  });
+  expect(drawn).toBeGreaterThan(0);
+  await page.setViewportSize(vp);
+  await page.getByRole('link', { name: 'Choose your jobs' }).click();
+  await expect(page.locator('[data-id="scan"]')).toBeInViewport();
 });
 
 test('broman-os/start: unlisted noindex pilot setup (no-remote default), collapsed optional remote help, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
