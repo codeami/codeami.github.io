@@ -8,7 +8,7 @@ Plain static files, served by GitHub Pages from the root of `main` (`.nojekyll` 
 
 The public pages. Five of them are the items of the one top bar (Home, Case studies, Blog, About, Work with me):
 
-    Landing         index.html                    the Codeami landing page (not in the bar; the logo links to it): the purpose line, the pipeline clip, three dated numbers, See it work / Talk to me, a short "Ashish Raina" block
+    Landing         index.html                    the Codeami landing page (not in the bar; the logo links to it): the purpose line, the pipeline clip, three dated numbers, Pick your three jobs / Talk to me, a short "Ashish Raina" block
     Home            broman-os/index.html         the Broman launch page: pick three jobs, see only those three, join the waiting list with them (its own top bar and footer; posts to the online-clients Worker, with a mailto:bromanlabs@gmail.com fallback if a save fails; the job names go in use_for, prefixed TEST: on any host but the two live ones)
     Meta-Factory    broman-os/meta-factory.html  what we build and how it works (not in the bar)
     Case studies    case-studies/index.html       the worked cases
