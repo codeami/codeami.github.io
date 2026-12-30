@@ -2852,9 +2852,151 @@
    ],
    "folders": [
     {
-     "name": "Signal from noise",
-     "count": 2,
+     "name": "Harness, step by step · Post 1 of 4",
+     "count": 1,
      "files": [
+      {
+       "id": "harness-fundamentals",
+       "n": "A model alone is not enough: the harness does the rest",
+       "line": "post · 20 Dec 2026",
+       "body": [
+        "A model only reads words and writes words. Everything that makes it useful sits around it: rules, notes, tools, checks and a person's yes. That wrapping is the harness"
+       ],
+       "url": "../blog/harness-fundamentals.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/harness-fundamentals.html"
+        }
+       ],
+       "rel": []
+      }
+     ]
+    },
+    {
+     "name": "Harness, step by step · Post 2 of 4",
+     "count": 1,
+     "files": [
+      {
+       "id": "how-to-build-a-harness",
+       "n": "How to build a harness: five small steps",
+       "line": "post · 20 Dec 2026",
+       "body": [
+        "Build the five parts of a harness in order, each the smallest way that works: a rules file, notes in folders, a few tools, a check, and a list of things that need your yes"
+       ],
+       "url": "../blog/how-to-build-a-harness.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/how-to-build-a-harness.html"
+        }
+       ],
+       "rel": []
+      }
+     ]
+    },
+    {
+     "name": "Harness, step by step · Post 3 of 4",
+     "count": 1,
+     "files": [
+      {
+       "id": "one-harness-any-provider-any-machine",
+       "n": "One harness for any provider and any machine",
+       "line": "post · 20 Dec 2026",
+       "body": [
+        "Write your harness down as plain files that say what you want. A small program builds it for any app, any model provider and any computer. A tested working example is included"
+       ],
+       "url": "../blog/one-harness-any-provider-any-machine.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/one-harness-any-provider-any-machine.html"
+        }
+       ],
+       "rel": []
+      }
+     ]
+    },
+    {
+     "name": "Harness, step by step · Post 4 of 4",
+     "count": 1,
+     "files": [
+      {
+       "id": "harness-arena",
+       "n": "Harness Arena: which harness should you run?",
+       "line": "post · 20 Dec 2026",
+       "body": [
+        "Six ways to run AI agents, scored with the same short questions. The biggest split is not features. It is whether you can choose the model"
+       ],
+       "url": "../blog/harness-arena.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/harness-arena.html"
+        }
+       ],
+       "rel": []
+      }
+     ]
+    },
+    {
+     "name": "Harness, step by step · Reference",
+     "count": 1,
+     "files": [
+      {
+       "id": "harness-arena-reference",
+       "n": "Harness Arena: the full reference",
+       "line": "post · 20 Dec 2026",
+       "body": [
+        "The long version of Post 4: the six products in detail, one head-to-head test, twelve setups scored on harness parts, a personal radar and every source"
+       ],
+       "url": "../blog/harness-arena-reference.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/harness-arena-reference.html"
+        }
+       ],
+       "rel": []
+      }
+     ]
+    },
+    {
+     "name": "Signal from noise",
+     "count": 4,
+     "files": [
+      {
+       "id": "hindsight-memory",
+       "n": "Hindsight cost 46,000 tokens a note, and restated the note",
+       "line": "post · 18 Dec 2026",
+       "body": [
+        "We ran a memory layer on 80 of our notes. Plain files and search, once we widened the folders it reads, answered 14 of 20 test questions"
+       ],
+       "url": "../blog/hindsight-memory.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/hindsight-memory.html"
+        }
+       ],
+       "rel": []
+      },
+      {
+       "id": "ontology-hand-index",
+       "n": "Our ontology is a word list and a door check",
+       "line": "post · 18 Dec 2026",
+       "body": [
+        "Three tools tried to build a concept map from a PDF. None beat a 74-concept hand index. What we built instead calls no model"
+       ],
+       "url": "../blog/ontology-hand-index.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/ontology-hand-index.html"
+        }
+       ],
+       "rel": []
+      },
       {
        "id": "everything-is-a-file",
        "n": "Write it down once: a folder your AI can read",
@@ -2891,8 +3033,24 @@
     },
     {
      "name": "Customize everything, including yourself",
-     "count": 1,
+     "count": 2,
      "files": [
+      {
+       "id": "human-psychology-clean-asks",
+       "n": "Better answers start with the person, not the prompt",
+       "line": "post · 6 Dec 2026",
+       "body": [
+        "I asked an AI for dinner twice. One ask had six answers in it. The replies were not close"
+       ],
+       "url": "../blog/human-psychology-clean-asks.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/human-psychology-clean-asks.html"
+        }
+       ],
+       "rel": []
+      },
       {
        "id": "one-harness-for-every-agent",
        "n": "One harness for every agent, model and machine",
@@ -2913,8 +3071,24 @@
     },
     {
      "name": "Safe AI crews",
-     "count": 2,
+     "count": 3,
      "files": [
+      {
+       "id": "assessment-radar",
+       "n": "How We Score AI Tools: four rings, six areas, no hype",
+       "line": "post · 3 Dec 2026",
+       "body": [
+        "Most people pick AI coding tools from demos and posts. Sorting them into Adopt, Trial, Assess, and Hold turns opinions into a plain list you can check"
+       ],
+       "url": "../blog/assessment-radar.html",
+       "links": [
+        {
+         "label": "Read the post",
+         "href": "../blog/assessment-radar.html"
+        }
+       ],
+       "rel": []
+      },
       {
        "id": "../arena",
        "n": "Hermes vs OpenClaw vs Claude Duet, Muse and Grok Bot: an AI agent arena",
