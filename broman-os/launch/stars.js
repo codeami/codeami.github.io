@@ -28,7 +28,7 @@
     };
     const loop = (t) => { if (visible) draw(t); requestAnimationFrame(loop); };
     size();
-    addEventListener("resize", size);
+    addEventListener("resize", () => { size(); if (still) draw(0); });
     if (still) draw(0);
     else {
       new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(cv);

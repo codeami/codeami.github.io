@@ -538,7 +538,7 @@ test('landing: the purpose line, the pipeline clip, three numbers that each name
     await expect(li.locator('.src')).toContainText(/Source: .*\b(20\d\d)\b/);
     await expect(li.locator('.src')).toContainText(/\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d/);
   }
-  await expect(hook.locator('.next-links a')).toHaveText(['See it work', 'Talk to me']);
+  await expect(hook.locator('.next-links a')).toHaveText(['Pick your three jobs', 'Talk to me']);
   expect(await hook.locator('.next-links a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['broman-os/index.html', 'work-with-me/index.html']);
   // the old first-visit trip and the eight-step walk are gone
   for (const gone of ['#trip', '#explain', '#flow', '#step-1', '#step-8', '#replay']) await expect(page.locator(gone), gone).toHaveCount(0);
