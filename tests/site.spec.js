@@ -212,7 +212,7 @@ test('old address: every page that was under /ai-life-os/ has a stub that lands 
   // Pages born after the move have no old address, so they need no stub.
   const harnessSeries = ['harness-fundamentals', 'how-to-build-a-harness', 'one-harness-any-provider-any-machine', 'harness-arena', 'harness-arena-reference'].map((s) => `broman-os/blog/${s}.html`);
   const conceptPosts = ['hindsight-memory', 'ontology-hand-index', 'assessment-radar', 'human-psychology-clean-asks'].map((s) => `broman-os/blog/${s}.html`);
-  const bornAfterMove = new Set(['broman-os/meta-factory.html', 'broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', ...productPageList, ...harnessSeries, ...conceptPosts]);
+  const bornAfterMove = new Set(['broman-os/meta-factory.html', 'broman-os/try/index.html', 'broman-os/join/index.html', 'broman-os/start/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', 'broman-os/pick/index.html', ...productPageList, ...harnessSeries, ...conceptPosts]);
   const newPages = share.filter((r) => r.path.startsWith('broman-os/') && r.level !== 'retired' && !bornAfterMove.has(r.path)).map((r) => r.path);
   expect(movedPages.map((p) => p.replace('ai-life-os/', 'broman-os/')).sort(), 'one stub per page').toEqual(newPages.sort());
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.fulfill({ status: 200, body: '' })));
@@ -644,7 +644,7 @@ test('landing: Me is a short block with the title, the About and CV links, and t
 // ---- one top bar on every page, and a last-line hand-off to the next page in the bar order ----
 // No skip list: every public page carries the bar. The one exception is blog/index.html, a redirect that never shows.
 const redirects = ['blog/index.html', 'intent/index.html']; // stubs that never show: the Blog list and Intent both moved
-const standalonePages = ['broman-os/join/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html']; // standalone Broman pages with their own header
+const standalonePages = ['broman-os/join/index.html', 'broman-os/guide/index.html', 'broman-os/privacy/index.html', 'broman-os/pick/index.html']; // standalone Broman pages with their own header
 const barPages = () => pages.filter((f) => !share.some((r) => r.path === f && r.level !== 'public') && !redirects.includes(f) && !productPageList.includes(f) && !standalonePages.includes(f));
 const barItems = ['Home', 'Case studies', 'Blog', 'About', 'Work with me'];
 const barPaths = ['/broman-os/index.html', '/case-studies/index.html', '/broman-os/blog/index.html', '/about/index.html', '/work-with-me/index.html'];
@@ -1502,6 +1502,35 @@ test('flows: surviving flows carry data-flow tags in the page and removed demos 
   await expect(cap).toContainText('Help menu');
   await expect(cap).not.toContainText('This ask bar');
   await cap.getByRole('button', { name: 'Done' }).click();
+});
+
+test('broman-os/pick: pick three, see only those three, join with them; off the live hosts the row is marked as a test', async ({ page }) => {
+  const sent = [];
+  let up = false;
+  await page.route('**/broman-os/waitlist.config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: workerConfig }));
+  await page.route(`${WORKER_URL}**`, (r) => {
+    if (!up) return r.abort();
+    sent.push(JSON.parse(r.request().postData()));
+    return r.fulfill({ status: 200, body: '{"ok":true}', headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  await page.goto('/broman-os/pick/index.html');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('#go')).toBeDisabled();
+  for (const id of ['notes', 'sheet', 'change']) await page.locator(`[data-id="${id}"]`).click();
+  await expect(page.locator('[data-id="posts"]')).toBeDisabled();
+  await page.locator('#go').click();
+  await expect(page.locator('.mine:visible')).toHaveCount(3);
+  await expect(page.locator('body')).not.toContainText(/picked this|most people/i);
+  await page.locator('#mail').fill('wrong@example');
+  await page.getByRole('button', { name: 'Join the waiting list' }).click();
+  await expect(page.locator('#mail:invalid')).toHaveCount(1);
+  await page.locator('#mail').fill('stranger@example.com');
+  await page.getByRole('button', { name: 'Join the waiting list' }).click();
+  await expect(page.locator('#err')).toBeVisible();
+  up = true;
+  await page.getByRole('button', { name: 'Join the waiting list' }).click();
+  await expect(page.locator('#said')).toContainText('You are on the list with: Meeting notes to actions; Clean up a spreadsheet; A small website change.');
+  expect(sent.map((b) => [b.email, b.use_for])).toEqual([['stranger@example.com', 'TEST: Meeting notes to actions; Clean up a spreadsheet; A small website change']]);
 });
 
 test('broman-os/start: unlisted noindex pilot setup (no-remote default), collapsed optional remote help, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
