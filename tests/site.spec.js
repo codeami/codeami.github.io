@@ -1549,6 +1549,24 @@ test('broman-os/pick: the later jobs are shut away, follow Work and Life, and ca
   await expect(later.locator('[data-later="work"]')).toBeHidden();
 });
 
+test('broman-os/pick: the opening stars drift, hold still under reduced motion, and the first button leads to the choices', async ({ page }) => {
+  const frames = async () => {
+    await page.goto('/broman-os/pick/index.html');
+    await page.waitForTimeout(800);
+    const one = await page.locator('#stars').evaluate((c) => c.toDataURL());
+    await page.waitForTimeout(800);
+    return [one, await page.locator('#stars').evaluate((c) => c.toDataURL())];
+  };
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // the suite's default is reduce
+  const moving = await frames();
+  expect(moving[1]).not.toBe(moving[0]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const still = await frames();
+  expect(still[1]).toBe(still[0]);
+  await page.getByRole('link', { name: 'Pick your three jobs' }).click();
+  await expect(page.locator('[data-id="posts"]')).toBeInViewport();
+});
+
 test('broman-os/start: unlisted noindex pilot setup (no-remote default), collapsed optional remote help, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
   const entry = share.find((r) => r.path === 'broman-os/start/index.html');
   expect(entry?.level, 'link-only in share.json').toBe('link-only');
