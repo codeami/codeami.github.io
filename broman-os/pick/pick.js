@@ -5,13 +5,14 @@
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behavior = still ? 'auto' : 'smooth';
   const start = { work: ['posts', 'report', 'sheet'], life: ['files', 'papers', 'bills'] }; // our own suggestion behind "Choose for me"
-  const title = (id) => $(`[data-id="${id}"] span`).textContent;
+  const title = (id) => $(`[data-id="${id}"] span`).firstChild.textContent; // the name only, not the line under it
   // Only these hosts hold real sign-ups. Anywhere else (staging, previews, a local copy) is saved as a test.
   const live = ['codeami.github.io', 'polychora-labs.pages.dev'].includes(location.hostname);
   let mine = [], tab = 'work';
 
   const flip = (m, focus) => {
     tab = m;
+    $$('[data-later]').forEach((d) => { d.hidden = d.dataset.later !== m; });
     $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === m; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
     ['work', 'life'].forEach((k) => { $('#o-' + k).hidden = k !== m; });
     $('#fact').hidden = m !== 'work';

@@ -1445,7 +1445,8 @@ test('broman-os pages: no price, plan or free/pro wording', () => {
   expect(files).toContain('broman-os/try/index.html');
   const bad = /\$\s?\d|\bpric(e|es|ing)\b|\bfree\b|\bpro\b|\bpremium\b|\bsubscription\b|\bper month\b|\bcountdown\b|\bonly \d+ (spots|places|seats)\b/i;
   for (const f of files) {
-    const text = readFileSync(join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
+    // The pick page's locked list names jobs a visitor may want done ("Watch prices for my holiday"); it is not our pricing.
+    const text = readFileSync(join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<details class="later">[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
     expect(text.match(bad)?.[0] ?? null, `${f} price wording`).toBeNull();
   }
 });
@@ -1529,8 +1530,23 @@ test('broman-os/pick: pick three, see only those three, join with them; off the 
   await expect(page.locator('#err')).toBeVisible();
   up = true;
   await page.getByRole('button', { name: 'Join the waiting list' }).click();
-  await expect(page.locator('#said')).toContainText('You are on the list with: Meeting notes to actions; Clean up a spreadsheet; A small website change.');
-  expect(sent.map((b) => [b.email, b.use_for])).toEqual([['stranger@example.com', 'TEST: Meeting notes to actions; Clean up a spreadsheet; A small website change']]);
+  await expect(page.locator('#said')).toContainText('You are on the list with: Turn meeting notes into a task list; Clean up a messy spreadsheet; Fix something on my website.');
+  expect(sent.map((b) => [b.email, b.use_for])).toEqual([['stranger@example.com', 'TEST: Turn meeting notes into a task list; Clean up a messy spreadsheet; Fix something on my website']]);
+});
+
+test('broman-os/pick: the later jobs are shut away, follow Work and Life, and cannot be picked', async ({ page }) => {
+  await page.goto('/broman-os/pick/index.html');
+  const later = page.locator('.later');
+  await expect(later.locator('li').first()).toBeHidden();
+  await later.locator('summary').click();
+  await expect(later.locator('[data-later="work"] li').first()).toBeVisible();
+  await expect(later.locator('[data-later="life"]')).toBeHidden();
+  await expect(later.locator('button, a, input, [data-id], [tabindex]')).toHaveCount(0);
+  await later.locator('[data-later="work"] li').first().click();
+  await expect(page.locator('[data-id][aria-pressed="true"]')).toHaveCount(0);
+  await page.locator('[data-tab="life"]').click();
+  await expect(later.locator('[data-later="life"] li').first()).toBeVisible();
+  await expect(later.locator('[data-later="work"]')).toBeHidden();
 });
 
 test('broman-os/start: unlisted noindex pilot setup (no-remote default), collapsed optional remote help, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
