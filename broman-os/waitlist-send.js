@@ -7,6 +7,7 @@
   const ready = !!cfg.endpoint && !cfg.endpoint.includes('PLACEHOLDER');
   const withFrom = (useFor) => {
     const base = useFor || '';
+    if (/(^|\/)(join|versions)\//.test(location.pathname)) return base.slice(0, 300);
     const raw = new URLSearchParams(location.search).get('from') || '';
     if (!/^[a-z0-9-]{1,30}$/.test(raw)) return base.slice(0, 300);
     const tag = ' | from: ' + raw;

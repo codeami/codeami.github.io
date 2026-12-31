@@ -1704,8 +1704,23 @@ test('broman-os launch v8: sign-up is visible at once, works with no job ticked,
     return route.continue();
   });
 
-  // 1. Visible at once with 0 jobs ticked on staging/local host, no ?from=
+  // 1. Visible at once with 0 jobs ticked on staging/local host, no ?from=; new lead, At work / At home rows, share text, and first-screen phone fit
+  const expectedShare = 'A small crew of AI workers on your own computer. Campaigns, spreadsheets, quotes and contracts at work. Bills, trips, photos and forms at home.';
   await page.goto('/broman-os/index.html');
+  await expect(page.locator('.hero .lead')).toHaveText('Broman gives you a small crew of AI workers on your own computer. They do the repeated work. You check it and make the choices.');
+  await expect(page.locator('.hero .for-what p')).toHaveText([
+    'At work: write a campaign from one idea, clean up a messy spreadsheet, compare supplier quotes, check a contract before you sign.',
+    'At home: find savings in your bills, plan a trip, pick the best photos, stay on top of letters and forms.',
+  ]);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', expectedShare);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', expectedShare);
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', expectedShare);
+  if (test.info().project.name === 'mobile-390') {
+    for (const btn of await page.locator('.cta-row .btn').all()) {
+      const box = await btn.boundingBox();
+      expect(box.y + box.height, 'buttons stay on the first 390x844 phone screen').toBeLessThanOrEqual(844);
+    }
+  }
   await expect(page.locator('#yours')).toBeHidden();
   await expect(page.locator('#join')).toBeVisible();
   await expect(page.locator('#your-list')).toBeHidden();
