@@ -2440,7 +2440,7 @@ test('tester guide and privacy holding page: site look, 12 picture files, fixed 
   await page.goto('/broman-os/privacy/index.html');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('main')).toContainText('The privacy policy is being checked by our lawyer. Testers get the draft by email.');
-  await expect(page.locator('main')).toContainText('and the name in the link you were sent, such as the group it was shared in');
+  await expect(page.locator('main')).toContainText('We also save the name in the link you were sent, such as the group it was shared in.');
   await expect(page.locator('main a[href="mailto:bromanlabs@gmail.com"]')).toHaveText('bromanlabs@gmail.com');
   await expect(page.locator('main a[href="../guide/index.html#privacy"]')).toBeVisible();
   const privText = await page.locator('body').innerText();
