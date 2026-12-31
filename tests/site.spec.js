@@ -1733,10 +1733,13 @@ test('broman-os launch v8: sign-up is visible at once, works with no job ticked,
   await expect(page.locator('#empty')).toBeHidden();
   expect(sent.at(-1).use_for).toBe('TEST');
 
-  // 2. 0 jobs ticked with valid ?from= (30 chars max of a-z, 0-9, -)
+  // 2. 0 jobs ticked with valid ?from= (30 chars max of a-z, 0-9, -); footer "Join the beta" jumps to #join and preserves ?from=
   const maxFrom = 'whatsapp-founders-2026-group-1';
   expect(maxFrom.length).toBe(30);
   await page.goto(`/broman-os/index.html?from=${maxFrom}`);
+  await expect(page.locator('footer .foot-links').getByRole('link', { name: 'Join the beta' })).toHaveAttribute('href', '#join');
+  await page.locator('footer .foot-links').getByRole('link', { name: 'Join the beta' }).click();
+  await expect(page).toHaveURL(new RegExp(`\\?from=${maxFrom}#join$`));
   await page.locator('#mail').fill('test-empty-from@example.com');
   await page.locator('#join form button').click();
   await expect(page.locator('#said')).toHaveText('You are on the list. We write to you when it is your turn.');
