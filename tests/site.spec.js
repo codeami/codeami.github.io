@@ -1680,8 +1680,93 @@ test('broman-os launch v7: the opening stars drift, hold still under reduced mot
   });
   expect(drawn).toBeGreaterThan(0);
   await page.setViewportSize(vp);
-  await page.getByRole('link', { name: 'Choose your jobs' }).click();
+  await expect(page.locator('.cta-row .btn')).toHaveText(['Join the waiting list', 'Choose your jobs']);
+  await expect(page.locator('.nav-links .btn')).toHaveText(['Join the waiting list', 'Choose your jobs']);
+  await page.locator('.cta-row').getByRole('link', { name: 'Join the waiting list' }).click();
+  await expect(page.locator('#mail')).toBeInViewport();
+  await page.locator('.nav-links').getByRole('link', { name: 'Choose your jobs' }).click();
   await expect(page.locator('[data-id="scan"]')).toBeInViewport();
+});
+
+test('broman-os launch v8: sign-up is visible at once, works with no job ticked, reads valid ?from= inside 300 chars, ignores bad ?from=, sets no cookie or storage, and discloses the link name', async ({ page }) => {
+  const sent = [];
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.href.startsWith(WORKER_URL)) {
+      sent.push(JSON.parse(route.request().postData()));
+      return route.fulfill({ status: 200, body: '{"ok":true}', headers: CORS });
+    }
+    if (url.pathname.endsWith('/waitlist.config.js')) return route.fulfill({ contentType: 'text/javascript', body: workerConfig });
+    if (url.hostname === 'codeami.github.io') {
+      return route.fulfill({ response: await route.fetch({ url: origin + url.pathname.replace(/\/$/, '/index.html') }) });
+    }
+    if (!url.href.startsWith(origin)) return route.fulfill({ status: 200, body: '' });
+    return route.continue();
+  });
+
+  // 1. Visible at once with 0 jobs ticked on staging/local host, no ?from=
+  await page.goto('/broman-os/index.html');
+  await expect(page.locator('#yours')).toBeHidden();
+  await expect(page.locator('#join')).toBeVisible();
+  await expect(page.locator('#your-list')).toBeHidden();
+  await expect(page.locator('#list')).toBeHidden();
+  await expect(page.locator('#empty')).toHaveText('Your list is empty. You can still join, and choose jobs later.');
+  await expect(page.locator('#join')).toContainText('and the name in the link you were sent, such as the group it was shared in');
+  await page.locator('#mail').fill('test-empty@example.com');
+  await page.locator('#join form button').click();
+  await expect(page.locator('#said')).toHaveText('You are on the list. We write to you when it is your turn.');
+  await expect(page.locator('#empty')).toBeHidden();
+  expect(sent.at(-1).use_for).toBe('TEST');
+
+  // 2. 0 jobs ticked with valid ?from= (30 chars max of a-z, 0-9, -)
+  const maxFrom = 'whatsapp-founders-2026-group-1';
+  expect(maxFrom.length).toBe(30);
+  await page.goto(`/broman-os/index.html?from=${maxFrom}`);
+  await page.locator('#mail').fill('test-empty-from@example.com');
+  await page.locator('#join form button').click();
+  await expect(page.locator('#said')).toHaveText('You are on the list. We write to you when it is your turn.');
+  expect(sent.at(-1).use_for).toBe(`TEST | from: ${maxFrom}`);
+  expect(await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length])).toEqual(['', 0, 0]);
+
+  // 3. Two jobs ticked with valid ?from= on live host (no TEST prefix)
+  await page.goto('https://codeami.github.io/broman-os/?from=hn-dec-31');
+  await page.locator('[data-id="scan"]').click();
+  await page.locator('[data-id="campaign"]').click();
+  await expect(page.locator('#empty')).toBeHidden();
+  await expect(page.locator('#your-list')).toBeVisible();
+  await expect(page.locator('#list li')).toHaveText(['Scan my organisation', 'Write a whole campaign from one idea']);
+  await page.locator('#mail').fill('test-live-from@example.com');
+  await page.locator('#join form button').click();
+  await expect(page.locator('#said')).toContainText('You are on the list with: Scan my organisation; Write a whole campaign from one idea.');
+  expect(sent.at(-1).use_for).toBe('scan, campaign | from: hn-dec-31');
+
+  // 4. Bad ?from= values (uppercase, underscore, >30 chars, symbols) are ignored
+  for (const bad of ['UpperCase', 'bad_underscore', 'bad space', 'a!b', '1234567890123456789012345678901']) {
+    await page.goto(`/broman-os/index.html?from=${encodeURIComponent(bad)}`);
+    await page.locator('[data-id="scan"]').click();
+    await page.locator('#mail').fill('test-bad@example.com');
+    await page.locator('#join form button').click();
+    await expect(page.locator('#said')).toContainText('You are on the list with: Scan my organisation.');
+    expect(sent.at(-1).use_for, bad).toBe('TEST: scan');
+  }
+
+  // 5. Waiting-list page (broman-os/try/) also reads ?from=, trims inside 300 chars, ignores bad ?from=, and discloses it
+  await page.goto(`/broman-os/try/index.html?from=${maxFrom}`);
+  await expect(page.locator('#join')).toContainText('and the name in the link you were sent, such as the group it was shared in');
+  await page.locator('form.wl-form input[type=email]').fill('try-from@example.com');
+  await page.locator('form.wl-form input[name=use]').evaluate((el) => { el.removeAttribute('maxlength'); });
+  await page.locator('form.wl-form input[name=use]').fill('x'.repeat(290));
+  await page.locator('form.wl-form button.wl-btn').click();
+  await expect(page.locator('form.wl-form .wl-done')).toBeVisible();
+  expect(sent.at(-1).use_for.length).toBe(300);
+  expect(sent.at(-1).use_for.endsWith(` | from: ${maxFrom}`)).toBe(true);
+
+  await page.goto('/broman-os/try/index.html?from=BAD_FROM');
+  await page.locator('form.wl-form input[type=email]').fill('try-bad@example.com');
+  await page.locator('form.wl-form input[name=use]').fill('reports');
+  await page.locator('form.wl-form button.wl-btn').click();
+  await expect(page.locator('form.wl-form .wl-done')).toBeVisible();
+  expect(sent.at(-1).use_for).toBe('reports');
 });
 
 test('broman-os/start: unlisted noindex pilot setup (no-remote default), collapsed optional remote help, local-only agree flow, and setup.sh dry-run test', async ({ page }) => {
@@ -2337,6 +2422,7 @@ test('tester guide and privacy holding page: site look, 12 picture files, fixed 
   await page.goto('/broman-os/privacy/index.html');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('main')).toContainText('The privacy policy is being checked by our lawyer. Testers get the draft by email.');
+  await expect(page.locator('main')).toContainText('and the name in the link you were sent, such as the group it was shared in');
   await expect(page.locator('main a[href="mailto:bromanlabs@gmail.com"]')).toHaveText('bromanlabs@gmail.com');
   await expect(page.locator('main a[href="../guide/index.html#privacy"]')).toBeVisible();
   const privText = await page.locator('body').innerText();
