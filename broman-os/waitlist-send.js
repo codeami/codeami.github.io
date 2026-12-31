@@ -5,13 +5,21 @@
 (() => {
   const cfg = window.BROMAN_WAITLIST || {};
   const ready = !!cfg.endpoint && !cfg.endpoint.includes('PLACEHOLDER');
+  const withFrom = (useFor) => {
+    const base = useFor || '';
+    if (/(^|\/)(join|versions)\//.test(location.pathname)) return base.slice(0, 300);
+    const raw = new URLSearchParams(location.search).get('from') || '';
+    if (!/^[a-z0-9-]{1,30}$/.test(raw)) return base.slice(0, 300);
+    const tag = ' | from: ' + raw;
+    return base.slice(0, 300 - tag.length) + tag;
+  };
   // text/plain keeps this a simple cross-site request (no preflight); the Worker reads the body as JSON.
   const send = (email, useFor) => fetch(cfg.endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify({
       email,
-      use_for: useFor || '',
+      use_for: withFrom(useFor),
       screen_size: screen.width + 'x' + screen.height,
       language: navigator.language || '',
       time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',

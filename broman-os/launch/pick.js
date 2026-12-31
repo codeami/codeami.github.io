@@ -28,6 +28,14 @@
       if (q.paused) q.play().catch(() => {});
     });
   };
+  const form = $('#join form'), btn = form.querySelector('button'), label = btn.textContent;
+  const paintList = () => {
+    const l = order(), c = l.length;
+    $('#your-list').hidden = !c;
+    $('#empty').hidden = c > 0 || form.hidden;
+    $('#list').hidden = !c;
+    $('#list').replaceChildren(...l.map((id) => Object.assign(document.createElement('li'), { textContent: title(id) })));
+  };
   const fill = () => {
     const box = $('#cards'), l = order();
     $$('.mine').forEach((x) => { x.hidden = true; if (!mine.includes(x.id.slice(2))) x.querySelectorAll('video').forEach((q) => q.pause()); });
@@ -39,7 +47,6 @@
         ? 'Start with the scan. It tells you which of the others to do next. Then do one job at a time.'
         : 'The scan ends with a list of jobs. You choose which one to hand over next.')
       : 'Do one job at a time, starting at the top.';
-    $('#list').replaceChildren(...l.map((id) => Object.assign(document.createElement('li'), { textContent: title(id) })));
     playClips();
   };
   const paint = () => {
@@ -48,11 +55,14 @@
     $('#go').disabled = !c;
     $('#go').textContent = c ? `Show my list (${c} job${c === 1 ? '' : 's'})` : 'Tick at least one job';
     $('#for').hidden = c > 0;
-    if (!c) $('#yours').hidden = $('#join').hidden = true;
-    else if (!$('#yours').hidden) fill();
+    paintList();
+    if (!c) {
+      $('#yours').hidden = true;
+      $$('.mine video').forEach((q) => q.pause());
+    } else if (!$('#yours').hidden) fill();
   };
   const show = () => {
-    $('#yours').hidden = $('#join').hidden = false;
+    $('#yours').hidden = false;
     fill();
     $('#yours h2').focus({ preventScroll: true });
     $('#yours').scrollIntoView({ behavior });
@@ -90,10 +100,10 @@
   $('#go').onclick = show;
   $('#again').onclick = () => { $('#pick').scrollIntoView({ behavior }); $('[data-tab][aria-selected="true"]').focus({ preventScroll: true }); };
 
-  const form = $('#join form'), btn = form.querySelector('button'), label = btn.textContent;
   const { ready, send } = window.BROMAN_WAITLIST_SEND;
   if (!ready) {
     form.hidden = true;
+    $('#empty').hidden = true;
     $('#said').textContent = 'Email us at bromanlabs@gmail.com with the jobs you picked to join.';
     $('#said').hidden = false;
   }
@@ -102,16 +112,20 @@
     const l = order();
     const ids = l.join(', ');
     const picked = l.map(title).join('; ');
+    const saved = (live ? '' : (ids ? 'TEST: ' : 'TEST')) + ids;
     $('#err').hidden = true;
     btn.disabled = true;
     btn.textContent = 'Saving…';
-    send($('#mail').value.trim(), (live ? '' : 'TEST: ') + ids).then((ok) => {
+    send($('#mail').value.trim(), saved).then((ok) => {
       btn.disabled = false;
       btn.textContent = label;
       if (!ok) { $('#err').hidden = false; return; }
       form.hidden = true;
+      $('#empty').hidden = true;
       // The Worker keeps the first row for an email and answers the same way, so do not claim these replaced it.
-      $('#said').textContent = `You are on the list with: ${picked}. If this email had joined before, what you chose the first time is what we keep.`;
+      $('#said').textContent = picked
+        ? `You are on the list with: ${picked}. If this email had joined before, what you chose the first time is what we keep.`
+        : 'You are on the list. We write to you when it is your turn.';
       $('#said').hidden = false;
     });
   };
